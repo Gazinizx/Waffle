@@ -1,0 +1,513 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/backend.dart';
+import '../../core/cart_controller.dart';
+
+class CheckoutPage extends StatefulWidget {
+  const CheckoutPage({super.key});
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _address = TextEditingController();
+  final _note = TextEditingController();
+
+  late Future<_CheckoutData> _dataFuture;
+  String _fulfillment = 'pickup';
+  String? _zoneKey;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _dataFuture = _loadData();
+    _dataFuture.then((data) {
+      if (!mounted) return;
+      _name.text = data.profileName;
+      _phone.text = data.profilePhone;
+      if (!data.pickupEnabled && data.deliveryEnabled) {
+        _fulfillment = 'delivery';
+      }
+      _zoneKey = data.zones.isEmpty ? null : data.zones.first.key;
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _address.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<_CheckoutData> _loadData() async {
+    final user = Backend.client.auth.currentUser;
+    final businessId = CartController.businessId;
+    if (user == null || businessId == null) {
+      throw StateError('Sipariş için giriş yapmalı ve sepetinde ürün bulunmalı.');
+    }
+
+    final results = await Future.wait([
+      Backend.client
+          .from('profiles')
+          .select('full_name,phone')
+          .eq('id', user.id)
+          .maybeSingle(),
+      Backend.client
+          .from('businesses')
+          .select('name,pickup_enabled,delivery_enabled,minimum_order')
+          .eq('id', businessId)
+          .single(),
+      Backend.client
+          .from('delivery_zones')
+          .select('city,district,delivery_fee,minimum_order')
+          .eq('business_id', businessId)
+          .eq('is_active', true)
+          .order('city'),
+    ]);
+
+    final profile = results[0] as Map<String, dynamic>?;
+    final business = Map<String, dynamic>.from(results[1] as Map);
+    final zones = (results[2] as List)
+        .map((row) => _DeliveryZone.fromJson(
+            Map<String, dynamic>.from(row as Map)))
+        .toList();
+
+    final pickupEnabled = business['pickup_enabled'] as bool;
+    final deliveryEnabled = business['delivery_enabled'] as bool;
+    if (!pickupEnabled && !deliveryEnabled) {
+      throw StateError('Bu işletme şu anda sipariş kabul etmiyor.');
+    }
+
+    return _CheckoutData(
+      businessName: business['name'] as String,
+      pickupEnabled: pickupEnabled,
+      deliveryEnabled: deliveryEnabled,
+      minimumOrder: (business['minimum_order'] as num).toDouble(),
+      profileName: profile?['full_name'] as String? ?? '',
+      profilePhone: profile?['phone'] as String? ?? '',
+      zones: zones,
+    );
+  }
+
+  _DeliveryZone? _selectedZone(_CheckoutData data) {
+    for (final zone in data.zones) {
+      if (zone.key == _zoneKey) return zone;
+    }
+    return null;
+  }
+
+  double _minimumOrder(_CheckoutData data) {
+    final zoneMinimum =
+        _fulfillment == 'delivery' ? _selectedZone(data)?.minimumOrder ?? 0 : 0;
+    return data.minimumOrder > zoneMinimum ? data.minimumOrder : zoneMinimum;
+  }
+
+  Future<void> _submit(_CheckoutData data) async {
+    if (!_formKey.currentState!.validate()) return;
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return;
+
+    final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
+    if (_fulfillment == 'delivery' && zone == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Teslimat bölgesi seçmelisin.')),
+      );
+      return;
+    }
+    if (_fulfillment == 'delivery' && _address.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Açık adresini yazmalısın.')),
+      );
+      return;
+    }
+    if (CartController.subtotal < _minimumOrder(data)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Minimum sipariş tutarı ${_minimumOrder(data).toStringAsFixed(2)} ₺.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      final result = await Backend.client.rpc('create_order', params: {
+        'p_business_id': CartController.businessId,
+        'p_fulfillment_type': _fulfillment,
+        'p_customer_name': _name.text.trim(),
+        'p_customer_phone': _phone.text.trim(),
+        'p_delivery_city': zone?.city,
+        'p_delivery_district': zone?.district,
+        'p_delivery_address':
+            _fulfillment == 'delivery' ? _address.text.trim() : null,
+        'p_customer_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+        'p_items': CartController.items.value
+            .map((item) => {
+                  'product_id': item.productId,
+                  'quantity': item.quantity,
+                  'option_ids': item.selectedOptionIds,
+                })
+            .toList(),
+      });
+
+      final orderId = result.toString();
+      var orderNumber = '';
+      try {
+        final order = await Backend.client
+            .from('orders')
+            .select('order_number')
+            .eq('id', orderId)
+            .single();
+        orderNumber = order['order_number'].toString();
+      } catch (_) {
+        orderNumber = '';
+      }
+
+      CartController.clear();
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+            builder: (_) => OrderSuccessPage(orderNumber: orderNumber)),
+      );
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Sipariş oluşturulamadı. Lütfen tekrar dene.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Siparişi tamamla')),
+      body: FutureBuilder<_CheckoutData>(
+        future: _dataFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Sipariş bilgileri yüklenemedi.'),
+                    TextButton(
+                      onPressed: () => setState(() => _dataFuture = _loadData()),
+                      child: const Text('Yeniden dene'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final data = snapshot.data!;
+          final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
+          final deliveryFee = zone?.deliveryFee ?? 0;
+          final total = CartController.subtotal + deliveryFee;
+          final minimum = _minimumOrder(data);
+
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.storefront_outlined,
+                        color: Color(0xFFD58A3A)),
+                    title: Text(data.businessName,
+                        style: const TextStyle(
+                            color: Color(0xFF4A2B20),
+                            fontWeight: FontWeight.w800)),
+                    subtitle: const Text('Tek işletmeden sipariş'),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text('Teslim alma yöntemi',
+                    style: TextStyle(
+                        color: Color(0xFF4A2B20),
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: [
+                    if (data.pickupEnabled)
+                      const ButtonSegment(
+                          value: 'pickup',
+                          label: Text('Gel-al'),
+                          icon: Icon(Icons.shopping_bag_outlined)),
+                    if (data.deliveryEnabled)
+                      const ButtonSegment(
+                          value: 'delivery',
+                          label: Text('Adrese teslim'),
+                          icon: Icon(Icons.delivery_dining)),
+                  ],
+                  selected: {_fulfillment},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _fulfillment = selection.first),
+                ),
+                const SizedBox(height: 18),
+                const Text('İletişim bilgileri',
+                    style: TextStyle(
+                        color: Color(0xFF4A2B20),
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 9),
+                TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                      labelText: 'Ad soyad',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.person_outline)),
+                  validator: (value) =>
+                      value == null || value.trim().isEmpty
+                          ? 'Ad soyad gerekli'
+                          : null,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                      labelText: 'Telefon',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.phone_outlined)),
+                  validator: (value) =>
+                      value == null || value.trim().length < 10
+                          ? 'Geçerli telefon numarası gerekli'
+                          : null,
+                ),
+                if (_fulfillment == 'delivery') ...[
+                  const SizedBox(height: 18),
+                  const Text('Teslimat adresi',
+                      style: TextStyle(
+                          color: Color(0xFF4A2B20),
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 9),
+                  DropdownButtonFormField<String>(
+                    initialValue: _zoneKey,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                        labelText: 'İl / ilçe',
+                        border: OutlineInputBorder()),
+                    items: data.zones
+                        .map((item) => DropdownMenuItem(
+                              value: item.key,
+                              child: Text('${item.city} / ${item.district}'),
+                            ))
+                        .toList(),
+                    onChanged: (value) => setState(() => _zoneKey = value),
+                    validator: (value) =>
+                        value == null ? 'Teslimat bölgesi seç' : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _address,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                        labelText: 'Açık adres',
+                        alignLabelWithHint: true,
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.location_on_outlined)),
+                    validator: (value) =>
+                        value == null || value.trim().isEmpty
+                            ? 'Açık adres gerekli'
+                            : null,
+                  ),
+                ],
+                const SizedBox(height: 18),
+                TextFormField(
+                  controller: _note,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                      labelText: 'Sipariş notu (isteğe bağlı)',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.notes_outlined)),
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        _PriceRow(label: 'Ürünler', value: CartController.subtotal),
+                        const SizedBox(height: 8),
+                        _PriceRow(label: 'Teslimat', value: deliveryFee),
+                        const Divider(height: 20),
+                        _PriceRow(label: 'Toplam', value: total, emphasize: true),
+                        if (minimum > 0) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Minimum sipariş: ${minimum.toStringAsFixed(2)} ₺',
+                            style: const TextStyle(
+                                color: Color(0xFF8D7667), fontSize: 11),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.payments_outlined,
+                        color: Color(0xFFD58A3A)),
+                    title: Text('Kapıda / teslim alırken nakit ödeme'),
+                    subtitle: Text('İlk sürümde yalnızca nakit ödeme kabul edilir.'),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _saving ? null : () => _submit(data),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Text(_saving ? 'Sipariş oluşturuluyor...' : 'Siparişi ver'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CheckoutData {
+  const _CheckoutData({
+    required this.businessName,
+    required this.pickupEnabled,
+    required this.deliveryEnabled,
+    required this.minimumOrder,
+    required this.profileName,
+    required this.profilePhone,
+    required this.zones,
+  });
+  final String businessName;
+  final bool pickupEnabled;
+  final bool deliveryEnabled;
+  final double minimumOrder;
+  final String profileName;
+  final String profilePhone;
+  final List<_DeliveryZone> zones;
+}
+
+class _DeliveryZone {
+  const _DeliveryZone({
+    required this.city,
+    required this.district,
+    required this.deliveryFee,
+    required this.minimumOrder,
+  });
+  final String city;
+  final String district;
+  final double deliveryFee;
+  final double minimumOrder;
+  String get key => city + '|' + district;
+
+  factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
+        city: json['city'] as String,
+        district: json['district'] as String,
+        deliveryFee: (json['delivery_fee'] as num).toDouble(),
+        minimumOrder: (json['minimum_order'] as num).toDouble(),
+      );
+}
+
+class _PriceRow extends StatelessWidget {
+  const _PriceRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+  final String label;
+  final double value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Text(label,
+              style: TextStyle(
+                  color: emphasize
+                      ? const Color(0xFF4A2B20)
+                      : const Color(0xFF8D7667),
+                  fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
+          const Spacer(),
+          Text(
+            '${value.toStringAsFixed(2)} ₺',
+            style: TextStyle(
+                color: const Color(0xFF4A2B20),
+                fontSize: emphasize ? 20 : 14,
+                fontWeight: emphasize ? FontWeight.w900 : FontWeight.w700),
+          ),
+        ],
+      );
+}
+
+class OrderSuccessPage extends StatelessWidget {
+  const OrderSuccessPage({required this.orderNumber, super.key});
+  final String orderNumber;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.check_circle_rounded,
+                      color: Color(0xFF4C956C), size: 76),
+                  const SizedBox(height: 18),
+                  const Text('Siparişin alındı!',
+                      style: TextStyle(
+                          color: Color(0xFF4A2B20),
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 8),
+                  Text(
+                    orderNumber.isEmpty
+                        ? 'İşletme siparişini onayladığında durumunu takip edebilirsin.'
+                        : 'Sipariş numaran: #${orderNumber}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        color: Color(0xFF8D7667), height: 1.5),
+                  ),
+                  const SizedBox(height: 22),
+                  FilledButton(
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((route) => route.isFirst),
+                    child: const Text('Ana sayfaya dön'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}

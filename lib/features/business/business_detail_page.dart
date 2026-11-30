@@ -512,10 +512,12 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
     }
 
     final labels = <String>[];
+    final optionIds = <String>[];
     for (final group in groups) {
       for (final choice in group.choices) {
         if (_selected[group.id]?.contains(choice.id) == true) {
           labels.add(choice.label);
+          optionIds.add(choice.id);
         }
       }
     }
@@ -526,7 +528,9 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
       productId: widget.product.id,
       productName: widget.product.name,
       unitPrice: _price(groups),
+      quantity: 1,
       selectedOptions: labels,
+      selectedOptionIds: optionIds,
     );
 
     if (!CartController.add(item)) {
