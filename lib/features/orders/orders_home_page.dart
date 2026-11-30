@@ -266,24 +266,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Future<_OrderDetailData> _loadDetail() async {
-    final results = await Future.wait([
-      Backend.client
-          .from('orders')
-          .select('order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,delivery_address_snapshot,customer_note,created_at,businesses(name)')
-          .eq('id', widget.orderId)
-          .single(),
-      Backend.client
-          .from('order_items')
-          .select('product_name_snapshot,unit_price_snapshot,quantity,options_snapshot,line_total')
-          .eq('order_id', widget.orderId),
-    ]);
+    final orderRow = await Backend.client
+        .from('orders')
+        .select('order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,delivery_address_snapshot,customer_note,created_at,businesses(name)')
+        .eq('id', widget.orderId)
+        .single();
+    final itemRows = await Backend.client
+        .from('order_items')
+        .select('product_name_snapshot,unit_price_snapshot,quantity,options_snapshot,line_total')
+        .eq('order_id', widget.orderId);
 
-    final order = Map<String, dynamic>.from(results[0] as Map);
+    final order = Map<String, dynamic>.from(orderRow);
     final business = order['businesses'];
     final businessName = business is Map
         ? business['name'] as String? ?? 'Waffle işletmesi'
         : 'Waffle işletmesi';
-    final items = (results[1] as List)
+    final items = itemRows
         .map((row) => Map<String, dynamic>.from(row as Map))
         .toList();
 
