@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wafflecim/core/backend.dart';
 import 'package:wafflecim/main.dart';
 
 void main() {
   testWidgets('customer app opens on the discover tab', (tester) async {
+    await Backend.initialize();
     await tester.pumpWidget(const WafflecimApp());
 
     expect(find.text('Wafflecım'), findsOneWidget);
@@ -14,7 +16,7 @@ void main() {
 
     expect(find.text('Wafflecım Club'), findsWidgets);
     expect(
-      find.textContaining('Favori işletmelerinden puan kazan'),
+      find.textContaining('Tamamlanan siparişlerinden puan kazan'),
       findsOneWidget,
     );
   });
