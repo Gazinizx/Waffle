@@ -224,7 +224,7 @@ class DiscoverPage extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -248,8 +248,8 @@ class DiscoverPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(
+                  SizedBox(width: 8),
+                  Icon(
                     Icons.icecream_rounded,
                     color: Color(0xFFFFD69B),
                     size: 76,
