@@ -49,8 +49,8 @@ jobs:
         if: github.event_name == 'push'
         run: |
           flutter create --no-pub --platforms=android,ios --org com.gazinizx --project-name wafflecim /tmp/wafflecim_platform_scaffold
-          cp -R /tmp/wafflecim_platform_scaffold/android ./android
-          cp -R /tmp/wafflecim_platform_scaffold/ios ./ios
+          if [ ! -d android ]; then cp -R /tmp/wafflecim_platform_scaffold/android ./android; fi
+          if [ ! -d ios ]; then cp -R /tmp/wafflecim_platform_scaffold/ios ./ios; fi
           git add android ios
           if git diff --cached --quiet; then
             echo "Mobile platform source files are already present."
