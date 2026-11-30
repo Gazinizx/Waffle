@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/backend.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
+import 'features/orders/orders_home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -319,12 +320,7 @@ class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const EmptyFeaturePage(
-        icon: Icons.receipt_long_outlined,
-        title: 'Siparişlerin burada',
-        description:
-            'Verdiğin siparişleri ve hazırlanma durumlarını buradan takip edebilirsin.',
-      );
+  Widget build(BuildContext context) => const OrdersHomePage();
 }
 
 class ClubPage extends StatelessWidget {
