@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
 import '../../core/cart_controller.dart';
@@ -138,9 +137,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                               if (business.deliveryEnabled)
                                 const _ServiceChip(label: 'Adrese teslim'),
                               _ServiceChip(
-                                  label: 'Hazırlık ' +
-                                      business.estimatedPrepMinutes.toString() +
-                                      ' dk'),
+                                  label: 'Hazırlık ${business.estimatedPrepMinutes} dk'),
                             ],
                           ),
                         ],
@@ -342,7 +339,7 @@ class _ProductCard extends StatelessWidget {
                                 color: Color(0xFF8D7667), fontSize: 11)),
                       ],
                       const SizedBox(height: 7),
-                      Text(product.price.toStringAsFixed(2) + ' ₺',
+                      Text('${product.price.toStringAsFixed(2)} ₺',
                           style: const TextStyle(
                               color: Color(0xFF9A5C2D),
                               fontWeight: FontWeight.w900)),
@@ -508,7 +505,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
     for (final group in groups) {
       if ((_selected[group.id]?.length ?? 0) < group.minSelect) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(group.title + ' seçimini tamamla.')),
+          SnackBar(content: Text('${group.title} seçimini tamamla.')),
         );
         return;
       }
@@ -598,7 +595,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                         children: [
                           Expanded(
                             child: Text(
-                              _price(groups).toStringAsFixed(2) + ' ₺',
+                              '${_price(groups).toStringAsFixed(2)} ₺',
                               style: const TextStyle(
                                   color: Color(0xFF4A2B20),
                                   fontSize: 20,
@@ -635,14 +632,8 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
             const SizedBox(height: 4),
             Text(
               group.minSelect == 0
-                  ? 'İsteğe bağlı · En fazla ' +
-                      group.maxSelect.toString() +
-                      ' seçim'
-                  : 'En az ' +
-                      group.minSelect.toString() +
-                      ', en fazla ' +
-                      group.maxSelect.toString() +
-                      ' seçim',
+                  ? 'İsteğe bağlı · En fazla ${group.maxSelect} seçim'
+                  : 'En az ${group.minSelect}, en fazla ${group.maxSelect} seçim',
               style: const TextStyle(
                   color: Color(0xFF8D7667), fontSize: 11),
             ),
@@ -669,7 +660,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                       Text(
                         choice.extraPrice == 0
                             ? 'Dahil'
-                            : '+' + choice.extraPrice.toStringAsFixed(2) + ' ₺',
+                            : '+${choice.extraPrice.toStringAsFixed(2)} ₺',
                         style: const TextStyle(
                             color: Color(0xFF80502F),
                             fontWeight: FontWeight.w700,
