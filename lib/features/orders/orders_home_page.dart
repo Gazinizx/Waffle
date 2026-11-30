@@ -20,6 +20,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
   }
 
   Future<List<Map<String, dynamic>>> _loadOrders() async {
+    if (!Backend.isInitialized) return [];
     final user = Backend.client.auth.currentUser;
     if (user == null) return [];
     final rows = await Backend.client
@@ -40,7 +41,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (Backend.client.auth.currentUser == null) {
+    if (!Backend.isInitialized || Backend.client.auth.currentUser == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -69,7 +70,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: _openLogin,
+                    onPressed: Backend.isInitialized ? _openLogin : null,
                     child: const Text('Giriş yap'),
                   ),
                 ],

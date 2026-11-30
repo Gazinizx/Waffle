@@ -26,13 +26,14 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   }
 
   Future<void> _signOut() async {
+    if (!Backend.isInitialized) return;
     await Backend.client.auth.signOut();
     if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = Backend.client.auth.currentUser;
+    final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
 
     if (user == null) {
       return Center(

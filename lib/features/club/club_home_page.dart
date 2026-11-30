@@ -20,6 +20,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
   }
 
   Future<List<_Wallet>> _loadWallets() async {
+    if (!Backend.isInitialized) return [];
     final user = Backend.client.auth.currentUser;
     if (user == null) return [];
     final rows = await Backend.client
@@ -50,7 +51,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (Backend.client.auth.currentUser == null) {
+    if (!Backend.isInitialized || Backend.client.auth.currentUser == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -78,7 +79,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: _openLogin,
+                    onPressed: Backend.isInitialized ? _openLogin : null,
                     child: const Text('Giriş yap'),
                   ),
                 ],
