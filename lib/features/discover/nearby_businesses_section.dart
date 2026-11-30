@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
 import '../../data/models/business.dart';
+import '../business/business_detail_page.dart';
 
 class NearbyBusinessesSection extends StatelessWidget {
   const NearbyBusinessesSection({super.key});
@@ -67,7 +68,14 @@ class NearbyBusinessesSection extends StatelessWidget {
                 children: businesses
                     .map((business) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _BusinessCard(business: business),
+                          child: _BusinessCard(
+                            business: business,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => BusinessDetailPage(business: business),
+                              ),
+                            ),
+                          ),
                         ))
                     .toList(),
               );
@@ -80,9 +88,10 @@ class NearbyBusinessesSection extends StatelessWidget {
 }
 
 class _BusinessCard extends StatelessWidget {
-  const _BusinessCard({required this.business});
+  const _BusinessCard({required this.business, required this.onTap});
 
   final Business business;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +100,10 @@ class _BusinessCard extends StatelessWidget {
         .join(', ');
 
     return Card(
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
@@ -175,6 +187,7 @@ class _BusinessCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
