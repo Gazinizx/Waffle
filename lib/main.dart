@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
-void main() {
+import 'core/backend.dart';
+import 'features/discover/nearby_businesses_section.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Backend.initialize();
   runApp(const WafflecimApp());
 }
 
@@ -324,6 +329,7 @@ class DiscoverPage extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: NearbyBusinessesSection()),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
           sliver: SliverToBoxAdapter(
