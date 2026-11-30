@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/backend.dart';
+import '../auth/auth_page.dart';
+import '../business/business_application_page.dart';
+
+class ProfileHomePage extends StatefulWidget {
+  const ProfileHomePage({super.key});
+
+  @override
+  State<ProfileHomePage> createState() => _ProfileHomePageState();
+}
+
+class _ProfileHomePageState extends State<ProfileHomePage> {
+  Future<void> _openAuth() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const AuthPage()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openBusinessApplication() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const BusinessApplicationPage()),
+    );
+  }
+
+  Future<void> _signOut() async {
+    await Backend.client.auth.signOut();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Backend.client.auth.currentUser;
+
+    if (user == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.person_outline,
+                      color: Color(0xFFD58A3A), size: 54),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Wafflecım’a hoş geldin',
+                    style: TextStyle(
+                      color: Color(0xFF4A2B20),
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Siparişlerini takip etmek ve puan kazanmak için hesabına giriş yap.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF8D7667), height: 1.4),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _openAuth,
+                      child: const Text('Giriş yap / Kayıt ol'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 27,
+                  backgroundColor: Color(0xFFFFE8C8),
+                  child: Icon(Icons.person, color: Color(0xFF80502F), size: 28),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi',
+                        style: const TextStyle(
+                          color: Color(0xFF4A2B20),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        user.email ?? '',
+                        style: const TextStyle(
+                          color: Color(0xFF8D7667),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: const Text('İşletmeni Wafflecım’a ekle'),
+            subtitle: const Text('İşletme başvurusu oluştur'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _openBusinessApplication,
+          ),
+        ),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(
+          onPressed: _signOut,
+          icon: const Icon(Icons.logout),
+          label: const Text('Çıkış yap'),
+        ),
+      ],
+    );
+  }
+}
