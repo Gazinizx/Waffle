@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/backend.dart';
 import 'features/discover/nearby_businesses_section.dart';
@@ -221,7 +221,7 @@ class DiscoverPage extends StatelessWidget {
                   end: Alignment.bottomRight,
                 ),
               ),
-              child: Row(
+              child: const Row(
                 children: [
                   const Expanded(
                     child: Column(
