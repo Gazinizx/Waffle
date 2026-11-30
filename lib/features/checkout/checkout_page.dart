@@ -107,7 +107,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   double _minimumOrder(_CheckoutData data) {
     final zoneMinimum =
-        _fulfillment == 'delivery' ? _selectedZone(data)?.minimumOrder ?? 0 : 0;
+        _fulfillment == 'delivery' ? _selectedZone(data)?.minimumOrder ?? 0.0 : 0.0;
     return data.minimumOrder > zoneMinimum ? data.minimumOrder : zoneMinimum;
   }
 
@@ -427,7 +427,7 @@ class _DeliveryZone {
   final String district;
   final double deliveryFee;
   final double minimumOrder;
-  String get key => city + '|' + district;
+  String get key => '$city|$district';
 
   factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
         city: json['city'] as String,
@@ -493,7 +493,7 @@ class OrderSuccessPage extends StatelessWidget {
                   Text(
                     orderNumber.isEmpty
                         ? 'İşletme siparişini onayladığında durumunu takip edebilirsin.'
-                        : 'Sipariş numaran: #${orderNumber}',
+                        : 'Sipariş numaran: #$orderNumber',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: Color(0xFF8D7667), height: 1.5),
