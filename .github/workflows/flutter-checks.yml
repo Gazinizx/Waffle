@@ -45,6 +45,19 @@ jobs:
           name: pubspec-lockfile
           path: pubspec.lock
           if-no-files-found: warn
+      - name: Generate Android and iOS source scaffolding
+        if: github.event_name == 'push'
+        run: |
+          flutter create --no-pub --platforms=android,ios --org com.gazinizx --project-name wafflecim /tmp/wafflecim_platform_scaffold
+          cp -R /tmp/wafflecim_platform_scaffold/android ./android
+          cp -R /tmp/wafflecim_platform_scaffold/ios ./ios
+          git add android ios
+          if git diff --cached --quiet; then
+            echo "Mobile platform source files are already present."
+          else
+            git commit -m "chore: add Android and iOS platform scaffolding"
+            git push
+          fi
       - name: Analyze Dart code
         run: flutter analyze
       - name: Run widget tests
