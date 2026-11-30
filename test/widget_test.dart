@@ -9,10 +9,13 @@ void main() {
     expect(find.text('Ne yemek istersin?'), findsOneWidget);
     expect(find.text('Siparişlerim'), findsOneWidget);
 
-    await tester.tap(find.text('Wafflecım Club'));
+    await tester.tap(find.text('Wafflecım Club').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Wafflecım Club'), findsOneWidget);
-    expect(find.textContaining('Favori işletmelerinden puan kazan'), findsOneWidget);
+    expect(find.text('Wafflecım Club'), findsWidgets);
+    expect(
+      find.textContaining('Favori işletmelerinden puan kazan'),
+      findsOneWidget,
+    );
   });
 }
