@@ -49,7 +49,7 @@ class CartPage extends StatelessWidget {
                       style: const TextStyle(
                           color: Color(0xFF4A2B20),
                           fontWeight: FontWeight.w800)),
-                  trailing: const TextButton(
+                  trailing: TextButton(
                     onPressed: CartController.clear,
                     child: const Text('Temizle'),
                   ),
