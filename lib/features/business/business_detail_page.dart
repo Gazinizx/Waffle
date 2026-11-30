@@ -1,0 +1,688 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/backend.dart';
+import '../../core/cart_controller.dart';
+import '../../data/models/business.dart';
+import '../cart/cart_page.dart';
+
+class BusinessDetailPage extends StatefulWidget {
+  const BusinessDetailPage({required this.business, super.key});
+
+  final Business business;
+
+  @override
+  State<BusinessDetailPage> createState() => _BusinessDetailPageState();
+}
+
+class _BusinessDetailPageState extends State<BusinessDetailPage> {
+  late Future<_StoreData> _storeFuture;
+  String? _categoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _storeFuture = _loadStore();
+  }
+
+  Future<_StoreData> _loadStore() async {
+    final result = await Future.wait([
+      Backend.client
+          .from('business_categories')
+          .select('id,name')
+          .eq('business_id', widget.business.id)
+          .eq('is_active', true)
+          .order('sort_order'),
+      Backend.client
+          .from('products')
+          .select('id,name,description,image_url,price,category_id')
+          .eq('business_id', widget.business.id)
+          .eq('is_available', true)
+          .order('sort_order'),
+    ]);
+    return _StoreData(
+      categories: (result[0] as List)
+          .map((row) => _StoreCategory.fromJson(
+              Map<String, dynamic>.from(row as Map)))
+          .toList(),
+      products: (result[1] as List)
+          .map((row) => _StoreProduct.fromJson(
+              Map<String, dynamic>.from(row as Map)))
+          .toList(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final business = widget.business;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(business.name),
+        actions: [
+          ValueListenableBuilder<List<CartLine>>(
+            valueListenable: CartController.items,
+            builder: (context, items, _) => IconButton(
+              tooltip: 'Sepetim',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              ),
+              icon: Badge(
+                isLabelVisible: items.isNotEmpty,
+                label: Text(items.length.toString()),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: FutureBuilder<_StoreData>(
+        future: _storeFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return _StoreNotice(
+              message: 'Menü yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
+              action: TextButton(
+                onPressed: () => setState(() => _storeFuture = _loadStore()),
+                child: const Text('Yeniden dene'),
+              ),
+            );
+          }
+
+          final data = snapshot.data!;
+          final products = _categoryId == null
+              ? data.products
+              : data.products
+                  .where((item) => item.categoryId == _categoryId)
+                  .toList();
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(() => _storeFuture = _loadStore());
+              await _storeFuture;
+            },
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+                    child: Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4A2B20),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(business.name,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900)),
+                          if (business.description?.isNotEmpty == true) ...[
+                            const SizedBox(height: 7),
+                            Text(business.description!,
+                                style: const TextStyle(
+                                    color: Color(0xFFF4DDC7), height: 1.4)),
+                          ],
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              if (business.pickupEnabled)
+                                const _ServiceChip(label: 'Gel-al'),
+                              if (business.deliveryEnabled)
+                                const _ServiceChip(label: 'Adrese teslim'),
+                              _ServiceChip(
+                                  label: 'Hazırlık ' +
+                                      business.estimatedPrepMinutes.toString() +
+                                      ' dk'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (data.categories.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 58,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 7),
+                        children: [
+                          _CategoryChip(
+                            label: 'Tümü',
+                            selected: _categoryId == null,
+                            onTap: () => setState(() => _categoryId = null),
+                          ),
+                          ...data.categories.map((category) => _CategoryChip(
+                                label: category.name,
+                                selected: _categoryId == category.id,
+                                onTap: () =>
+                                    setState(() => _categoryId = category.id),
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                  sliver: products.isEmpty
+                      ? const SliverToBoxAdapter(
+                          child: _StoreNotice(
+                              message: 'Bu işletmede henüz yayında ürün yok.'),
+                        )
+                      : SliverList.separated(
+                          itemCount: products.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) => _ProductCard(
+                            product: products[index],
+                            onTap: () => _openProduct(products[index]),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _openProduct(_StoreProduct product) async {
+    final added = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ProductOptionsSheet(
+        business: widget.business,
+        product: product,
+      ),
+    );
+    if (added == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ürün sepetine eklendi.')),
+      );
+    }
+  }
+}
+
+class _StoreData {
+  const _StoreData({required this.categories, required this.products});
+  final List<_StoreCategory> categories;
+  final List<_StoreProduct> products;
+}
+
+class _StoreCategory {
+  const _StoreCategory({required this.id, required this.name});
+  final String id;
+  final String name;
+  factory _StoreCategory.fromJson(Map<String, dynamic> json) =>
+      _StoreCategory(id: json['id'] as String, name: json['name'] as String);
+}
+
+class _StoreProduct {
+  const _StoreProduct({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.description,
+    this.imageUrl,
+    this.categoryId,
+  });
+  final String id;
+  final String name;
+  final double price;
+  final String? description;
+  final String? imageUrl;
+  final String? categoryId;
+
+  factory _StoreProduct.fromJson(Map<String, dynamic> json) => _StoreProduct(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        price: (json['price'] as num).toDouble(),
+        description: json['description'] as String?,
+        imageUrl: json['image_url'] as String?,
+        categoryId: json['category_id'] as String?,
+      );
+}
+
+class _ServiceChip extends StatelessWidget {
+  const _ServiceChip({required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Chip(
+        label: Text(label,
+            style: const TextStyle(color: Colors.white, fontSize: 11)),
+        backgroundColor: Colors.white.withValues(alpha: 0.13),
+        side: BorderSide.none,
+        visualDensity: VisualDensity.compact,
+      );
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: (_) => onTap(),
+        ),
+      );
+}
+
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({required this.product, required this.onTap});
+  final _StoreProduct product;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 84,
+                    height: 84,
+                    child: product.imageUrl == null ||
+                            product.imageUrl!.isEmpty
+                        ? const ColoredBox(
+                            color: Color(0xFFFFE8C8),
+                            child: Icon(Icons.icecream_outlined,
+                                color: Color(0xFF9A5C2D), size: 34),
+                          )
+                        : Image.network(
+                            product.imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const ColoredBox(
+                              color: Color(0xFFFFE8C8),
+                              child: Icon(Icons.icecream_outlined,
+                                  color: Color(0xFF9A5C2D), size: 34),
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(product.name,
+                          style: const TextStyle(
+                              color: Color(0xFF4A2B20),
+                              fontWeight: FontWeight.w800)),
+                      if (product.description?.isNotEmpty == true) ...[
+                        const SizedBox(height: 4),
+                        Text(product.description!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Color(0xFF8D7667), fontSize: 11)),
+                      ],
+                      const SizedBox(height: 7),
+                      Text(product.price.toStringAsFixed(2) + ' ₺',
+                          style: const TextStyle(
+                              color: Color(0xFF9A5C2D),
+                              fontWeight: FontWeight.w900)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.add_circle_outline,
+                    color: Color(0xFFD58A3A)),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _StoreNotice extends StatelessWidget {
+  const _StoreNotice({required this.message, this.action});
+  final String message;
+  final Widget? action;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(18),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(Icons.storefront_outlined,
+                    color: Color(0xFFD58A3A)),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(message,
+                        style: const TextStyle(color: Color(0xFF8D7667)))),
+                if (action != null) action!,
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _OptionChoice {
+  const _OptionChoice({
+    required this.id,
+    required this.label,
+    required this.extraPrice,
+  });
+  final String id;
+  final String label;
+  final double extraPrice;
+}
+
+class _OptionGroup {
+  const _OptionGroup({
+    required this.id,
+    required this.title,
+    required this.minSelect,
+    required this.maxSelect,
+    required this.choices,
+  });
+  final String id;
+  final String title;
+  final int minSelect;
+  final int maxSelect;
+  final List<_OptionChoice> choices;
+}
+
+class _ProductOptionsSheet extends StatefulWidget {
+  const _ProductOptionsSheet({
+    required this.business,
+    required this.product,
+  });
+  final Business business;
+  final _StoreProduct product;
+
+  @override
+  State<_ProductOptionsSheet> createState() => _ProductOptionsSheetState();
+}
+
+class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
+  late Future<List<_OptionGroup>> _groupsFuture;
+  final Map<String, Set<String>> _selected = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _groupsFuture = _loadGroups();
+  }
+
+  Future<List<_OptionGroup>> _loadGroups() async {
+    final links = await Backend.client
+        .from('product_option_group_products')
+        .select('group_id')
+        .eq('product_id', widget.product.id);
+    final ids = links.map((row) => row['group_id'] as String).toList();
+    if (ids.isEmpty) return [];
+
+    final groups = await Backend.client
+        .from('product_option_groups')
+        .select('id,title,min_select,max_select')
+        .inFilter('id', ids)
+        .order('sort_order');
+
+    final output = <_OptionGroup>[];
+    for (final raw in groups) {
+      final row = Map<String, dynamic>.from(raw);
+      final choices = await Backend.client
+          .from('product_option_choices')
+          .select('id,label,extra_price')
+          .eq('group_id', row['id'] as String)
+          .eq('is_available', true)
+          .order('sort_order');
+      output.add(_OptionGroup(
+        id: row['id'] as String,
+        title: row['title'] as String,
+        minSelect: row['min_select'] as int,
+        maxSelect: row['max_select'] as int,
+        choices: choices.map((choice) {
+          final item = Map<String, dynamic>.from(choice);
+          return _OptionChoice(
+            id: item['id'] as String,
+            label: item['label'] as String,
+            extraPrice: (item['extra_price'] as num).toDouble(),
+          );
+        }).toList(),
+      ));
+    }
+    return output;
+  }
+
+  double _price(List<_OptionGroup> groups) {
+    var price = widget.product.price;
+    for (final group in groups) {
+      for (final choice in group.choices) {
+        if (_selected[group.id]?.contains(choice.id) == true) {
+          price += choice.extraPrice;
+        }
+      }
+    }
+    return price;
+  }
+
+  void _toggle(_OptionGroup group, _OptionChoice choice) {
+    setState(() {
+      final selected = _selected.putIfAbsent(group.id, () => <String>{});
+      if (group.maxSelect == 1) {
+        if (selected.contains(choice.id)) {
+          selected.clear();
+        } else {
+          selected
+            ..clear()
+            ..add(choice.id);
+        }
+      } else if (selected.contains(choice.id)) {
+        selected.remove(choice.id);
+      } else if (selected.length < group.maxSelect) {
+        selected.add(choice.id);
+      }
+    });
+  }
+
+  void _add(List<_OptionGroup> groups) {
+    for (final group in groups) {
+      if ((_selected[group.id]?.length ?? 0) < group.minSelect) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(group.title + ' seçimini tamamla.')),
+        );
+        return;
+      }
+    }
+
+    final labels = <String>[];
+    for (final group in groups) {
+      for (final choice in group.choices) {
+        if (_selected[group.id]?.contains(choice.id) == true) {
+          labels.add(choice.label);
+        }
+      }
+    }
+    final item = CartLine(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      businessId: widget.business.id,
+      businessName: widget.business.name,
+      productId: widget.product.id,
+      productName: widget.product.name,
+      unitPrice: _price(groups),
+      selectedOptions: labels,
+    );
+
+    if (!CartController.add(item)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Sepetinde başka bir işletmenin ürünü var. Önce sepetini temizle.'),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: DraggableScrollableSheet(
+          initialChildSize: 0.78,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (context, scrollController) => Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF8ED),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            ),
+            child: FutureBuilder<List<_OptionGroup>>(
+              future: _groupsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return const _StoreNotice(
+                      message: 'Ürün seçenekleri yüklenemedi.');
+                }
+                final groups = snapshot.data ?? const <_OptionGroup>[];
+                return Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(20),
+                        children: [
+                          Text(widget.product.name,
+                              style: const TextStyle(
+                                  color: Color(0xFF4A2B20),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900)),
+                          if (widget.product.description?.isNotEmpty == true)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(widget.product.description!,
+                                  style: const TextStyle(
+                                      color: Color(0xFF8D7667))),
+                            ),
+                          const SizedBox(height: 12),
+                          ...groups.map(_groupWidget),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                      color: Colors.white,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _price(groups).toStringAsFixed(2) + ' ₺',
+                              style: const TextStyle(
+                                  color: Color(0xFF4A2B20),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                          FilledButton(
+                            onPressed: () => _add(groups),
+                            child: const Text('Sepete ekle'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+  Widget _groupWidget(_OptionGroup group) {
+    final selected = _selected[group.id] ?? <String>{};
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(group.title,
+                style: const TextStyle(
+                    color: Color(0xFF4A2B20),
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(
+              group.minSelect == 0
+                  ? 'İsteğe bağlı · En fazla ' +
+                      group.maxSelect.toString() +
+                      ' seçim'
+                  : 'En az ' +
+                      group.minSelect.toString() +
+                      ', en fazla ' +
+                      group.maxSelect.toString() +
+                      ' seçim',
+              style: const TextStyle(
+                  color: Color(0xFF8D7667), fontSize: 11),
+            ),
+            ...group.choices.map((choice) {
+              final checked = selected.contains(choice.id);
+              return InkWell(
+                onTap: () => _toggle(group, choice),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        group.maxSelect == 1
+                            ? (checked
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_off)
+                            : (checked
+                                ? Icons.check_box
+                                : Icons.check_box_outline_blank),
+                        color: const Color(0xFFD58A3A),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(choice.label)),
+                      Text(
+                        choice.extraPrice == 0
+                            ? 'Dahil'
+                            : '+' + choice.extraPrice.toStringAsFixed(2) + ' ₺',
+                        style: const TextStyle(
+                            color: Color(0xFF80502F),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
