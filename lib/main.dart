@@ -328,12 +328,7 @@ class ClubPage extends StatelessWidget {
   const ClubPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const EmptyFeaturePage(
-        icon: Icons.stars_outlined,
-        title: 'Wafflecım Club',
-        description:
-            'Favori işletmelerinden puan kazan, kuponlarını ve ödüllerini burada gör.',
-      );
+  Widget build(BuildContext context) => const ClubHomePage();
 }
 
 class ProfilePage extends StatelessWidget {

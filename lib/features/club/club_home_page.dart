@@ -35,7 +35,6 @@ class _ClubHomePageState extends State<ClubHomePage> {
           : 'Waffle işletmesi';
       return _Wallet(
         id: row['id'] as String,
-        businessId: row['business_id'] as String,
         businessName: name,
         points: row['points_balance'] as int,
       );
@@ -106,8 +105,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
         }
 
         final wallets = snapshot.data ?? const <_Wallet>[];
-        final totalPoints =
-            wallets.fold<int>(0, (total, wallet) => total + wallet.points);
+        final walletCount = wallets.length;
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -131,12 +129,12 @@ class _ClubHomePageState extends State<ClubHomePage> {
                             color: Color(0xFFFFE8C8),
                             fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
-                    Text(totalPoints.toString(),
+                    Text(walletCount.toString(),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 34,
                             fontWeight: FontWeight.w900)),
-                    const Text('Toplam puanın',
+                    const Text('Puan cüzdanın',
                         style: TextStyle(color: Color(0xFFF4DDC7))),
                   ],
                 ),
@@ -204,12 +202,10 @@ class _ClubHomePageState extends State<ClubHomePage> {
 class _Wallet {
   const _Wallet({
     required this.id,
-    required this.businessId,
     required this.businessName,
     required this.points,
   });
   final String id;
-  final String businessId;
   final String businessName;
   final int points;
 }
