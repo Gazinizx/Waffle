@@ -49,7 +49,7 @@ class CartPage extends StatelessWidget {
                       style: const TextStyle(
                           color: Color(0xFF4A2B20),
                           fontWeight: FontWeight.w800)),
-                  trailing: TextButton(
+                  trailing: const TextButton(
                     onPressed: CartController.clear,
                     child: const Text('Temizle'),
                   ),
@@ -70,7 +70,7 @@ class CartPage extends StatelessWidget {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(item.unitPrice.toStringAsFixed(2) + ' ₺',
+                            Text('${item.unitPrice.toStringAsFixed(2)} ₺',
                                 style: const TextStyle(
                                     color: Color(0xFF80502F),
                                     fontWeight: FontWeight.w800)),
@@ -92,7 +92,7 @@ class CartPage extends StatelessWidget {
                           style: TextStyle(color: Color(0xFF8D7667))),
                       const Spacer(),
                       Text(
-                        CartController.subtotal.toStringAsFixed(2) + ' ₺',
+                        '${CartController.subtotal.toStringAsFixed(2)} ₺',
                         style: const TextStyle(
                             color: Color(0xFF4A2B20),
                             fontSize: 20,
