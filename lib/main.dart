@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/backend.dart';
 import 'features/discover/nearby_businesses_section.dart';
+import 'features/profile/profile_home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -496,12 +497,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) => const EmptyFeaturePage(
-        icon: Icons.person_outline,
-        title: 'Profilim',
-        description:
-            'Hesap bilgilerin, adreslerin ve favori işletmelerin burada olacak.',
-      );
+  Widget build(BuildContext context) => const ProfileHomePage();
 }
 
 class EmptyFeaturePage extends StatelessWidget {
