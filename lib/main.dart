@@ -4,6 +4,7 @@ import 'core/backend.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
 import 'features/orders/orders_home_page.dart';
+import 'features/club/club_home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
