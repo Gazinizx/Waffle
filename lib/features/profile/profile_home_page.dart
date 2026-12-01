@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/backend.dart';
 import '../auth/auth_page.dart';
 import '../business/business_application_page.dart';
+import '../admin/business_admin_page.dart';
 
 class ProfileHomePage extends StatefulWidget {
   const ProfileHomePage({super.key});
@@ -129,6 +130,22 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             onTap: _openBusinessApplication,
           ),
         ),
+        if (user.email?.toLowerCase() == 'gazitasdemir46@gmail.com') ...[
+          const SizedBox(height: 14),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.admin_panel_settings_outlined,
+                  color: Color(0xFFD58A3A)),
+              title: const Text('Ana yönetim paneli'),
+              subtitle: const Text('İşletme başvurularını incele ve yönet'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const BusinessAdminPage()),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: _signOut,
