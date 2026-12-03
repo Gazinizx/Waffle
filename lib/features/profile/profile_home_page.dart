@@ -103,6 +103,50 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
     phone.dispose();
   }
 
+  Future<void> _createSupportTicket() async {
+    final subject = TextEditingController();
+    final message = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Destek talebi oluştur'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: subject, decoration: const InputDecoration(labelText: 'Konu')),
+          TextField(controller: message, maxLines: 4, decoration: const InputDecoration(labelText: 'Mesaj')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Gönder')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      if (subject.text.trim().isEmpty || message.text.trim().length < 10) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Konu ve en az 10 karakterlik mesaj gerekli.')),
+        );
+      } else {
+        try {
+          await Backend.client.from('support_tickets').insert({
+            'user_id': Backend.client.auth.currentUser!.id,
+            'subject': subject.text.trim(),
+            'message': message.text.trim(),
+            'status': 'open',
+          });
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Destek talebin iletildi.')),
+          );
+        } catch (error) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Talep gönderilemedi: $error')),
+          );
+        }
+      }
+    }
+    subject.dispose();
+    message.dispose();
+  }
+
   Future<void> _openBusinessApplication() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const BusinessApplicationPage()),
@@ -266,6 +310,16 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             ),
           ),
         ],
+        const SizedBox(height: 14),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.support_agent_outlined),
+            title: const Text('Yardım ve destek'),
+            subtitle: const Text('Platform yönetimine destek talebi gönder'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _createSupportTicket,
+          ),
+        ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: _signOut,
