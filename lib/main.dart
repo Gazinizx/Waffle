@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/backend.dart';
 import 'features/discover/nearby_businesses_section.dart';
@@ -6,10 +7,20 @@ import 'features/profile/profile_home_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
+import 'features/auth/password_recovery_page.dart';
+
+final _appNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Backend.initialize();
+  Backend.client.auth.onAuthStateChange.listen((state) {
+    if (state.event == AuthChangeEvent.passwordRecovery) {
+      _appNavigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const PasswordRecoveryPage()),
+      );
+    }
+  });
   runApp(const WafflecimApp());
 }
 
@@ -29,6 +40,7 @@ class WafflecimApp extends StatelessWidget {
     );
 
     return MaterialApp(
+      navigatorKey: _appNavigatorKey,
       title: 'Wafflecım',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
