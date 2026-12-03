@@ -16,41 +16,33 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Git workflow: one primary branch, `main`.
 - Apple rule: implement and maintain iOS source code, but do not run iOS builds, archives, signing, or publishing until the owner explicitly authorizes it.
 
-## Current implementation
+## Implemented in the release-candidate branch
 
-The Flutter app is connected to the Wafflecım Supabase project and currently includes:
-
-- Email/password registration and login, plus password-reset email request.
-- Business application submission, platform-admin approval/suspension, active campaign management, and support-ticket handling.
-- Live active-business discovery, business/product/category search, and store catalog.
+- Email/password registration and login, plus password-recovery flow.
+- Business application submission and platform-admin approval/suspension.
+- Active-business discovery, business/product/category search, and store catalog.
 - Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
 - Customer order history and order details.
-- Customer loyalty wallets and transaction history; points are awarded only after completed orders, can be redeemed as a business-specific checkout discount, and are refunded if the order is rejected or cancelled. Business coupon codes support fixed/percentage discounts, minimum baskets, and usage limits.
-- Business owner panel for order status updates, product CRUD with stock controls and option groups, staff management, delivery-zone management, coupon creation/activation, business profile editing, sales summary, and loyalty earning/redemption settings.
-- Row-level security and database-side order validation/status-transition rules.
+- Business-specific loyalty wallets, earning/redemption, and coupon codes with discount and usage rules.
+- Business owner tools for orders, products, stock, option groups, staff, delivery zones, coupons, business profile, sales summary, and loyalty settings.
+- Platform tools for business applications, business status, promotions, and support tickets.
+- Profile, product, business-logo, and cover-image uploads to the Supabase Storage bucket `wafflecim-images`, with file-size/type checks and owner-scoped policies.
+- Firebase Messaging token registration and a secured `send-order-notification` Edge Function for new orders and order-status updates.
+- Database-side order validation, status transitions, loyalty handling, and row-level security.
 
-The repository is still being completed. The following are not yet release-verified or implemented end to end:
+## Still required before release verification
 
-- Push notifications (Firebase project configuration and server-side FCM credentials are not present in this repository).
-- Product/business/profile image uploads to Supabase Storage; product image URL entry is available instead.
-- Editing/deleting existing option groups and choices beyond availability toggles.
-- Full device-based customer/business/admin acceptance testing. The connected database currently has no seeded business, product, order, or account data. The platform-admin account must be registered and provisioned before the admin panel can be integration-tested.
-- Supabase Auth redirect allowlist still needs the exact URI `com.gazinizx.wafflecim://auth-callback` added in the dashboard before password-recovery links can return to the app.
+These items are configuration or end-to-end verification tasks, not claims of completed production testing:
 
-Do not treat an item above as complete until it has passed the relevant integration/device test.
+- Add Firebase Android and iOS app configuration files. The Android Google Services Gradle plugin and native Firebase setup are intentionally held until the real Firebase files are available.
+- Add the `FIREBASE_SERVICE_ACCOUNT` secret to Supabase Edge Function secrets so the notification function can send FCM messages.
+- Add `com.gazinizx.wafflecim://auth-callback` to Supabase Auth's redirect URL allowlist.
+- Register the intended platform-admin account, then provision its user ID in `platform_admins`.
+- Test sign-up/sign-in, password recovery, image upload, ordering, status transitions, loyalty/coupons, and push notifications on a physical Android device.
+- Review production Android signing before store distribution. The current Android Gradle template uses the debug signing configuration and is not a Play Store signing setup.
+- Existing option groups and choices still need full edit/delete management beyond availability toggles.
 
-## Planned delivery sequence
-
-1. Flutter foundation and customer navigation.
-2. Supabase schema, authentication, profile and business membership.
-3. Marketplace discovery and business catalog.
-4. Product customization and single-business cart.
-5. Cash checkout, pickup/delivery rules and order lifecycle.
-6. Business order and catalog management.
-7. Business-scoped loyalty and rewards.
-8. Admin approval and marketplace operations.
-9. Android verification and release preparation.
-10. iOS source validation only until explicit build authorization.
+The CI workflow has passed Flutter analysis and widget tests for the current release-candidate commit. This is not a substitute for physical-device or production acceptance testing. No Android release APK has been built from this candidate yet.
 
 ## Local development
 
