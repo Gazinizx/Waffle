@@ -18,7 +18,27 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 
 ## Current implementation
 
-The repository contains the initial Flutter customer app shell and a cream/chocolate/caramel visual direction. Product data and navigation are currently presentation-only placeholders; authentication, live catalog, cart, checkout, order processing, business tools, and admin tools are not connected yet.
+The Flutter app is connected to the Wafflecım Supabase project and currently includes:
+
+- Email/password registration and login, plus password-reset email request.
+- Business application submission and platform-admin approval flow.
+- Live active-business discovery, business/product/category search, and store catalog.
+- Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
+- Customer order history and order details.
+- Customer loyalty wallets and transaction history; points are awarded by the database when an order is completed.
+- Business owner panel for order status updates, product CRUD, delivery-zone management, and business/loyalty earning settings.
+- Row-level security and database-side order validation/status-transition rules.
+
+The repository is still being completed. The following are not yet release-verified or implemented end to end:
+
+- Loyalty point redemption as an order discount and coupon application.
+- Push notifications (Firebase project configuration and server-side FCM credentials are not present in this repository).
+- Product/business/profile image uploads to Supabase Storage; product image URL entry is available instead.
+- Staff invitation/management and richer business catalog option-group editing.
+- Full device-based customer/business/admin acceptance testing. The connected database currently has no seeded business, product, order, or account data.
+- Password recovery deep-link completion and production redirect allowlist configuration.
+
+Do not treat an item above as complete until it has passed the relevant integration/device test.
 
 ## Planned delivery sequence
 
