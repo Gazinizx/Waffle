@@ -229,7 +229,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           }).eq('id', widget.businessId);
           await Backend.client.from('business_loyalty_settings').upsert({
             'business_id': widget.businessId, 'is_enabled': loyalty,
-            'points_per_currency': pts, 'redemption_value': r,
+            'points_per_currency': pts,
           });
           _reload();
         } catch (e) {
