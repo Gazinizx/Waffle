@@ -19,6 +19,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
+    if (!Backend.isInitialized) return [];
     final rows = await Backend.client
         .from('platform_promotions')
         .select('id,title,description,image_url')
