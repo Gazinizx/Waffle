@@ -59,13 +59,15 @@ class _SearchPageState extends State<SearchPage> {
           .select('id').eq('is_active', true).ilike('name', pattern),
     ]);
 
-    final businessRows = <Map<String, dynamic>>[];
+    final businessById = <String, Map<String, dynamic>>{};
     for (final rows in results.take(3)) {
-      businessRows.addAll((rows as List)
-          .map((row) => Map<String, dynamic>.from(row as Map)));
+      for (final row in rows as List) {
+        final business = Map<String, dynamic>.from(row as Map);
+        businessById[business['id'] as String] = business;
+      }
     }
     final businessIds = <String>{
-      ...businessRows.map((row) => row['id'] as String),
+      ...businessById.keys,
       ...(results[3] as List).map((row) => row['business_id'] as String),
       ...(results[4] as List).map((row) => row['business_id'] as String),
     };
@@ -81,20 +83,21 @@ class _SearchPageState extends State<SearchPage> {
     }
 
     if (businessIds.isNotEmpty) {
-      final missingIds = businessIds.difference(
-        businessRows.map((row) => row['id'] as String).toSet(),
-      );
+      final missingIds = businessIds.difference(businessById.keys.toSet());
       if (missingIds.isNotEmpty) {
         final extra = await Backend.client.from('businesses')
             .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
             .eq('status', 'active')
             .inFilter('id', missingIds.toList());
-        businessRows.addAll(extra.map((row) => Map<String, dynamic>.from(row)));
+        for (final row in extra) {
+          final business = Map<String, dynamic>.from(row);
+          businessById[business['id'] as String] = business;
+        }
       }
     }
 
-    return businessRows
-        .map(Business.fromJson)
+    return businessById.values
+        .map((row) => Business.fromJson(row))
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
