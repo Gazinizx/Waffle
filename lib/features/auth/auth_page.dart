@@ -91,7 +91,10 @@ class _AuthPageState extends State<AuthPage> {
 
     setState(() => _busy = true);
     try {
-      await Backend.client.auth.resetPasswordForEmail(email);
+      await Backend.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'com.gazinizx.wafflecim://auth-callback',
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
