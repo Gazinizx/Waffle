@@ -25,7 +25,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Future<_DashboardData> _load() async {
     final results = await Future.wait([
       Backend.client.from('businesses')
-          .select('id,name,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
+          .select('id,name,description,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
           .eq('id', widget.businessId).single(),
       Backend.client.from('orders')
           .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
@@ -188,6 +188,10 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Future<void> _settings(_DashboardData data) async {
+    final businessName = TextEditingController(text: data.business['name'] as String);
+    final description = TextEditingController(text: data.business['description'] as String? ?? '');
+    final phone = TextEditingController(text: data.business['phone'] as String? ?? '');
+    final address = TextEditingController(text: data.business['address'] as String? ?? '');
     final min = TextEditingController(text: (data.business['minimum_order'] as num).toString());
     final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
     final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
@@ -200,6 +204,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('İşletme ayarları'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: businessName, decoration: const InputDecoration(labelText: 'İşletme adı')),
+            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
+            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
+            TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'Adres')),
+            const Divider(),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Gel-al'), value: pickup, onChanged: (v) => setDialogState(() => pickup = v)),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Adrese teslim'), value: delivery, onChanged: (v) => setDialogState(() => delivery = v)),
             TextField(controller: min, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
@@ -219,11 +228,15 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
       final p = int.tryParse(prep.text.trim());
       final pts = double.tryParse(points.text.trim().replaceAll(',', '.'));
-      if ((!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0) {
+      if (businessName.text.trim().isEmpty || (!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
           await Backend.client.from('businesses').update({
+            'name': businessName.text.trim(),
+            'description': description.text.trim().isEmpty ? null : description.text.trim(),
+            'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
+            'address': address.text.trim().isEmpty ? null : address.text.trim(),
             'pickup_enabled': pickup, 'delivery_enabled': delivery,
             'minimum_order': m, 'estimated_prep_minutes': p,
           }).eq('id', widget.businessId);
@@ -237,6 +250,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         }
       }
     }
+    businessName.dispose(); description.dispose(); phone.dispose(); address.dispose();
     min.dispose(); prep.dispose(); points.dispose();
   }
 
