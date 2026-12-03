@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
+import 'product_options_management_page.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
   const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
@@ -486,10 +487,23 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   title: Text(p['name'] as String),
                   subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' + ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı') + ' · Stok: ' + (p['stock_quantity'] == null ? 'Sınırsız' : p['stock_quantity'].toString())),
                   trailing: PopupMenuButton<String>(
-                    onSelected: (v) { if (v == 'edit') _editProduct(product: p); if (v == 'delete') _deleteProduct(p); },
+                    onSelected: (v) {
+                      if (v == 'edit') _editProduct(product: p);
+                      if (v == 'delete') _deleteProduct(p);
+                      if (v == 'options') {
+                        Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => ProductOptionsManagementPage(
+                            businessId: widget.businessId,
+                            productId: p['id'] as String,
+                            productName: p['name'] as String,
+                          ),
+                        )).then((_) => _reload());
+                      }
+                    },
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'edit', child: Text('Düzenle')),
-                      PopupMenuItem(value: 'delete', child: Text('Sil')),
+                      PopupMenuItem(value: 'options', child: Text('Seçenekleri yönet')),
+                      PopupMenuItem(value: 'delete', child: Text('Menüden kaldır')),
                     ],
                   ),
                 ),
