@@ -1,4 +1,4 @@
-# Release preparation checks run separately from the Android APK release workflow.
+# Release candidate checks: static analysis and widget tests; APK release remains a separate final step.
 name: Flutter checks
 
 on:
