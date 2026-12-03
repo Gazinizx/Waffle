@@ -40,6 +40,68 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
     if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
 
+  Future<void> _editProfile() async {
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return;
+    final name = TextEditingController(
+      text: user.userMetadata?['full_name'] as String? ?? '',
+    );
+    final phone = TextEditingController(
+      text: user.userMetadata?['phone'] as String? ?? '',
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Profil bilgilerini düzenle'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: name, textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Ad soyad')),
+            TextField(controller: phone, keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(labelText: 'Telefon')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      if (name.text.trim().isEmpty || phone.text.trim().length < 10) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ad soyad ve geçerli telefon gerekli.')),
+        );
+      } else {
+        try {
+          await Backend.client.from('profiles').update({
+            'full_name': name.text.trim(),
+            'phone': phone.text.trim(),
+          }).eq('id', user.id);
+          await Backend.client.auth.updateUser(UserAttributes(data: {
+            'full_name': name.text.trim(),
+            'phone': phone.text.trim(),
+          }));
+          if (mounted) {
+            setState(() {});
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Profil bilgilerin güncellendi.')),
+            );
+          }
+        } catch (error) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Profil güncellenemedi: $error')),
+          );
+        }
+      }
+    }
+    name.dispose();
+    phone.dispose();
+  }
+
   Future<void> _openBusinessApplication() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const BusinessApplicationPage()),
@@ -135,6 +197,11 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Profili düzenle',
+                  onPressed: _editProfile,
+                  icon: const Icon(Icons.edit_outlined),
                 ),
               ],
             ),
