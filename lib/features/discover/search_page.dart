@@ -15,7 +15,6 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   late final TextEditingController _query;
   Future<List<Business>>? _results;
-  bool _searched = false;
 
   @override
   void initState() {
@@ -95,7 +94,6 @@ class _SearchPageState extends State<SearchPage> {
 
   void _search() {
     setState(() {
-      _searched = true;
       _results = _loadResults(_query.text);
     });
   }
