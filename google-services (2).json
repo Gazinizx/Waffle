@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "67859367207",
+    "project_id": "wafflecim-2b1b9",
+    "storage_bucket": "wafflecim-2b1b9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:67859367207:android:f800f58fd61bf1f0919502",
+        "android_client_info": {
+          "package_name": "com.gazinizx.wafflecim"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtvKlXMSFQnFGTN4wazz1ttDGFJxNUyqA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
