@@ -5,6 +5,7 @@ import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
+import 'features/discover/search_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -181,7 +182,9 @@ class DiscoverPage extends StatelessWidget {
                   ),
                 ),
                 IconButton.filledTonal(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchPage()),
+                  ),
                   icon: const Icon(Icons.search_rounded),
                   tooltip: 'İşletme veya ürün ara',
                 ),
@@ -255,7 +258,9 @@ class DiscoverPage extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchPage()),
+                  ),
                   child: const Text('Tümünü gör'),
                 ),
               ],
@@ -272,7 +277,16 @@ class DiscoverPage extends StatelessWidget {
               separatorBuilder: (_, __) => const SizedBox(width: 9),
               itemBuilder: (context, index) {
                 final category = _categories[index];
-                return Container(
+                return InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SearchPage(
+                        initialQuery: category.$1 == 'Hepsi' ? '' : category.$1,
+                      ),
+                    ),
+                  ),
+                  child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   decoration: BoxDecoration(
                     color: index == 0
@@ -305,6 +319,7 @@ class DiscoverPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
                 );
               },
             ),
