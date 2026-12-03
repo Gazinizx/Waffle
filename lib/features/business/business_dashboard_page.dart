@@ -195,6 +195,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final min = TextEditingController(text: (data.business['minimum_order'] as num).toString());
     final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
     final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
+    final redemption = TextEditingController(text: (data.loyalty['redemption_value'] as num? ?? 0).toString());
     var pickup = data.business['pickup_enabled'] as bool;
     var delivery = data.business['delivery_enabled'] as bool;
     var loyalty = data.loyalty['is_enabled'] as bool? ?? true;
@@ -216,6 +217,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             const Divider(),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Puan sistemi açık'), value: loyalty, onChanged: (v) => setDialogState(() => loyalty = v)),
             TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Her 1 ₺ için puan')),
+            TextField(controller: redemption, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: '1 puanın indirim değeri (₺)')),
           ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
@@ -228,7 +230,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
       final p = int.tryParse(prep.text.trim());
       final pts = double.tryParse(points.text.trim().replaceAll(',', '.'));
-      if (businessName.text.trim().isEmpty || (!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0) {
+      final redeemValue = double.tryParse(redemption.text.trim().replaceAll(',', '.'));
+      if (businessName.text.trim().isEmpty || (!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0 || redeemValue == null || redeemValue < 0) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
@@ -242,7 +245,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           }).eq('id', widget.businessId);
           await Backend.client.from('business_loyalty_settings').upsert({
             'business_id': widget.businessId, 'is_enabled': loyalty,
-            'points_per_currency': pts,
+            'points_per_currency': pts, 'redemption_value': redeemValue,
           });
           _reload();
         } catch (e) {
@@ -251,7 +254,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       }
     }
     businessName.dispose(); description.dispose(); phone.dispose(); address.dispose();
-    min.dispose(); prep.dispose(); points.dispose();
+    min.dispose(); prep.dispose(); points.dispose(); redemption.dispose();
   }
 
   @override
