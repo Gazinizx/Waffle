@@ -1,4 +1,4 @@
-# Release candidate verification: analyzer and widget tests; Android APK release is held until sign-off.
+# Release candidate verification: analyzer and widget tests; Android APK release is held until sign-off and external setup.
 name: Flutter checks
 
 on:
