@@ -18,6 +18,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _address = TextEditingController();
   final _note = TextEditingController();
   final _redeemPoints = TextEditingController(text: '0');
+  final _couponCode = TextEditingController();
 
   late Future<_CheckoutData> _dataFuture;
   String _fulfillment = 'pickup';
@@ -47,6 +48,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _address.dispose();
     _note.dispose();
     _redeemPoints.dispose();
+    _couponCode.dispose();
     super.dispose();
   }
 
@@ -182,7 +184,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     setState(() => _saving = true);
     try {
-      final result = await Backend.client.rpc('create_order_with_loyalty', params: {
+      final result = await Backend.client.rpc('create_order_with_discounts', params: {
         'p_business_id': CartController.businessId,
         'p_fulfillment_type': _fulfillment,
         'p_customer_name': _name.text.trim(),
@@ -193,6 +195,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             _fulfillment == 'delivery' ? _address.text.trim() : null,
         'p_customer_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
         'p_redeem_points': _effectiveRedeemPoints(data),
+        'p_coupon_code': _couponCode.text.trim().isEmpty ? null : _couponCode.text.trim(),
         'p_items': CartController.items.value
             .map((item) => {
                   'product_id': item.productId,
@@ -206,15 +209,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
       var orderNumber = '';
       var loyaltyDiscount = 0.0;
       var redeemedPoints = 0;
+      var couponCode = '';
+      var couponDiscount = 0.0;
       try {
         final order = await Backend.client
             .from('orders')
-            .select('order_number,loyalty_discount,loyalty_points_redeemed')
+            .select('order_number,loyalty_discount,loyalty_points_redeemed,coupon_code_snapshot,coupon_discount')
             .eq('id', orderId)
             .single();
         orderNumber = order['order_number'].toString();
         loyaltyDiscount = (order['loyalty_discount'] as num? ?? 0).toDouble();
         redeemedPoints = order['loyalty_points_redeemed'] as int? ?? 0;
+        couponCode = order['coupon_code_snapshot'] as String? ?? '';
+        couponDiscount = (order['coupon_discount'] as num? ?? 0).toDouble();
       } catch (_) {
         orderNumber = '';
       }
@@ -227,6 +234,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
               orderNumber: orderNumber,
               loyaltyDiscount: loyaltyDiscount,
               redeemedPoints: redeemedPoints,
+              couponCode: couponCode,
+              couponDiscount: couponDiscount,
             )),
       );
     } on PostgrestException catch (error) {
@@ -398,6 +407,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       labelText: 'Sipariş notu (isteğe bağlı)',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.notes_outlined)),
+                ),
+                const SizedBox(height: 18),
+                const Text('Kupon kodun var mı?',
+                    style: TextStyle(
+                        color: Color(0xFF4A2B20),
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _couponCode,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'Kupon kodu (isteğe bağlı)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.confirmation_number_outlined),
+                  ),
                 ),
                 if (data.loyaltyEnabled &&
                     data.redemptionValue > 0 &&
@@ -575,10 +599,12 @@ class _PriceRow extends StatelessWidget {
 }
 
 class OrderSuccessPage extends StatelessWidget {
-  const OrderSuccessPage({required this.orderNumber, this.loyaltyDiscount = 0, this.redeemedPoints = 0, super.key});
+  const OrderSuccessPage({required this.orderNumber, this.loyaltyDiscount = 0, this.redeemedPoints = 0, this.couponCode = '', this.couponDiscount = 0, super.key});
   final String orderNumber;
   final double loyaltyDiscount;
   final int redeemedPoints;
+  final String couponCode;
+  final double couponDiscount;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -606,6 +632,14 @@ class OrderSuccessPage extends StatelessWidget {
                     style: const TextStyle(
                         color: Color(0xFF8D7667), height: 1.5),
                   ),
+                  if (couponDiscount > 0) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      couponCode + ' kuponu ile ' + couponDiscount.toStringAsFixed(2) + ' ₺ indirim kazandın.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFF4C956C), fontWeight: FontWeight.w700),
+                    ),
+                  ],
                   if (redeemedPoints > 0) ...[
                     const SizedBox(height: 10),
                     Text(
