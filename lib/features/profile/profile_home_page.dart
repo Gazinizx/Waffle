@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/backend.dart';
+import '../../core/image_storage.dart';
 import '../auth/auth_page.dart';
 import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
@@ -69,6 +71,39 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
       MaterialPageRoute(builder: (_) => const AuthPage()),
     );
     if (mounted) setState(() => _businessesFuture = _loadBusinesses());
+  }
+
+  Future<void> _pickProfilePhoto() async {
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1200,
+      );
+      if (file == null) return;
+      final url = await ImageStorage.upload(
+        file: file,
+        path: 'profiles/${user.id}/avatar.jpg',
+      );
+      await Backend.client.from('profiles').update({
+        'avatar_url': url,
+      }).eq('id', user.id);
+      await Backend.client.auth.updateUser(UserAttributes(data: {
+        'avatar_url': url,
+      }));
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profil fotoğrafın güncellendi.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Fotoğraf yüklenemedi: $error')),
+      );
+    }
   }
 
   Future<void> _editProfile() async {
@@ -244,10 +279,15 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             padding: const EdgeInsets.all(18),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 27,
-                  backgroundColor: Color(0xFFFFE8C8),
-                  child: Icon(Icons.person, color: Color(0xFF80502F), size: 28),
+                  backgroundColor: const Color(0xFFFFE8C8),
+                  backgroundImage: avatarUrl == null || avatarUrl.isEmpty
+                      ? null
+                      : NetworkImage(avatarUrl),
+                  child: avatarUrl == null || avatarUrl.isEmpty
+                      ? const Icon(Icons.person, color: Color(0xFF80502F), size: 28)
+                      : null,
                 ),
                 const SizedBox(width: 13),
                 Expanded(
@@ -272,6 +312,11 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Profil fotoğrafını değiştir',
+                  onPressed: _pickProfilePhoto,
+                  icon: const Icon(Icons.photo_camera_outlined),
                 ),
                 IconButton(
                   tooltip: 'Profili düzenle',
