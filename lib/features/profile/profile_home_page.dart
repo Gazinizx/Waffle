@@ -26,12 +26,42 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   Future<List<Map<String, dynamic>>> _loadBusinesses() async {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
     if (user == null) return [];
-    final rows = await Backend.client
+
+    final ownedRows = await Backend.client
         .from('businesses')
         .select('id,name')
         .eq('owner_id', user.id)
         .order('created_at');
-    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+    final businesses = <String, Map<String, dynamic>>{};
+    for (final row in ownedRows) {
+      final business = Map<String, dynamic>.from(row);
+      business['is_owner'] = true;
+      businesses[business['id'] as String] = business;
+    }
+
+    final memberRows = await Backend.client
+        .from('business_members')
+        .select('business_id')
+        .eq('user_id', user.id)
+        .eq('role', 'staff');
+    final memberIds = memberRows
+        .map((row) => row['business_id'] as String)
+        .where((id) => !businesses.containsKey(id))
+        .toSet()
+        .toList();
+    if (memberIds.isNotEmpty) {
+      final memberBusinesses = await Backend.client
+          .from('businesses')
+          .select('id,name')
+          .inFilter('id', memberIds);
+      for (final row in memberBusinesses) {
+        final business = Map<String, dynamic>.from(row);
+        business['is_owner'] = false;
+        businesses[business['id'] as String] = business;
+      }
+    }
+
+    return businesses.values.toList();
   }
 
   Future<void> _openAuth() async {
@@ -267,13 +297,14 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                         leading: const Icon(Icons.store_mall_directory_outlined,
                             color: Color(0xFFD58A3A)),
                         title: Text(business['name'] as String),
-                        subtitle: const Text('Siparişler, ürünler ve işletme ayarları'),
+                        subtitle: Text(business['is_owner'] == true ? 'Siparişler, ürünler ve işletme ayarları' : 'Çalışan paneli · Sipariş yönetimi'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => BusinessDashboardPage(
                               businessId: business['id'] as String,
                               businessName: business['name'] as String,
+                              isOwner: business['is_owner'] == true,
                             ),
                           ),
                         ),
