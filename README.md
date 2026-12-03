@@ -25,13 +25,12 @@ The Flutter app is connected to the Wafflecım Supabase project and currently in
 - Live active-business discovery, business/product/category search, and store catalog.
 - Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
 - Customer order history and order details.
-- Customer loyalty wallets and transaction history; points are awarded only after completed orders, can be redeemed as a business-specific checkout discount, and are refunded if the order is rejected or cancelled.
-- Business owner panel for order status updates, product CRUD, delivery-zone management, and business/loyalty earning settings.
+- Customer loyalty wallets and transaction history; points are awarded only after completed orders, can be redeemed as a business-specific checkout discount, and are refunded if the order is rejected or cancelled. Business coupon codes support fixed/percentage discounts, minimum baskets, and usage limits.
+- Business owner panel for order status updates, product CRUD, delivery-zone management, coupon creation/activation, and business/loyalty earning and redemption settings.
 - Row-level security and database-side order validation/status-transition rules.
 
 The repository is still being completed. The following are not yet release-verified or implemented end to end:
 
-- Coupon application and coupon management.
 - Push notifications (Firebase project configuration and server-side FCM credentials are not present in this repository).
 - Product/business/profile image uploads to Supabase Storage; product image URL entry is available instead.
 - Staff invitation/management and richer business catalog option-group editing.
