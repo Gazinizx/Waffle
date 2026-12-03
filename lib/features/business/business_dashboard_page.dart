@@ -249,7 +249,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       title: Text(widget.businessName),
       actions: [
         IconButton(icon: const Icon(Icons.settings_outlined), tooltip: 'Ayarlar',
-          onPressed: () async { final d = await _future; if (mounted) _settings(d); }),
+          onPressed: () async { final d = await _future; if (mounted) await _settings(d); }),
       ],
     ),
     body: FutureBuilder<_DashboardData>(
@@ -282,7 +282,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               else ...d.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
               const SizedBox(height: 18),
               Row(children: [
-                const Expanded(child: _heading('Ürünlerin')),
+                Expanded(child: _heading('Ürünlerin')),
                 TextButton.icon(onPressed: () => _editProduct(), icon: const Icon(Icons.add), label: const Text('Ürün ekle')),
               ]),
               if (d.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle.')
@@ -303,7 +303,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               )),
               const SizedBox(height: 18),
               Row(children: [
-                const Expanded(child: _heading('Teslimat bölgeleri')),
+                Expanded(child: _heading('Teslimat bölgeleri')),
                 TextButton.icon(onPressed: _addZone, icon: const Icon(Icons.add), label: const Text('Bölge ekle')),
               ]),
               if (d.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
