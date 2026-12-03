@@ -41,6 +41,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       Backend.client.from('business_loyalty_settings')
           .select('points_per_currency,is_enabled,redemption_value')
           .eq('business_id', widget.businessId).maybeSingle(),
+      Backend.client.from('coupons')
+          .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
+          .eq('business_id', widget.businessId).order('created_at', ascending: false),
     ]);
     return _DashboardData(
       business: Map<String, dynamic>.from(results[0] as Map),
@@ -48,6 +51,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       products: (results[2] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       zones: (results[3] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       loyalty: results[4] == null ? {} : Map<String, dynamic>.from(results[4] as Map),
+      coupons: (results[5] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
     );
   }
 
@@ -185,6 +189,358 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       }
     }
     city.dispose(); district.dispose(); fee.dispose(); min.dispose();
+  }
+
+  Future<void> _addCoupon() async {
+    final code = TextEditingController();
+    final value = TextEditingController();
+    final minimum = TextEditingController(text: '0');
+    final usageLimit = TextEditingController();
+    var type = 'fixed';
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Yeni kupon oluştur'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: code,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(labelText: 'Kupon kodu'),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: type,
+              decoration: const InputDecoration(labelText: 'İndirim türü'),
+              items: const [
+                DropdownMenuItem(value: 'fixed', child: Text('Sabit tutar (₺)')),
+                DropdownMenuItem(value: 'percentage', child: Text('Yüzde (%)')),
+              ],
+              onChanged: (v) => setDialogState(() => type = v ?? 'fixed'),
+            ),
+            TextField(
+              controller: value,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: type == 'fixed' ? 'İndirim tutarı (₺)' : 'İndirim oranı (%)'),
+            ),
+            TextField(
+              controller: minimum,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Minimum sepet (₺)'),
+            ),
+            TextField(
+              controller: usageLimit,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Kullanım limiti (boş = sınırsız)'),
+            ),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Oluştur')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final normalizedCode = code.text.trim().toUpperCase();
+      final discount = double.tryParse(value.text.trim().replaceAll(',', '.'));
+      final minValue = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
+      final limit = usageLimit.text.trim().isEmpty ? null : int.tryParse(usageLimit.text.trim());
+      final validCode = RegExp(r'^[A-Z0-9_-]{3,20}
+    final businessName = TextEditingController(text: data.business['name'] as String);
+    final description = TextEditingController(text: data.business['description'] as String? ?? '');
+    final phone = TextEditingController(text: data.business['phone'] as String? ?? '');
+    final address = TextEditingController(text: data.business['address'] as String? ?? '');
+    final min = TextEditingController(text: (data.business['minimum_order'] as num).toString());
+    final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
+    final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
+    final redemption = TextEditingController(text: (data.loyalty['redemption_value'] as num? ?? 0).toString());
+    var pickup = data.business['pickup_enabled'] as bool;
+    var delivery = data.business['delivery_enabled'] as bool;
+    var loyalty = data.loyalty['is_enabled'] as bool? ?? true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (d) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('İşletme ayarları'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: businessName, decoration: const InputDecoration(labelText: 'İşletme adı')),
+            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
+            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
+            TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'Adres')),
+            const Divider(),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Gel-al'), value: pickup, onChanged: (v) => setDialogState(() => pickup = v)),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Adrese teslim'), value: delivery, onChanged: (v) => setDialogState(() => delivery = v)),
+            TextField(controller: min, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
+            TextField(controller: prep, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hazırlık süresi (dk)')),
+            const Divider(),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Puan sistemi açık'), value: loyalty, onChanged: (v) => setDialogState(() => loyalty = v)),
+            TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Her 1 ₺ için puan')),
+            TextField(controller: redemption, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: '1 puanın indirim değeri (₺)')),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
+            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Kaydet')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
+      final p = int.tryParse(prep.text.trim());
+      final pts = double.tryParse(points.text.trim().replaceAll(',', '.'));
+      final redeemValue = double.tryParse(redemption.text.trim().replaceAll(',', '.'));
+      if (businessName.text.trim().isEmpty || (!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0 || redeemValue == null || redeemValue < 0) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
+      } else {
+        try {
+          await Backend.client.from('businesses').update({
+            'name': businessName.text.trim(),
+            'description': description.text.trim().isEmpty ? null : description.text.trim(),
+            'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
+            'address': address.text.trim().isEmpty ? null : address.text.trim(),
+            'pickup_enabled': pickup, 'delivery_enabled': delivery,
+            'minimum_order': m, 'estimated_prep_minutes': p,
+          }).eq('id', widget.businessId);
+          await Backend.client.from('business_loyalty_settings').upsert({
+            'business_id': widget.businessId, 'is_enabled': loyalty,
+            'points_per_currency': pts, 'redemption_value': redeemValue,
+          });
+          _reload();
+        } catch (e) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ayarlar kaydedilemedi: ' + e.toString())));
+        }
+      }
+    }
+    businessName.dispose(); description.dispose(); phone.dispose(); address.dispose();
+    min.dispose(); prep.dispose(); points.dispose(); redemption.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(widget.businessName),
+      actions: [
+        IconButton(icon: const Icon(Icons.settings_outlined), tooltip: 'Ayarlar',
+          onPressed: () async { final d = await _future; if (mounted) await _settings(d); }),
+      ],
+    ),
+    body: FutureBuilder<_DashboardData>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('İşletme paneli yüklenemedi.'),
+          TextButton(onPressed: _reload, child: const Text('Yeniden dene')),
+        ]));
+        final d = snapshot.data!;
+        final pending = d.orders.where((o) => o['status'] == 'pending').length;
+        return RefreshIndicator(
+          onRefresh: () async { _reload(); await _future; },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(18),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: const Color(0xFF4A2B20), borderRadius: BorderRadius.circular(20)),
+                child: Text(
+                  d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _heading('Siparişler'),
+              if (d.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
+              else ...d.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+              const SizedBox(height: 18),
+              Row(children: [
+                Expanded(child: _heading('Ürünlerin')),
+                TextButton.icon(onPressed: () => _editProduct(), icon: const Icon(Icons.add), label: const Text('Ürün ekle')),
+              ]),
+              if (d.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle.')
+              else ...d.products.map((p) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A)),
+                  title: Text(p['name'] as String),
+                  subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' + ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı')),
+                  trailing: PopupMenuButton<String>(
+                    onSelected: (v) { if (v == 'edit') _editProduct(product: p); if (v == 'delete') _deleteProduct(p); },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'edit', child: Text('Düzenle')),
+                      PopupMenuItem(value: 'delete', child: Text('Sil')),
+                    ],
+                  ),
+                ),
+              )),
+              const SizedBox(height: 18),
+              Row(children: [
+                Expanded(child: _heading('Teslimat bölgeleri')),
+                TextButton.icon(onPressed: _addZone, icon: const Icon(Icons.add), label: const Text('Bölge ekle')),
+              ]),
+              if (d.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
+              else ...d.zones.map((z) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text((z['city'] as String) + ' / ' + (z['district'] as String)),
+                  subtitle: Text('Ücret: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺'),
+                  trailing: Switch(value: z['is_active'] as bool, onChanged: (v) async {
+                    await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String);
+                    _reload();
+                  }),
+                ),
+              )),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Expanded(child: _heading('Kuponlar')),
+                TextButton.icon(onPressed: _addCoupon, icon: const Icon(Icons.add), label: const Text('Kupon oluştur')),
+              ]),
+              if (d.coupons.isEmpty) const _EmptyPanel('Henüz kupon oluşturmadın.')
+              else ...d.coupons.map((coupon) {
+                final typeLabel = coupon['discount_type'] == 'percentage'
+                    ? (coupon['discount_value'] as num).toString() + '% indirim'
+                    : (coupon['discount_value'] as num).toStringAsFixed(2) + ' ₺ indirim';
+                final limit = coupon['usage_limit'];
+                final usage = coupon['usage_count'].toString() + (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: const Icon(Icons.confirmation_number_outlined, color: Color(0xFFD58A3A)),
+                    title: Text(coupon['code'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text(typeLabel + ' · ' + usage),
+                    trailing: Switch(
+                      value: coupon['is_active'] as bool,
+                      onChanged: (value) async {
+                        await Backend.client.from('coupons').update({'is_active': value}).eq('id', coupon['id'] as String);
+                        _reload();
+                      },
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(onPressed: () => _settings(d), icon: const Icon(Icons.tune), label: const Text('İşletme ve puan ayarları')),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _DashboardData {
+  const _DashboardData({required this.business, required this.orders, required this.products, required this.zones, required this.loyalty, required this.coupons});
+  final Map<String, dynamic> business;
+  final List<Map<String, dynamic>> orders;
+  final List<Map<String, dynamic>> products;
+  final List<Map<String, dynamic>> zones;
+  final Map<String, dynamic> loyalty;
+  final List<Map<String, dynamic>> coupons;
+}
+
+class _EmptyPanel extends StatelessWidget {
+  const _EmptyPanel(this.message);
+  final String message;
+  @override
+  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(message, style: const TextStyle(color: Color(0xFF8D7667)))));
+}
+
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.order, required this.busy, required this.onStatus});
+  final Map<String, dynamic> order;
+  final bool busy;
+  final ValueChanged<String> onStatus;
+  static const next = {
+    'pending': ['accepted', 'rejected'],
+    'accepted': ['preparing', 'cancelled'],
+    'preparing': ['ready_for_pickup', 'out_for_delivery', 'cancelled'],
+    'ready_for_pickup': ['completed'],
+    'out_for_delivery': ['completed'],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final status = order['status'] as String;
+    final nextStatuses = List<String>.from(next[status] ?? const <String>[]);
+    if (status == 'preparing') {
+      if (order['fulfillment_type'] == 'delivery') {
+        nextStatuses.remove('ready_for_pickup');
+      } else {
+        nextStatuses.remove('out_for_delivery');
+      }
+    }
+    final items = (order['order_items'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map));
+    return Card(
+      margin: const EdgeInsets.only(bottom: 9),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('#' + order['order_number'].toString() + ' · ' + (order['customer_name_snapshot'] as String), style: const TextStyle(color: Color(0xFF4A2B20), fontWeight: FontWeight.w900))),
+            Text((order['total'] as num).toStringAsFixed(2) + ' ₺', style: const TextStyle(color: Color(0xFF9A5C2D), fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 5),
+          Text(_statusLabel(status) + ' · ' + (order['fulfillment_type'] == 'delivery' ? 'Adrese teslim' : 'Gel-al'), style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12)),
+          const Divider(height: 18),
+          ...items.map((i) => Text(i['quantity'].toString() + ' × ' + (i['product_name_snapshot'] as String))),
+          if (order['customer_phone_snapshot'] != null) Text('Telefon: ' + order['customer_phone_snapshot'].toString()),
+          if (order['delivery_address_snapshot'] != null) Text('Adres: ' + order['delivery_address_snapshot'].toString()),
+          if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) Text('Not: ' + order['customer_note'].toString()),
+          if (nextStatuses.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 7, children: nextStatuses.map((s) => OutlinedButton(
+              onPressed: busy ? null : () => onStatus(s),
+              child: Text(_statusAction(s)),
+            )).toList()),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+Widget _heading(String text) => Text(text, style: const TextStyle(color: Color(0xFF4A2B20), fontSize: 18, fontWeight: FontWeight.w900));
+
+String _statusLabel(String s) => switch (s) {
+  'pending' => 'Onay bekliyor', 'accepted' => 'Onaylandı', 'preparing' => 'Hazırlanıyor',
+  'ready_for_pickup' => 'Gel-al için hazır', 'out_for_delivery' => 'Yola çıktı',
+  'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'rejected' => 'Reddedildi', _ => s,
+};
+
+String _statusAction(String s) => switch (s) {
+  'accepted' => 'Siparişi kabul et', 'rejected' => 'Reddet', 'preparing' => 'Hazırlanıyor',
+  'ready_for_pickup' => 'Gel-al için hazır', 'out_for_delivery' => 'Yola çıktı',
+  'completed' => 'Tamamlandı', 'cancelled' => 'İptal et', _ => _statusLabel(s),
+};
+).hasMatch(normalizedCode);
+      if (!validCode || discount == null || discount <= 0 ||
+          (type == 'percentage' && discount > 100) ||
+          minValue == null || minValue < 0 ||
+          (usageLimit.text.trim().isNotEmpty && (limit == null || limit < 1))) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kupon bilgilerini kontrol et.')),
+        );
+      } else {
+        try {
+          await Backend.client.from('coupons').insert({
+            'business_id': widget.businessId,
+            'code': normalizedCode,
+            'discount_type': type,
+            'discount_value': discount,
+            'minimum_order': minValue,
+            'usage_limit': limit,
+            'is_active': true,
+          });
+          _reload();
+        } catch (e) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Kupon oluşturulamadı: ' + e.toString())),
+          );
+        }
+      }
+    }
+    code.dispose(); value.dispose(); minimum.dispose(); usageLimit.dispose();
   }
 
   Future<void> _settings(_DashboardData data) async {
