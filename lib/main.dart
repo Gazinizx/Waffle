@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/backend.dart';
+import 'core/notification_service.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
 import 'features/orders/orders_home_page.dart';
@@ -15,7 +17,11 @@ final _appNavigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Backend.initialize();
+  await NotificationService.initialize();
   Backend.client.auth.onAuthStateChange.listen((state) {
+    if (state.event == AuthChangeEvent.signedIn || state.event == AuthChangeEvent.tokenRefreshed) {
+      unawaited(NotificationService.registerCurrentDevice());
+    }
     if (state.event == AuthChangeEvent.passwordRecovery) {
       _appNavigatorKey.currentState?.push(
         MaterialPageRoute(builder: (_) => const PasswordRecoveryPage()),
