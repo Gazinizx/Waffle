@@ -1,0 +1,405 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/backend.dart';
+
+class BusinessDashboardPage extends StatefulWidget {
+  const BusinessDashboardPage({required this.businessId, required this.businessName, super.key});
+  final String businessId;
+  final String businessName;
+
+  @override
+  State<BusinessDashboardPage> createState() => _BusinessDashboardPageState();
+}
+
+class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
+  late Future<_DashboardData> _future;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<_DashboardData> _load() async {
+    final results = await Future.wait([
+      Backend.client.from('businesses')
+          .select('id,name,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
+          .eq('id', widget.businessId).single(),
+      Backend.client.from('orders')
+          .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
+          .eq('business_id', widget.businessId)
+          .order('created_at', ascending: false).limit(100),
+      Backend.client.from('products')
+          .select('id,name,description,image_url,price,is_available')
+          .eq('business_id', widget.businessId)
+          .order('created_at', ascending: false),
+      Backend.client.from('delivery_zones')
+          .select('id,city,district,delivery_fee,minimum_order,is_active')
+          .eq('business_id', widget.businessId).order('city'),
+      Backend.client.from('business_loyalty_settings')
+          .select('points_per_currency,is_enabled,redemption_value')
+          .eq('business_id', widget.businessId).maybeSingle(),
+    ]);
+    return _DashboardData(
+      business: Map<String, dynamic>.from(results[0] as Map),
+      orders: (results[1] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      products: (results[2] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      zones: (results[3] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      loyalty: results[4] == null ? {} : Map<String, dynamic>.from(results[4] as Map),
+    );
+  }
+
+  void _reload() => setState(() => _future = _load());
+
+  Future<void> _setStatus(Map<String, dynamic> order, String status) async {
+    setState(() => _busy = true);
+    try {
+      await Backend.client.from('orders').update({'status': status})
+          .eq('id', order['id'] as String).eq('business_id', widget.businessId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sipariş: ' + _statusLabel(status))),
+      );
+      _reload();
+    } on PostgrestException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _editProduct({Map<String, dynamic>? product}) async {
+    final name = TextEditingController(text: product?['name'] as String? ?? '');
+    final description = TextEditingController(text: product?['description'] as String? ?? '');
+    final price = TextEditingController(text: product == null ? '' : (product['price'] as num).toString());
+    final image = TextEditingController(text: product?['image_url'] as String? ?? '');
+    var available = product?['is_available'] as bool? ?? true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(product == null ? 'Ürün ekle' : 'Ürünü düzenle'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: name, decoration: const InputDecoration(labelText: 'Ürün adı')),
+            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
+            TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
+            TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL (isteğe bağlı)')),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Satışta'), value: available, onChanged: (v) => setDialogState(() => available = v)),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+            FilledButton(onPressed: () {
+              final p = double.tryParse(price.text.trim().replaceAll(',', '.'));
+              if (name.text.trim().isEmpty || p == null || p < 0) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ürün adı ve geçerli fiyat gerekli.')));
+                return;
+              }
+              Navigator.pop(dialogContext, true);
+            }, child: const Text('Kaydet')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final payload = {
+        'business_id': widget.businessId,
+        'name': name.text.trim(),
+        'description': description.text.trim().isEmpty ? null : description.text.trim(),
+        'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
+        'price': double.parse(price.text.trim().replaceAll(',', '.')),
+        'is_available': available,
+      };
+      try {
+        if (product == null) {
+          await Backend.client.from('products').insert(payload);
+        } else {
+          await Backend.client.from('products').update(payload)
+              .eq('id', product['id'] as String).eq('business_id', widget.businessId);
+        }
+        _reload();
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ürün kaydedilemedi: ' + e.toString())));
+      }
+    }
+    name.dispose(); description.dispose(); price.dispose(); image.dispose();
+  }
+
+  Future<void> _deleteProduct(Map<String, dynamic> product) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Ürün silinsin mi?'),
+        content: Text((product['name'] as String) + ' ürününü silmek istiyor musun?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Sil')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await Backend.client.from('products').delete()
+          .eq('id', product['id'] as String).eq('business_id', widget.businessId);
+      _reload();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Silinemedi: ' + e.toString())));
+    }
+  }
+
+  Future<void> _addZone() async {
+    final city = TextEditingController();
+    final district = TextEditingController();
+    final fee = TextEditingController(text: '0');
+    final min = TextEditingController(text: '0');
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Teslimat bölgesi ekle'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
+          TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
+          TextField(controller: fee, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Teslimat ücreti (₺)')),
+          TextField(controller: min, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sipariş (₺)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ekle')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      final f = double.tryParse(fee.text.trim().replaceAll(',', '.'));
+      final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
+      if (city.text.trim().isNotEmpty && district.text.trim().isNotEmpty && f != null && f >= 0 && m != null && m >= 0) {
+        try {
+          await Backend.client.from('delivery_zones').insert({
+            'business_id': widget.businessId, 'city': city.text.trim(),
+            'district': district.text.trim(), 'delivery_fee': f, 'minimum_order': m,
+          });
+          _reload();
+        } catch (e) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bölge eklenemedi: ' + e.toString())));
+        }
+      }
+    }
+    city.dispose(); district.dispose(); fee.dispose(); min.dispose();
+  }
+
+  Future<void> _settings(_DashboardData data) async {
+    final min = TextEditingController(text: (data.business['minimum_order'] as num).toString());
+    final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
+    final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
+    final redeem = TextEditingController(text: (data.loyalty['redemption_value'] as num? ?? 0).toString());
+    var pickup = data.business['pickup_enabled'] as bool;
+    var delivery = data.business['delivery_enabled'] as bool;
+    var loyalty = data.loyalty['is_enabled'] as bool? ?? true;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (d) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('İşletme ayarları'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Gel-al'), value: pickup, onChanged: (v) => setDialogState(() => pickup = v)),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Adrese teslim'), value: delivery, onChanged: (v) => setDialogState(() => delivery = v)),
+            TextField(controller: min, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
+            TextField(controller: prep, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hazırlık süresi (dk)')),
+            const Divider(),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Puan sistemi açık'), value: loyalty, onChanged: (v) => setDialogState(() => loyalty = v)),
+            TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Her 1 ₺ için puan')),
+            TextField(controller: redeem, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Puan kullanım değeri (₺)')),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
+            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Kaydet')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
+      final p = int.tryParse(prep.text.trim());
+      final pts = double.tryParse(points.text.trim().replaceAll(',', '.'));
+      final r = double.tryParse(redeem.text.trim().replaceAll(',', '.'));
+      if ((!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0 || r == null || r < 0) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
+      } else {
+        try {
+          await Backend.client.from('businesses').update({
+            'pickup_enabled': pickup, 'delivery_enabled': delivery,
+            'minimum_order': m, 'estimated_prep_minutes': p,
+          }).eq('id', widget.businessId);
+          await Backend.client.from('business_loyalty_settings').upsert({
+            'business_id': widget.businessId, 'is_enabled': loyalty,
+            'points_per_currency': pts, 'redemption_value': r,
+          });
+          _reload();
+        } catch (e) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ayarlar kaydedilemedi: ' + e.toString())));
+        }
+      }
+    }
+    min.dispose(); prep.dispose(); points.dispose(); redeem.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(widget.businessName),
+      actions: [
+        IconButton(icon: const Icon(Icons.settings_outlined), tooltip: 'Ayarlar',
+          onPressed: () async { final d = await _future; if (mounted) _settings(d); }),
+      ],
+    ),
+    body: FutureBuilder<_DashboardData>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('İşletme paneli yüklenemedi.'),
+          TextButton(onPressed: _reload, child: const Text('Yeniden dene')),
+        ]));
+        final d = snapshot.data!;
+        final pending = d.orders.where((o) => o['status'] == 'pending').length;
+        return RefreshIndicator(
+          onRefresh: () async { _reload(); await _future; },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(18),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: const Color(0xFF4A2B20), borderRadius: BorderRadius.circular(20)),
+                child: Text(
+                  d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _heading('Siparişler'),
+              if (d.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
+              else ...d.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Expanded(child: _heading('Ürünlerin')),
+                TextButton.icon(onPressed: () => _editProduct(), icon: const Icon(Icons.add), label: const Text('Ürün ekle')),
+              ]),
+              if (d.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle.')
+              else ...d.products.map((p) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A)),
+                  title: Text(p['name'] as String),
+                  subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' + ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı')),
+                  trailing: PopupMenuButton<String>(
+                    onSelected: (v) { if (v == 'edit') _editProduct(product: p); if (v == 'delete') _deleteProduct(p); },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'edit', child: Text('Düzenle')),
+                      PopupMenuItem(value: 'delete', child: Text('Sil')),
+                    ],
+                  ),
+                ),
+              )),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Expanded(child: _heading('Teslimat bölgeleri')),
+                TextButton.icon(onPressed: _addZone, icon: const Icon(Icons.add), label: const Text('Bölge ekle')),
+              ]),
+              if (d.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
+              else ...d.zones.map((z) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text((z['city'] as String) + ' / ' + (z['district'] as String)),
+                  subtitle: Text('Ücret: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺'),
+                  trailing: Switch(value: z['is_active'] as bool, onChanged: (v) async {
+                    await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String);
+                    _reload();
+                  }),
+                ),
+              )),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(onPressed: () => _settings(d), icon: const Icon(Icons.tune), label: const Text('İşletme ve puan ayarları')),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _DashboardData {
+  const _DashboardData({required this.business, required this.orders, required this.products, required this.zones, required this.loyalty});
+  final Map<String, dynamic> business;
+  final List<Map<String, dynamic>> orders;
+  final List<Map<String, dynamic>> products;
+  final List<Map<String, dynamic>> zones;
+  final Map<String, dynamic> loyalty;
+}
+
+class _EmptyPanel extends StatelessWidget {
+  const _EmptyPanel(this.message);
+  final String message;
+  @override
+  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(message, style: const TextStyle(color: Color(0xFF8D7667)))));
+}
+
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.order, required this.busy, required this.onStatus});
+  final Map<String, dynamic> order;
+  final bool busy;
+  final ValueChanged<String> onStatus;
+  static const next = {
+    'pending': ['accepted', 'rejected'],
+    'accepted': ['preparing', 'cancelled'],
+    'preparing': ['ready_for_pickup', 'out_for_delivery', 'cancelled'],
+    'ready_for_pickup': ['completed'],
+    'out_for_delivery': ['completed'],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final status = order['status'] as String;
+    final items = (order['order_items'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map));
+    return Card(
+      margin: const EdgeInsets.only(bottom: 9),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('#' + order['order_number'].toString() + ' · ' + (order['customer_name_snapshot'] as String), style: const TextStyle(color: Color(0xFF4A2B20), fontWeight: FontWeight.w900))),
+            Text((order['total'] as num).toStringAsFixed(2) + ' ₺', style: const TextStyle(color: Color(0xFF9A5C2D), fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 5),
+          Text(_statusLabel(status) + ' · ' + (order['fulfillment_type'] == 'delivery' ? 'Adrese teslim' : 'Gel-al'), style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12)),
+          const Divider(height: 18),
+          ...items.map((i) => Text(i['quantity'].toString() + ' × ' + (i['product_name_snapshot'] as String))),
+          if (order['customer_phone_snapshot'] != null) Text('Telefon: ' + order['customer_phone_snapshot'].toString()),
+          if (order['delivery_address_snapshot'] != null) Text('Adres: ' + order['delivery_address_snapshot'].toString()),
+          if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) Text('Not: ' + order['customer_note'].toString()),
+          if ((next[status] ?? []).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 7, children: (next[status] ?? []).map((s) => OutlinedButton(
+              onPressed: busy ? null : () => onStatus(s),
+              child: Text(_statusAction(s)),
+            )).toList()),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+Widget _heading(String text) => Text(text, style: const TextStyle(color: Color(0xFF4A2B20), fontSize: 18, fontWeight: FontWeight.w900));
+
+String _statusLabel(String s) => switch (s) {
+  'pending' => 'Onay bekliyor', 'accepted' => 'Onaylandı', 'preparing' => 'Hazırlanıyor',
+  'ready_for_pickup' => 'Gel-al için hazır', 'out_for_delivery' => 'Yola çıktı',
+  'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'rejected' => 'Reddedildi', _ => s,
+};
+
+String _statusAction(String s) => switch (s) {
+  'accepted' => 'Siparişi kabul et', 'rejected' => 'Reddet', 'preparing' => 'Hazırlanıyor',
+  'ready_for_pickup' => 'Gel-al için hazır', 'out_for_delivery' => 'Yola çıktı',
+  'completed' => 'Tamamlandı', 'cancelled' => 'İptal et', _ => _statusLabel(s),
+};
