@@ -17,6 +17,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _phone = TextEditingController();
   final _address = TextEditingController();
   final _note = TextEditingController();
+  final _redeemPoints = TextEditingController(text: '0');
 
   late Future<_CheckoutData> _dataFuture;
   String _fulfillment = 'pickup';
@@ -45,6 +46,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _phone.dispose();
     _address.dispose();
     _note.dispose();
+    _redeemPoints.dispose();
     super.dispose();
   }
 
@@ -72,6 +74,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .eq('business_id', businessId)
           .eq('is_active', true)
           .order('city'),
+      Backend.client
+          .from('business_loyalty_settings')
+          .select('is_enabled,redemption_value')
+          .eq('business_id', businessId)
+          .maybeSingle(),
+      Backend.client
+          .from('loyalty_wallets')
+          .select('points_balance')
+          .eq('business_id', businessId)
+          .eq('customer_id', user.id)
+          .maybeSingle(),
     ]);
 
     final profile = results[0] as Map<String, dynamic>?;
@@ -80,6 +93,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
         .map((row) => _DeliveryZone.fromJson(
             Map<String, dynamic>.from(row as Map)))
         .toList();
+    final loyaltySettings = results[3] == null
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(results[3] as Map);
+    final wallet = results[4] == null
+        ? <String, dynamic>{}
+        : Map<String, dynamic>.from(results[4] as Map);
 
     final pickupEnabled = business['pickup_enabled'] as bool;
     final deliveryEnabled = business['delivery_enabled'] as bool;
@@ -95,6 +114,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       profileName: profile?['full_name'] as String? ?? '',
       profilePhone: profile?['phone'] as String? ?? '',
       zones: zones,
+      loyaltyEnabled: loyaltySettings['is_enabled'] as bool? ?? false,
+      redemptionValue:
+          (loyaltySettings['redemption_value'] as num? ?? 0).toDouble(),
+      availablePoints: wallet['points_balance'] as int? ?? 0,
     );
   }
 
@@ -110,6 +133,24 @@ class _CheckoutPageState extends State<CheckoutPage> {
         _fulfillment == 'delivery' ? _selectedZone(data)?.minimumOrder ?? 0.0 : 0.0;
     return data.minimumOrder > zoneMinimum ? data.minimumOrder : zoneMinimum;
   }
+
+  int _effectiveRedeemPoints(_CheckoutData data) {
+    if (!data.loyaltyEnabled ||
+        data.redemptionValue <= 0 ||
+        data.availablePoints <= 0) {
+      return 0;
+    }
+    final requested = int.tryParse(_redeemPoints.text.trim()) ?? 0;
+    if (requested <= 0) return 0;
+    final maxByOrder = (CartController.subtotal / data.redemptionValue).floor();
+    final maxAllowed = data.availablePoints < maxByOrder
+        ? data.availablePoints
+        : maxByOrder;
+    return requested < maxAllowed ? requested : maxAllowed;
+  }
+
+  double _loyaltyDiscount(_CheckoutData data) =>
+      _effectiveRedeemPoints(data) * data.redemptionValue;
 
   Future<void> _submit(_CheckoutData data) async {
     if (!_formKey.currentState!.validate()) return;
@@ -141,7 +182,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     setState(() => _saving = true);
     try {
-      final result = await Backend.client.rpc('create_order', params: {
+      final result = await Backend.client.rpc('create_order_with_loyalty', params: {
         'p_business_id': CartController.businessId,
         'p_fulfillment_type': _fulfillment,
         'p_customer_name': _name.text.trim(),
@@ -151,6 +192,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         'p_delivery_address':
             _fulfillment == 'delivery' ? _address.text.trim() : null,
         'p_customer_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+        'p_redeem_points': _effectiveRedeemPoints(data),
         'p_items': CartController.items.value
             .map((item) => {
                   'product_id': item.productId,
@@ -162,13 +204,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
       final orderId = result.toString();
       var orderNumber = '';
+      var loyaltyDiscount = 0.0;
+      var redeemedPoints = 0;
       try {
         final order = await Backend.client
             .from('orders')
-            .select('order_number')
+            .select('order_number,loyalty_discount,loyalty_points_redeemed')
             .eq('id', orderId)
             .single();
         orderNumber = order['order_number'].toString();
+        loyaltyDiscount = (order['loyalty_discount'] as num? ?? 0).toDouble();
+        redeemedPoints = order['loyalty_points_redeemed'] as int? ?? 0;
       } catch (_) {
         orderNumber = '';
       }
@@ -177,7 +223,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-            builder: (_) => OrderSuccessPage(orderNumber: orderNumber)),
+            builder: (_) => OrderSuccessPage(
+              orderNumber: orderNumber,
+              loyaltyDiscount: loyaltyDiscount,
+              redeemedPoints: redeemedPoints,
+            )),
       );
     } on PostgrestException catch (error) {
       if (mounted) {
@@ -228,7 +278,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
           final data = snapshot.data!;
           final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
           final deliveryFee = zone?.deliveryFee ?? 0;
-          final total = CartController.subtotal + deliveryFee;
+          final discount = _loyaltyDiscount(data);
+          final total = CartController.subtotal + deliveryFee - discount;
           final minimum = _minimumOrder(data);
 
           return Form(
@@ -348,6 +399,53 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.notes_outlined)),
                 ),
+                if (data.loyaltyEnabled &&
+                    data.redemptionValue > 0 &&
+                    data.availablePoints > 0) ...[
+                  const SizedBox(height: 18),
+                  const Text('Wafflecım Club puanlarını kullan',
+                      style: TextStyle(
+                          color: Color(0xFF4A2B20),
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Kullanılabilir puanın: ' + data.availablePoints.toString(),
+                    style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _redeemPoints,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Bu siparişte kullanacağın puan',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.stars_outlined),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return null;
+                      final points = int.tryParse(value.trim());
+                      if (points == null || points < 0 ||
+                          points > data.availablePoints) {
+                        return 'Kullanılabilir puan miktarını gir.';
+                      }
+                      return null;
+                    },
+                  ),
+                  if (_effectiveRedeemPoints(data) > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        _effectiveRedeemPoints(data).toString() +
+                            ' puan kullanılacak · ' +
+                            _loyaltyDiscount(data).toStringAsFixed(2) +
+                            ' ₺ indirim',
+                        style: const TextStyle(
+                            color: Color(0xFF4C956C),
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 18),
                 Card(
                   child: Padding(
@@ -357,6 +455,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         _PriceRow(label: 'Ürünler', value: CartController.subtotal),
                         const SizedBox(height: 8),
                         _PriceRow(label: 'Teslimat', value: deliveryFee),
+                        if (discount > 0)
+                          _PriceRow(label: 'Puan indirimi', value: -discount),
                         const Divider(height: 20),
                         _PriceRow(label: 'Toplam', value: total, emphasize: true),
                         if (minimum > 0) ...[
@@ -406,6 +506,9 @@ class _CheckoutData {
     required this.profileName,
     required this.profilePhone,
     required this.zones,
+    required this.loyaltyEnabled,
+    required this.redemptionValue,
+    required this.availablePoints,
   });
   final String businessName;
   final bool pickupEnabled;
@@ -414,6 +517,9 @@ class _CheckoutData {
   final String profileName;
   final String profilePhone;
   final List<_DeliveryZone> zones;
+  final bool loyaltyEnabled;
+  final double redemptionValue;
+  final int availablePoints;
 }
 
 class _DeliveryZone {
@@ -469,8 +575,10 @@ class _PriceRow extends StatelessWidget {
 }
 
 class OrderSuccessPage extends StatelessWidget {
-  const OrderSuccessPage({required this.orderNumber, super.key});
+  const OrderSuccessPage({required this.orderNumber, this.loyaltyDiscount = 0, this.redeemedPoints = 0, super.key});
   final String orderNumber;
+  final double loyaltyDiscount;
+  final int redeemedPoints;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -498,6 +606,16 @@ class OrderSuccessPage extends StatelessWidget {
                     style: const TextStyle(
                         color: Color(0xFF8D7667), height: 1.5),
                   ),
+                  if (redeemedPoints > 0) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      redeemedPoints.toString() + ' puan kullandın · ' +
+                          loyaltyDiscount.toStringAsFixed(2) + ' ₺ indirim kazandın.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Color(0xFF4C956C), fontWeight: FontWeight.w700),
+                    ),
+                  ],
                   const SizedBox(height: 22),
                   FilledButton(
                     onPressed: () =>
