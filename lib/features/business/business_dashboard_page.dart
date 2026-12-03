@@ -32,7 +32,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           .eq('business_id', widget.businessId)
           .order('created_at', ascending: false).limit(100),
       Backend.client.from('products')
-          .select('id,name,description,image_url,price,is_available')
+          .select('id,name,description,image_url,price,is_available,stock_quantity')
           .eq('business_id', widget.businessId)
           .order('created_at', ascending: false),
       Backend.client.from('delivery_zones')
@@ -79,6 +79,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final description = TextEditingController(text: product?['description'] as String? ?? '');
     final price = TextEditingController(text: product == null ? '' : (product['price'] as num).toString());
     final image = TextEditingController(text: product?['image_url'] as String? ?? '');
+    final stock = TextEditingController(text: product?['stock_quantity']?.toString() ?? '');
     var available = product?['is_available'] as bool? ?? true;
     final saved = await showDialog<bool>(
       context: context,
@@ -90,13 +91,16 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
             TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
             TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL (isteğe bağlı)')),
+            TextField(controller: stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Stok adedi (boş = sınırsız)')),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Satışta'), value: available, onChanged: (v) => setDialogState(() => available = v)),
           ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
             FilledButton(onPressed: () {
               final p = double.tryParse(price.text.trim().replaceAll(',', '.'));
-              if (name.text.trim().isEmpty || p == null || p < 0) {
+              final s = stock.text.trim().isEmpty ? null : int.tryParse(stock.text.trim());
+              if (name.text.trim().isEmpty || p == null || p < 0 ||
+                  (stock.text.trim().isNotEmpty && (s == null || s < 0))) {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ürün adı ve geçerli fiyat gerekli.')));
                 return;
               }
@@ -113,7 +117,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         'description': description.text.trim().isEmpty ? null : description.text.trim(),
         'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
         'price': double.parse(price.text.trim().replaceAll(',', '.')),
-        'is_available': available,
+        'stock_quantity': stock.text.trim().isEmpty ? null : int.parse(stock.text.trim()),
+        'is_available': available && (stock.text.trim().isEmpty || int.parse(stock.text.trim()) > 0),
       };
       try {
         if (product == null) {
@@ -127,7 +132,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ürün kaydedilemedi: ' + e.toString())));
       }
     }
-    name.dispose(); description.dispose(); price.dispose(); image.dispose();
+    name.dispose(); description.dispose(); price.dispose(); image.dispose(); stock.dispose();
   }
 
   Future<void> _deleteProduct(Map<String, dynamic> product) async {
@@ -379,7 +384,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 child: ListTile(
                   leading: const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A)),
                   title: Text(p['name'] as String),
-                  subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' + ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı')),
+                  subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' + ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı') + ' · Stok: ' + (p['stock_quantity'] == null ? 'Sınırsız' : p['stock_quantity'].toString())),
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) { if (v == 'edit') _editProduct(product: p); if (v == 'delete') _deleteProduct(p); },
                     itemBuilder: (_) => const [
