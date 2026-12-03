@@ -28,7 +28,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
   Future<_DashboardData> _load() async {
     final businessQuery = Backend.client.from('businesses')
-        .select('id,name,description,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
+        .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
         .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
@@ -360,6 +360,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Future<void> _settings(_DashboardData data) async {
     final businessName = TextEditingController(text: data.business['name'] as String);
     final description = TextEditingController(text: data.business['description'] as String? ?? '');
+    final logo = TextEditingController(text: data.business['logo_url'] as String? ?? '');
+    final cover = TextEditingController(text: data.business['cover_url'] as String? ?? '');
     final phone = TextEditingController(text: data.business['phone'] as String? ?? '');
     final address = TextEditingController(text: data.business['address'] as String? ?? '');
     final minimum = TextEditingController(text: (data.business['minimum_order'] as num).toString());
@@ -377,6 +379,42 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: businessName, decoration: const InputDecoration(labelText: 'İşletme adı')),
             TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
+            TextField(controller: logo, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Logo URL')),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  try {
+                    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1200);
+                    if (file == null) return;
+                    final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/logo.jpg');
+                    setDialogState(() => logo.text = url);
+                  } catch (error) {
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Logo yüklenemedi: $error')));
+                  }
+                },
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('Logo seç'),
+              ),
+            ),
+            TextField(controller: cover, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Kapak görseli URL')),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  try {
+                    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1800);
+                    if (file == null) return;
+                    final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/cover.jpg');
+                    setDialogState(() => cover.text = url);
+                  } catch (error) {
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Kapak görseli yüklenemedi: $error')));
+                  }
+                },
+                icon: const Icon(Icons.image_outlined),
+                label: const Text('Kapak görseli seç'),
+              ),
+            ),
             TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
             TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'Adres')),
             const Divider(),
@@ -410,6 +448,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           await Backend.client.from('businesses').update({
             'name': businessName.text.trim(),
             'description': description.text.trim().isEmpty ? null : description.text.trim(),
+            'logo_url': logo.text.trim().isEmpty ? null : logo.text.trim(),
+            'cover_url': cover.text.trim().isEmpty ? null : cover.text.trim(),
             'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
             'address': address.text.trim().isEmpty ? null : address.text.trim(),
             'pickup_enabled': pickup, 'delivery_enabled': delivery,
@@ -425,7 +465,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         }
       }
     }
-    businessName.dispose(); description.dispose(); phone.dispose(); address.dispose();
+    businessName.dispose(); description.dispose(); logo.dispose(); cover.dispose(); phone.dispose(); address.dispose();
     minimum.dispose(); prep.dispose(); points.dispose(); redemption.dispose();
   }
 
