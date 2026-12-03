@@ -229,6 +229,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   @override
   Widget build(BuildContext context) {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
+    final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
 
     if (user == null) {
       return Center(
