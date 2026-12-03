@@ -4,9 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/backend.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
-  const BusinessDashboardPage({required this.businessId, required this.businessName, super.key});
+  const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
   final String businessId;
   final String businessName;
+  final bool isOwner;
 
   @override
   State<BusinessDashboardPage> createState() => _BusinessDashboardPageState();
@@ -23,14 +24,33 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Future<_DashboardData> _load() async {
+    final businessQuery = Backend.client.from('businesses')
+        .select('id,name,description,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
+        .eq('id', widget.businessId).single();
+    final ordersQuery = Backend.client.from('orders')
+        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
+        .eq('business_id', widget.businessId)
+        .order('created_at', ascending: false).limit(100);
+
+    if (!widget.isOwner) {
+      final results = await Future.wait([
+        businessQuery,
+        ordersQuery,
+      ]);
+      return _DashboardData(
+        business: Map<String, dynamic>.from(results[0] as Map),
+        orders: (results[1] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+        products: const [],
+        zones: const [],
+        loyalty: const {},
+        coupons: const [],
+        staff: const [],
+      );
+    }
+
     final results = await Future.wait([
-      Backend.client.from('businesses')
-          .select('id,name,description,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
-          .eq('id', widget.businessId).single(),
-      Backend.client.from('orders')
-          .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
-          .eq('business_id', widget.businessId)
-          .order('created_at', ascending: false).limit(100),
+      businessQuery,
+      ordersQuery,
       Backend.client.from('products')
           .select('id,name,description,image_url,price,is_available,stock_quantity')
           .eq('business_id', widget.businessId)
@@ -44,6 +64,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       Backend.client.from('coupons')
           .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
+      Backend.client.rpc('get_business_staff', params: {'p_business_id': widget.businessId}),
     ]);
     return _DashboardData(
       business: Map<String, dynamic>.from(results[0] as Map),
@@ -52,6 +73,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       zones: (results[3] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       loyalty: results[4] == null ? {} : Map<String, dynamic>.from(results[4] as Map),
       coupons: (results[5] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+      staff: (results[6] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
     );
   }
 
@@ -196,6 +218,68 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     city.dispose(); district.dispose(); fee.dispose(); min.dispose();
   }
 
+  Future<void> _addStaff() async {
+    final email = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Çalışan ekle'),
+        content: TextField(
+          controller: email,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'Çalışanın kayıtlı e-postası'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Ekle')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      try {
+        await Backend.client.rpc('add_business_staff_by_email', params: {
+          'p_business_id': widget.businessId,
+          'p_email': email.text.trim(),
+        });
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Çalışan işletmeye eklendi.')),
+        );
+        _reload();
+      } on PostgrestException catch (error) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    }
+    email.dispose();
+  }
+
+  Future<void> _removeStaff(Map<String, dynamic> staff) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Çalışan çıkarılsın mı?'),
+        content: Text((staff['full_name'] as String) + ' işletme erişimini kaybedecek.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Çıkar')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await Backend.client.rpc('remove_business_staff', params: {
+        'p_business_id': widget.businessId,
+        'p_member_id': staff['member_id'],
+      });
+      _reload();
+    } on PostgrestException catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    }
+  }
+
   Future<void> _addCoupon() async {
     final code = TextEditingController();
     final value = TextEditingController();
@@ -326,7 +410,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     appBar: AppBar(
       title: Text(widget.businessName),
       actions: [
-        IconButton(icon: const Icon(Icons.settings_outlined), tooltip: 'Ayarlar',
+        if (widget.isOwner) IconButton(icon: const Icon(Icons.settings_outlined), tooltip: 'Ayarlar',
           onPressed: () async { final d = await _future; if (mounted) await _settings(d); }),
       ],
     ),
@@ -373,6 +457,22 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               _heading('Siparişler'),
               if (d.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
               else ...d.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+              const SizedBox(height: 18),
+              if (widget.isOwner) ...[
+              Row(children: [
+                Expanded(child: _heading('Çalışanlar')),
+                TextButton.icon(onPressed: _addStaff, icon: const Icon(Icons.person_add_alt_1), label: const Text('Çalışan ekle')),
+              ]),
+              if (d.staff.isEmpty) const _EmptyPanel('Henüz çalışan eklenmedi.')
+              else ...d.staff.map((staff) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(staff['full_name'] as String? ?? 'Çalışan'),
+                  subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString())),
+                  trailing: IconButton(icon: const Icon(Icons.person_remove_outlined), onPressed: () => _removeStaff(staff)),
+                ),
+              )),
               const SizedBox(height: 18),
               Row(children: [
                 Expanded(child: _heading('Ürünlerin')),
@@ -441,6 +541,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               }),
               const SizedBox(height: 16),
               OutlinedButton.icon(onPressed: () => _settings(d), icon: const Icon(Icons.tune), label: const Text('İşletme ve puan ayarları')),
+              ],
             ],
           ),
         );
@@ -450,13 +551,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 }
 
 class _DashboardData {
-  const _DashboardData({required this.business, required this.orders, required this.products, required this.zones, required this.loyalty, required this.coupons});
+  const _DashboardData({required this.business, required this.orders, required this.products, required this.zones, required this.loyalty, required this.coupons, required this.staff});
   final Map<String, dynamic> business;
   final List<Map<String, dynamic>> orders;
   final List<Map<String, dynamic>> products;
   final List<Map<String, dynamic>> zones;
   final Map<String, dynamic> loyalty;
   final List<Map<String, dynamic>> coupons;
+  final List<Map<String, dynamic>> staff;
 }
 
 class _EmptyPanel extends StatelessWidget {
