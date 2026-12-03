@@ -1,4 +1,4 @@
-# Release candidate checks: static analysis and widget tests; APK release remains a separate final step.
+# Release candidate verification: analyzer and widget tests; Android APK release is held until sign-off.
 name: Flutter checks
 
 on:
