@@ -206,6 +206,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
       });
 
       final orderId = result.toString();
+      try {
+        await Backend.client.functions.invoke('send-order-notification', body: {
+          'order_id': orderId,
+          'event': 'created',
+        });
+      } catch (_) {
+        // Push setup is optional until the Firebase project credentials are connected.
+      }
       var orderNumber = '';
       var loyaltyDiscount = 0.0;
       var redeemedPoints = 0;
