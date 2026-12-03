@@ -18,7 +18,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Backend.initialize();
   await NotificationService.initialize();
-  NotificationService.foregroundMessages.listen((message) {
+  if (NotificationService.isAvailable) {
+    NotificationService.foregroundMessages.listen((message) {
     final context = _appNavigatorKey.currentContext;
     final title = message.notification?.title ?? 'Wafflecım';
     final body = message.notification?.body ?? 'Sipariş durumunda güncelleme var.';
@@ -27,7 +28,8 @@ Future<void> main() async {
         SnackBar(content: Text('$title · $body')),
       );
     }
-  });
+    });
+  }
   Backend.client.auth.onAuthStateChange.listen((state) {
     if (state.event == AuthChangeEvent.signedIn || state.event == AuthChangeEvent.tokenRefreshed) {
       unawaited(NotificationService.registerCurrentDevice());
