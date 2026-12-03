@@ -140,7 +140,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     );
     if (yes != true) return;
     try {
-      await Backend.client.from('products').delete()
+      await Backend.client.from('products').update({'is_available': false})
           .eq('id', product['id'] as String).eq('business_id', widget.businessId);
       _reload();
     } catch (e) {
@@ -360,6 +360,14 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = order['status'] as String;
+    final nextStatuses = List<String>.from(next[status] ?? const <String>[]);
+    if (status == 'preparing') {
+      if (order['fulfillment_type'] == 'delivery') {
+        nextStatuses.remove('ready_for_pickup');
+      } else {
+        nextStatuses.remove('out_for_delivery');
+      }
+    }
     final items = (order['order_items'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map));
     return Card(
       margin: const EdgeInsets.only(bottom: 9),
@@ -377,9 +385,9 @@ class _OrderCard extends StatelessWidget {
           if (order['customer_phone_snapshot'] != null) Text('Telefon: ' + order['customer_phone_snapshot'].toString()),
           if (order['delivery_address_snapshot'] != null) Text('Adres: ' + order['delivery_address_snapshot'].toString()),
           if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) Text('Not: ' + order['customer_note'].toString()),
-          if ((next[status] ?? []).isNotEmpty) ...[
+          if (nextStatuses.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Wrap(spacing: 7, children: (next[status] ?? []).map((s) => OutlinedButton(
+            Wrap(spacing: 7, children: nextStatuses.map((s) => OutlinedButton(
               onPressed: busy ? null : () => onStatus(s),
               child: Text(_statusAction(s)),
             )).toList()),
