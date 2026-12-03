@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/backend.dart';
 import '../auth/auth_page.dart';
 import '../business/business_application_page.dart';
+import '../business/business_dashboard_page.dart';
 import '../admin/business_admin_page.dart';
 
 class ProfileHomePage extends StatefulWidget {
@@ -13,11 +14,30 @@ class ProfileHomePage extends StatefulWidget {
 }
 
 class _ProfileHomePageState extends State<ProfileHomePage> {
+  late Future<List<Map<String, dynamic>>> _businessesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _businessesFuture = _loadBusinesses();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadBusinesses() async {
+    final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
+    if (user == null) return [];
+    final rows = await Backend.client
+        .from('businesses')
+        .select('id,name')
+        .eq('owner_id', user.id)
+        .order('created_at');
+    return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
   Future<void> _openAuth() async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const AuthPage()),
     );
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
 
   Future<void> _openBusinessApplication() async {
@@ -29,7 +49,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   Future<void> _signOut() async {
     if (!Backend.isInitialized) return;
     await Backend.client.auth.signOut();
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
 
   @override
@@ -119,6 +139,38 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
               ],
             ),
           ),
+        ),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: _businessesFuture,
+          builder: (context, snapshot) {
+            final businesses = snapshot.data ?? const <Map<String, dynamic>>[];
+            if (businesses.isEmpty) return const SizedBox.shrink();
+            return Column(
+              children: [
+                for (final business in businesses)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.store_mall_directory_outlined,
+                            color: Color(0xFFD58A3A)),
+                        title: Text(business['name'] as String),
+                        subtitle: const Text('Siparişler, ürünler ve işletme ayarları'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => BusinessDashboardPage(
+                              businessId: business['id'] as String,
+                              businessName: business['name'] as String,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 14),
         Card(
