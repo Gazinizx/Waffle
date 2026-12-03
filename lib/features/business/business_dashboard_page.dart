@@ -527,7 +527,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               )),
               const SizedBox(height: 18),
               Row(children: [
-                const Expanded(child: _heading('Kuponlar')),
+                Expanded(child: _heading('Kuponlar')),
                 TextButton.icon(onPressed: _addCoupon, icon: const Icon(Icons.add), label: const Text('Kupon oluştur')),
               ]),
               if (d.coupons.isEmpty) const _EmptyPanel('Henüz kupon oluşturmadın.')
