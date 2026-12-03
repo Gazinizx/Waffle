@@ -79,6 +79,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     try {
       await Backend.client.from('orders').update({'status': status})
           .eq('id', order['id'] as String).eq('business_id', widget.businessId);
+      try {
+        await Backend.client.functions.invoke('send-order-notification', body: {
+          'order_id': order['id'],
+          'event': status,
+        });
+      } catch (_) {
+        // Order status updates must succeed even before Firebase is configured.
+      }
       _reload();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Sipariş: ' + _statusLabel(status))),
