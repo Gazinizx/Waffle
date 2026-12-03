@@ -40,7 +40,7 @@ These items are configuration or end-to-end verification tasks, not claims of co
 - Register the intended platform-admin account, then provision its user ID in `platform_admins`.
 - Test sign-up/sign-in, password recovery, image upload, ordering, status transitions, loyalty/coupons, and push notifications on a physical Android device.
 - Review production Android signing before store distribution. The current Android Gradle template uses the debug signing configuration and is not a Play Store signing setup.
-- Existing option groups and choices still need full edit/delete management beyond availability toggles.
+- Product option groups and choices support add, edit, availability toggles, deletion, and safe unlinking from individual products.
 
 The CI workflow has passed Flutter analysis and widget tests for the current release-candidate commit. This is not a substitute for physical-device or production acceptance testing. No Android release APK has been built from this candidate yet.
 
