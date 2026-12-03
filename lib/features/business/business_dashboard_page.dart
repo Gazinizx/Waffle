@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/backend.dart';
+import '../../core/image_storage.dart';
 import 'product_options_management_page.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
@@ -104,7 +106,34 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             TextField(controller: name, decoration: const InputDecoration(labelText: 'Ürün adı')),
             TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
             TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
-            TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL (isteğe bağlı)')),
+            TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL')),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  try {
+                    final file = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      imageQuality: 82,
+                      maxWidth: 1600,
+                    );
+                    if (file == null) return;
+                    final extension = file.name.contains('.')
+                        ? file.name.split('.').last.toLowerCase()
+                        : 'jpg';
+                    final path = 'businesses/${widget.businessId}/products/${DateTime.now().microsecondsSinceEpoch}.$extension';
+                    final url = await ImageStorage.upload(file: file, path: path);
+                    setDialogState(() => image.text = url);
+                  } catch (error) {
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Görsel yüklenemedi: $error')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.photo_library_outlined),
+                label: const Text('Galeriden görsel seç'),
+              ),
+            ),
             TextField(controller: stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Stok adedi (boş = sınırsız)')),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Satışta'), value: available, onChanged: (v) => setDialogState(() => available = v)),
           ])),
