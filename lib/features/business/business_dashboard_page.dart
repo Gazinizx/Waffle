@@ -335,6 +335,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         ]));
         final d = snapshot.data!;
         final pending = d.orders.where((o) => o['status'] == 'pending').length;
+        final completed = d.orders.where((o) => o['status'] == 'completed').toList();
+        final completedRevenue = completed.fold<double>(
+          0,
+          (sum, order) => sum + (order['total'] as num).toDouble(),
+        );
         return RefreshIndicator(
           onRefresh: () async { _reload(); await _future; },
           child: ListView(
@@ -344,9 +349,19 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(color: const Color(0xFF4A2B20), borderRadius: BorderRadius.circular(20)),
-                child: Text(
-                  d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
+                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'Son 100 siparişte tamamlanan satış: ' + completedRevenue.toStringAsFixed(2) + ' ₺',
+                      style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 18),
