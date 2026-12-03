@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/backend.dart';
 import '../../core/image_storage.dart';
+import '../../core/notification_service.dart';
 import '../auth/auth_page.dart';
 import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
@@ -220,6 +221,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
 
   Future<void> _signOut() async {
     if (!Backend.isInitialized) return;
+    await NotificationService.unregisterCurrentDevice();
     await Backend.client.auth.signOut();
     if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
