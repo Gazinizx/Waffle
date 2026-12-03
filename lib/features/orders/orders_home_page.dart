@@ -25,7 +25,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
     if (user == null) return [];
     final rows = await Backend.client
         .from('orders')
-        .select('id,order_number,status,fulfillment_type,total,created_at,businesses(name)')
+        .select('id,order_number,status,fulfillment_type,total,loyalty_discount,loyalty_points_redeemed,created_at,businesses(name)')
         .eq('customer_id', user.id)
         .order('created_at', ascending: false)
         .limit(50);
@@ -269,7 +269,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Future<_OrderDetailData> _loadDetail() async {
     final orderRow = await Backend.client
         .from('orders')
-        .select('order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,delivery_address_snapshot,customer_note,created_at,businesses(name)')
+        .select('order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,loyalty_discount,loyalty_points_redeemed,delivery_address_snapshot,customer_note,created_at,businesses(name)')
         .eq('id', widget.orderId)
         .single();
     final itemRows = await Backend.client
@@ -314,6 +314,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           final subtotal = (order['subtotal'] as num).toDouble();
           final deliveryFee = (order['delivery_fee'] as num).toDouble();
           final total = (order['total'] as num).toDouble();
+          final loyaltyDiscount = (order['loyalty_discount'] as num? ?? 0).toDouble();
+          final redeemedPoints = order['loyalty_points_redeemed'] as int? ?? 0;
           final number = order['order_number'].toString();
           final dateLabel = _formatOrderDate(order['created_at'] as String);
 
@@ -413,6 +415,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       _DetailPriceRow(label: 'Ürünler', value: subtotal),
                       const SizedBox(height: 7),
                       _DetailPriceRow(label: 'Teslimat', value: deliveryFee),
+                      if (loyaltyDiscount > 0)
+                        _DetailPriceRow(label: 'Puan indirimi (' + redeemedPoints.toString() + ' puan)', value: -loyaltyDiscount),
                       const Divider(height: 20),
                       _DetailPriceRow(
                           label: 'Toplam', value: total, emphasize: true),
