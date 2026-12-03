@@ -21,6 +21,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
   }
 
   Future<List<Business>> _loadBusinesses() async {
+    if (!Backend.isInitialized) return [];
     final rows = await Backend.client
         .from('businesses')
         .select(
