@@ -36,7 +36,7 @@ The repository is still being completed. The following are not yet release-verif
 - Product/business/profile image uploads to Supabase Storage; product image URL entry is available instead.
 - Staff invitation/management and richer business catalog option-group editing.
 - Full device-based customer/business/admin acceptance testing. The connected database currently has no seeded business, product, order, or account data.
-- Password recovery deep-link completion and production redirect allowlist configuration.
+- Supabase Auth redirect allowlist still needs the exact URI `com.gazinizx.wafflecim://auth-callback` added in the dashboard before password-recovery links can return to the app.
 
 Do not treat an item above as complete until it has passed the relevant integration/device test.
 
