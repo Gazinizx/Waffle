@@ -18,6 +18,7 @@ Future<void> wafflecimFirebaseBackgroundHandler(RemoteMessage message) async {
 abstract final class NotificationService {
   static bool _available = false;
   static bool get isAvailable => _available;
+  static Stream<RemoteMessage> get foregroundMessages => FirebaseMessaging.onMessage;
 
   static Future<void> initialize() async {
     try {
