@@ -2,7 +2,7 @@ name: Flutter checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, complete-release]
   pull_request:
     branches: [main]
 
