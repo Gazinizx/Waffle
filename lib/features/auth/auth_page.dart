@@ -80,6 +80,41 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  Future<void> _sendPasswordReset() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Önce kayıtlı e-posta adresini gir.')),
+      );
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      await Backend.client.auth.resetPasswordForEmail(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Şifre yenileme bağlantısı e-posta adresine gönderildi.'),
+        ),
+      );
+    } on AuthException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Şifre yenileme isteği gönderilemedi.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -186,6 +221,11 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                     ),
                   ),
+                  if (!_isRegister)
+                    TextButton(
+                      onPressed: _busy ? null : _sendPasswordReset,
+                      child: const Text('Şifremi unuttum'),
+                    ),
                   TextButton(
                     onPressed: _busy
                         ? null
