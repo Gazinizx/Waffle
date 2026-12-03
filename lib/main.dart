@@ -7,6 +7,7 @@ import 'features/profile/profile_home_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
+import 'features/discover/active_promotions_section.dart';
 import 'features/auth/password_recovery_page.dart';
 
 final _appNavigatorKey = GlobalKey<NavigatorState>();
@@ -254,6 +255,7 @@ class DiscoverPage extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: ActivePromotionsSection()),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverToBoxAdapter(
