@@ -24,7 +24,7 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
 - Customer order history and order details.
 - Business-specific loyalty wallets, earning/redemption, and coupon codes with discount and usage rules.
-- Business owner tools for orders, products, stock, option groups, staff, delivery zones, coupons, business profile, sales summary, and loyalty settings.
+- Business owner tools for orders, products, stock, editable option groups and choices, staff, delivery zones, coupons, business profile, sales summary, and loyalty settings.
 - Platform tools for business applications, business status, promotions, and support tickets.
 - Profile, product, business-logo, and cover-image uploads to the Supabase Storage bucket `wafflecim-images`, with file-size/type checks and owner-scoped policies.
 - Firebase Messaging token registration and a secured `send-order-notification` Edge Function for new orders and order-status updates.
@@ -40,7 +40,6 @@ These items are configuration or end-to-end verification tasks, not claims of co
 - Register the intended platform-admin account, then provision its user ID in `platform_admins`.
 - Test sign-up/sign-in, password recovery, image upload, ordering, status transitions, loyalty/coupons, and push notifications on a physical Android device.
 - Review production Android signing before store distribution. The current Android Gradle template uses the debug signing configuration and is not a Play Store signing setup.
-- Product option groups and choices support add, edit, availability toggles, deletion, and safe unlinking from individual products.
 
 The CI workflow has passed Flutter analysis and widget tests for the current release-candidate commit. This is not a substitute for physical-device or production acceptance testing. No Android release APK has been built from this candidate yet.
 
