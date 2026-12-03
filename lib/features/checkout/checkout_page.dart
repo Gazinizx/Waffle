@@ -425,12 +425,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 TextFormField(
                   controller: _couponCode,
                   textCapitalization: TextCapitalization.characters,
+                  onChanged: (_) => setState(() {}),
                   decoration: const InputDecoration(
                     labelText: 'Kupon kodu (isteğe bağlı)',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.confirmation_number_outlined),
                   ),
                 ),
+                if (_couponCode.text.trim().isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Kupon kodu sipariş sırasında doğrulanır. Geçerli kupon indirimi, sipariş oluşturulurken ayrıca uygulanır; aşağıdaki tahmini toplama dahil değildir.',
+                      style: TextStyle(
+                        color: Color(0xFF8D7667),
+                        fontSize: 11,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
                 if (data.loyaltyEnabled &&
                     data.redemptionValue > 0 &&
                     data.availablePoints > 0) ...[
@@ -490,7 +503,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         if (discount > 0)
                           _PriceRow(label: 'Puan indirimi', value: -discount),
                         const Divider(height: 20),
-                        _PriceRow(label: 'Toplam', value: total, emphasize: true),
+                        _PriceRow(
+                          label: _couponCode.text.trim().isEmpty
+                              ? 'Toplam'
+                              : 'Tahmini toplam',
+                          value: total,
+                          emphasize: true,
+                        ),
                         if (minimum > 0) ...[
                           const SizedBox(height: 8),
                           Text(
