@@ -191,7 +191,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final min = TextEditingController(text: (data.business['minimum_order'] as num).toString());
     final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
     final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
-    final redeem = TextEditingController(text: (data.loyalty['redemption_value'] as num? ?? 0).toString());
     var pickup = data.business['pickup_enabled'] as bool;
     var delivery = data.business['delivery_enabled'] as bool;
     var loyalty = data.loyalty['is_enabled'] as bool? ?? true;
@@ -208,7 +207,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             const Divider(),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Puan sistemi açık'), value: loyalty, onChanged: (v) => setDialogState(() => loyalty = v)),
             TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Her 1 ₺ için puan')),
-            TextField(controller: redeem, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Puan kullanım değeri (₺)')),
           ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
@@ -221,8 +219,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       final m = double.tryParse(min.text.trim().replaceAll(',', '.'));
       final p = int.tryParse(prep.text.trim());
       final pts = double.tryParse(points.text.trim().replaceAll(',', '.'));
-      final r = double.tryParse(redeem.text.trim().replaceAll(',', '.'));
-      if ((!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0 || r == null || r < 0) {
+      if ((!pickup && !delivery) || m == null || m < 0 || p == null || p < 0 || p > 360 || pts == null || pts < 0) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
@@ -240,7 +237,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         }
       }
     }
-    min.dispose(); prep.dispose(); points.dispose(); redeem.dispose();
+    min.dispose(); prep.dispose(); points.dispose();
   }
 
   @override
