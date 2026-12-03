@@ -44,26 +44,33 @@ class _SearchPageState extends State<SearchPage> {
     final results = await Future.wait([
       Backend.client.from('businesses')
           .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
-          .eq('status', 'active')
-          .or('name.ilike.' + pattern + ',city.ilike.' + pattern + ',district.ilike.' + pattern),
+          .eq('status', 'active').ilike('name', pattern),
+      Backend.client.from('businesses')
+          .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
+          .eq('status', 'active').ilike('city', pattern),
+      Backend.client.from('businesses')
+          .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
+          .eq('status', 'active').ilike('district', pattern),
       Backend.client.from('products')
-          .select('business_id')
-          .eq('is_available', true)
-          .or('name.ilike.' + pattern + ',description.ilike.' + pattern),
+          .select('business_id').eq('is_available', true).ilike('name', pattern),
+      Backend.client.from('products')
+          .select('business_id').eq('is_available', true).ilike('description', pattern),
       Backend.client.from('business_categories')
-          .select('id')
-          .eq('is_active', true)
-          .ilike('name', pattern),
+          .select('id').eq('is_active', true).ilike('name', pattern),
     ]);
 
-    final businessRows = (results[0] as List)
-        .map((row) => Map<String, dynamic>.from(row as Map)).toList();
+    final businessRows = <Map<String, dynamic>>[];
+    for (final rows in results.take(3)) {
+      businessRows.addAll((rows as List)
+          .map((row) => Map<String, dynamic>.from(row as Map)));
+    }
     final businessIds = <String>{
       ...businessRows.map((row) => row['id'] as String),
-      ...(results[1] as List).map((row) => row['business_id'] as String),
+      ...(results[3] as List).map((row) => row['business_id'] as String),
+      ...(results[4] as List).map((row) => row['business_id'] as String),
     };
 
-    final categoryIds = (results[2] as List)
+    final categoryIds = (results[5] as List)
         .map((row) => row['id'] as String).toList();
     if (categoryIds.isNotEmpty) {
       final categoryProducts = await Backend.client.from('products')
