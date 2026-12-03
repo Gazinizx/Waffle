@@ -443,14 +443,18 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
+                      widget.isOwner
+                          ? d.orders.length.toString() + ' sipariş · ' + d.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş'
+                          : pending.toString() + ' yeni sipariş',
                       style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900),
                     ),
-                    const SizedBox(height: 7),
-                    Text(
-                      'Son 100 siparişte tamamlanan satış: ' + completedRevenue.toStringAsFixed(2) + ' ₺',
-                      style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12),
-                    ),
+                    if (widget.isOwner) ...[
+                      const SizedBox(height: 7),
+                      Text(
+                        'Son 100 siparişte tamamlanan satış: ' + completedRevenue.toStringAsFixed(2) + ' ₺',
+                        style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12),
+                      ),
+                    ],
                   ],
                 ),
               ),
