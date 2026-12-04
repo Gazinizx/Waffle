@@ -135,7 +135,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
                             color: Colors.white,
                             fontSize: 34,
                             fontWeight: FontWeight.w900)),
-                    const Text('Puan cüzdanın',
+                    const Text('İşletme puan cüzdanın',
                         style: TextStyle(color: Color(0xFFF4DDC7))),
                   ],
                 ),

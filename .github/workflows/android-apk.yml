@@ -2,7 +2,7 @@ name: Android APK build
 
 on:
   push:
-    branches: [main]
+    branches: [main, complete-release]
     paths:
       - 'lib/**'
       - 'assets/**'
@@ -53,11 +53,12 @@ jobs:
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: wafflecim-android-${{ github.run_number }}
-          name: Wafflecım Android APK ${{ github.run_number }}
+          tag_name: wafflecim-android-test-${{ github.run_number }}
+          name: Wafflecım Android Test APK ${{ github.run_number }}
           body: |
-            Wafflecım Android release APK.
+            Wafflecım Android test APK. Signed with the temporary debug key; not for Play Store publishing.
             Built from commit ${{ github.sha }}.
           files: build/app/outputs/flutter-apk/app-release.apk
           fail_on_unmatched_files: true
-          make_latest: true
+          prerelease: true
+          make_latest: false
