@@ -482,6 +482,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     appBar: AppBar(
       title: Text(widget.businessName),
       actions: [
+        IconButton(
+          tooltip: 'Çıkış yap',
+          onPressed: () => Backend.client.auth.signOut(),
+          icon: const Icon(Icons.logout),
+        ),
         if (widget.isOwner) IconButton(
           icon: const Icon(Icons.settings_outlined),
           tooltip: 'Ayarlar',
