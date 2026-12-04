@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/backend.dart';
 import '../../core/image_storage.dart';
+import '../../core/notification_service.dart';
 import 'product_options_management_page.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
@@ -19,6 +20,11 @@ class BusinessDashboardPage extends StatefulWidget {
 class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   late Future<_DashboardData> _future;
   bool _busy = false;
+
+  Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
+    await Backend.client.auth.signOut();
+  }
 
   @override
   void initState() {
@@ -484,7 +490,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       actions: [
         IconButton(
           tooltip: 'Çıkış yap',
-          onPressed: () => Backend.client.auth.signOut(),
+          onPressed: _signOut,
           icon: const Icon(Icons.logout),
         ),
         if (widget.isOwner) IconButton(
