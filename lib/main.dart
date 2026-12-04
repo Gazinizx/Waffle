@@ -8,6 +8,8 @@ import 'core/user_access.dart';
 import 'core/notification_service.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
+import 'features/admin/business_admin_page.dart';
+import 'features/business/business_dashboard_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
