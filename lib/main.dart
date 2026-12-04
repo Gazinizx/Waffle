@@ -210,6 +210,7 @@ class _MainNavigationState extends State<MainNavigation> {
         );
       case AppRole.pendingBusiness:
         return _AccountAccessPage(
+          onRefresh: _refreshAccess,
           title: 'İşletme başvurun inceleniyor',
           message: access.businessName == null
               ? 'Başvurun platform yönetimi tarafından incelendiğinde burada bilgilendirileceksin.'
@@ -217,6 +218,7 @@ class _MainNavigationState extends State<MainNavigation> {
         );
       case AppRole.suspendedBusiness:
         return _AccountAccessPage(
+          onRefresh: _refreshAccess,
           title: 'İşletme hesabına erişilemiyor',
           message: '${access.businessName ?? 'İşletmen'} şu anda askıya alınmış. Ayrıntı için platform yönetimiyle iletişime geç.',
         );
@@ -273,10 +275,12 @@ class _AccountAccessPage extends StatelessWidget {
   const _AccountAccessPage({
     required this.title,
     required this.message,
+    required this.onRefresh,
   });
 
   final String title;
   final String message;
+  final VoidCallback onRefresh;
 
   Future<void> _signOut() async {
     await NotificationService.unregisterCurrentDevice();
@@ -327,6 +331,12 @@ class _AccountAccessPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: onRefresh,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Durumu yenile'),
+              ),
+              const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _signOut,
                 icon: const Icon(Icons.logout),
