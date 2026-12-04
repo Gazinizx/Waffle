@@ -197,12 +197,24 @@ class _MainNavigationState extends State<MainNavigation> {
       case AppRole.platformAdmin:
         return const BusinessAdminPage();
       case AppRole.businessOwner:
+        if (access.businesses.length > 1) {
+          return _BusinessSelectionPage(
+            businesses: access.businesses,
+            isOwner: true,
+          );
+        }
         return BusinessDashboardPage(
           businessId: access.businessId!,
           businessName: access.businessName ?? 'İşletmem',
           isOwner: true,
         );
       case AppRole.staff:
+        if (access.businesses.length > 1) {
+          return _BusinessSelectionPage(
+            businesses: access.businesses,
+            isOwner: false,
+          );
+        }
         return BusinessDashboardPage(
           businessId: access.businessId!,
           businessName: access.businessName ?? 'İşletme',
@@ -267,6 +279,72 @@ class _MainNavigationState extends State<MainNavigation> {
           snapshot.data ?? const UserAccess.customer(),
         );
       },
+    );
+  }
+}
+
+class _BusinessSelectionPage extends StatelessWidget {
+  const _BusinessSelectionPage({
+    required this.businesses,
+    required this.isOwner,
+  });
+
+  final List<UserBusiness> businesses;
+  final bool isOwner;
+
+  Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
+    await Backend.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('İşletmeni seç'),
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış yap',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text(
+            'Yönetmek istediğin işletmeyi seç.',
+            style: TextStyle(color: Color(0xFF8D7667)),
+          ),
+          const SizedBox(height: 12),
+          ...businesses.map(
+            (business) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFFFE8C8),
+                  child: Icon(Icons.storefront, color: Color(0xFF80502F)),
+                ),
+                title: Text(
+                  business.name,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BusinessDashboardPage(
+                      businessId: business.id,
+                      businessName: business.name,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
