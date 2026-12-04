@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/backend.dart';
+import 'core/cart_controller.dart';
 import 'core/user_access.dart';
 import 'core/notification_service.dart';
 import 'features/discover/nearby_businesses_section.dart';
@@ -129,9 +130,11 @@ class _MainNavigationState extends State<MainNavigation> {
 
     if (Backend.isInitialized) {
       _authSubscription = Backend.client.auth.onAuthStateChange.listen((state) {
-        if (state.event == AuthChangeEvent.initialSession ||
+        if (state.event == AuthChangeEvent.signedOut) {
+          CartController.clear();
+          _refreshAccess();
+        } else if (state.event == AuthChangeEvent.initialSession ||
             state.event == AuthChangeEvent.signedIn ||
-            state.event == AuthChangeEvent.signedOut ||
             state.event == AuthChangeEvent.userUpdated) {
           _refreshAccess();
         }
@@ -274,6 +277,7 @@ class _AccountAccessPage extends StatelessWidget {
   final String message;
 
   Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
     await Backend.client.auth.signOut();
   }
 
