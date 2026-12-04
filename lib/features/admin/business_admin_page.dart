@@ -192,7 +192,16 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Wafflecım yönetim')),
+      appBar: AppBar(
+        title: const Text('Wafflecım yönetim'),
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış yap',
+            onPressed: () => Backend.client.auth.signOut(),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _applications,
         builder: (context, snapshot) {
