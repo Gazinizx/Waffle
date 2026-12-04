@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/backend.dart';
+import 'core/user_access.dart';
 import 'core/notification_service.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
@@ -109,6 +110,8 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
+  late Future<UserAccess> _accessFuture;
+  StreamSubscription<AuthState>? _authSubscription;
 
   static const _pages = <Widget>[
     DiscoverPage(),
@@ -118,7 +121,39 @@ class _MainNavigationState extends State<MainNavigation> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    _accessFuture = Backend.isInitialized
+        ? UserAccess.resolve()
+        : Future.value(const UserAccess.customer());
+
+    if (Backend.isInitialized) {
+      _authSubscription = Backend.client.auth.onAuthStateChange.listen((state) {
+        if (state.event == AuthChangeEvent.initialSession ||
+            state.event == AuthChangeEvent.signedIn ||
+            state.event == AuthChangeEvent.signedOut ||
+            state.event == AuthChangeEvent.userUpdated) {
+          _refreshAccess();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _refreshAccess() {
+    if (!mounted) return;
+    setState(() {
+      _selectedIndex = 0;
+      _accessFuture = UserAccess.resolve();
+    });
+  }
+
+  Widget _customerNavigation() {
     return Scaffold(
       body: SafeArea(child: _pages[_selectedIndex]),
       bottomNavigationBar: NavigationBar(
@@ -148,6 +183,152 @@ class _MainNavigationState extends State<MainNavigation> {
             label: 'Profilim',
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _accessDestination(UserAccess access) {
+    switch (access.role) {
+      case AppRole.platformAdmin:
+        return const BusinessAdminPage();
+      case AppRole.businessOwner:
+        return BusinessDashboardPage(
+          businessId: access.businessId!,
+          businessName: access.businessName ?? 'İşletmem',
+          isOwner: true,
+        );
+      case AppRole.staff:
+        return BusinessDashboardPage(
+          businessId: access.businessId!,
+          businessName: access.businessName ?? 'İşletme',
+          isOwner: false,
+        );
+      case AppRole.pendingBusiness:
+        return _AccountAccessPage(
+          title: 'İşletme başvurun inceleniyor',
+          message: access.businessName == null
+              ? 'Başvurun platform yönetimi tarafından incelendiğinde burada bilgilendirileceksin.'
+              : '${access.businessName} başvurusu onaylandığında işletme panelin açılacak.',
+        );
+      case AppRole.suspendedBusiness:
+        return _AccountAccessPage(
+          title: 'İşletme hesabına erişilemiyor',
+          message: '${access.businessName ?? 'İşletmen'} şu anda askıya alınmış. Ayrıntı için platform yönetimiyle iletişime geç.',
+        );
+      case AppRole.customer:
+        return _customerNavigation();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Backend.isInitialized) return _customerNavigation();
+
+    return FutureBuilder<UserAccess>(
+      future: _accessFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Hesap bilgileri')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Hesap rolün doğrulanamadı. Güvenliğin için yanlış panele yönlendirilmedin.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _refreshAccess,
+                      child: const Text('Yeniden dene'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        return _accessDestination(
+          snapshot.data ?? const UserAccess.customer(),
+        );
+      },
+    );
+  }
+}
+
+class _AccountAccessPage extends StatelessWidget {
+  const _AccountAccessPage({
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  Future<void> _signOut() async {
+    await Backend.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Wafflecım'),
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış yap',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.storefront_outlined,
+                size: 58,
+                color: Color(0xFFD58A3A),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF4A2B20),
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF8D7667),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: _signOut,
+                icon: const Icon(Icons.logout),
+                label: const Text('Çıkış yap'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
