@@ -103,6 +103,9 @@ class UserAccess {
         .select('user_id')
         .eq('user_id', user.id)
         .maybeSingle();
+    if (adminRow != null) {
+      return const UserAccess(role: AppRole.platformAdmin);
+    }
 
     final ownedRows = await client
         .from('businesses')
@@ -139,7 +142,7 @@ class UserAccess {
         .limit(1);
 
     return UserAccess.fromRecords(
-      isPlatformAdmin: adminRow != null,
+      isPlatformAdmin: false,
       ownedBusinesses: ownedRows
           .map((row) => Map<String, dynamic>.from(row))
           .toList(),
