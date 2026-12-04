@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
+import '../../core/notification_service.dart';
 
 class BusinessAdminPage extends StatefulWidget {
   const BusinessAdminPage({super.key});
@@ -14,6 +15,11 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
   late Future<List<Map<String, dynamic>>> _businesses;
   late Future<List<Map<String, dynamic>>> _promotions;
   late Future<List<Map<String, dynamic>>> _tickets;
+
+  Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
+    await Backend.client.auth.signOut();
+  }
 
   @override
   void initState() {
@@ -197,7 +203,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
         actions: [
           IconButton(
             tooltip: 'Çıkış yap',
-            onPressed: () => Backend.client.auth.signOut(),
+            onPressed: _signOut,
             icon: const Icon(Icons.logout),
           ),
         ],
