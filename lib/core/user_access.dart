@@ -9,21 +9,31 @@ enum AppRole {
   suspendedBusiness,
 }
 
+class UserBusiness {
+  const UserBusiness({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
 class UserAccess {
   const UserAccess({
     required this.role,
     this.businessId,
     this.businessName,
+    this.businesses = const [],
   });
 
   const UserAccess.customer()
       : role = AppRole.customer,
         businessId = null,
-        businessName = null;
+        businessName = null,
+        businesses = const [];
 
   final AppRole role;
   final String? businessId;
   final String? businessName;
+  final List<UserBusiness> businesses;
 
   static UserAccess fromRecords({
     required bool isPlatformAdmin,
@@ -56,14 +66,36 @@ class UserAccess {
       );
     }
 
-    final activeOwner = firstWithStatus(ownedBusinesses, 'active');
-    if (activeOwner != null) {
-      return businessAccess(activeOwner, AppRole.businessOwner);
+    final activeOwners = ownedBusinesses
+        .where((row) => row['status'] == 'active')
+        .map((row) => UserBusiness(
+              id: row['id'] as String,
+              name: row['name'] as String,
+            ))
+        .toList();
+    if (activeOwners.isNotEmpty) {
+      return UserAccess(
+        role: AppRole.businessOwner,
+        businessId: activeOwners.first.id,
+        businessName: activeOwners.first.name,
+        businesses: activeOwners,
+      );
     }
 
-    final activeStaff = firstWithStatus(memberBusinesses, 'active');
-    if (activeStaff != null) {
-      return businessAccess(activeStaff, AppRole.staff);
+    final activeStaff = memberBusinesses
+        .where((row) => row['status'] == 'active')
+        .map((row) => UserBusiness(
+              id: row['id'] as String,
+              name: row['name'] as String,
+            ))
+        .toList();
+    if (activeStaff.isNotEmpty) {
+      return UserAccess(
+        role: AppRole.staff,
+        businessId: activeStaff.first.id,
+        businessName: activeStaff.first.name,
+        businesses: activeStaff,
+      );
     }
 
     final pendingOwner = firstWithStatus(ownedBusinesses, 'pending');
