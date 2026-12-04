@@ -32,6 +32,22 @@ void main() {
       expect(access.businessName, 'Wafflecım');
     });
 
+    test('all active businesses are retained for multi-business owners', () {
+      final access = UserAccess.fromRecords(
+        isPlatformAdmin: false,
+        ownedBusinesses: [
+          {'id': 'business-1', 'name': 'Wafflecım A', 'status': 'active'},
+          {'id': 'business-2', 'name': 'Wafflecım B', 'status': 'active'},
+        ],
+        memberBusinesses: const [],
+        pendingApplications: const [],
+      );
+
+      expect(access.role, AppRole.businessOwner);
+      expect(access.businesses.map((business) => business.id),
+          ['business-1', 'business-2']);
+    });
+
     test('active staff is routed to the staff workspace', () {
       final access = UserAccess.fromRecords(
         isPlatformAdmin: false,
