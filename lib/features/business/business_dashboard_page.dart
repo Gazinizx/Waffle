@@ -24,6 +24,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Future<void> _signOut() async {
     await NotificationService.unregisterCurrentDevice();
     await Backend.client.auth.signOut();
+    if (mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   @override
