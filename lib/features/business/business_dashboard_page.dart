@@ -55,7 +55,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       businessQuery,
       ordersQuery,
       Backend.client.from('products')
-          .select('id,name,description,image_url,price,is_available,stock_quantity')
+          .select('id,name,description,image_url,price,is_available,stock_quantity,category_id')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
       Backend.client.from('delivery_zones')
           .select('id,city,district,delivery_fee,minimum_order,is_active')
@@ -113,6 +113,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final price = TextEditingController(text: product == null ? '' : (product['price'] as num).toString());
     final image = TextEditingController(text: product?['image_url'] as String? ?? '');
     final stock = TextEditingController(text: product?['stock_quantity']?.toString() ?? '');
+    final categoryRows = await Backend.client
+        .from('business_categories')
+        .select('id,name')
+        .eq('business_id', widget.businessId)
+        .eq('is_active', true)
+        .order('sort_order');
+    final categories = categoryRows.map((row) => Map<String, dynamic>.from(row)).toList();
+    var categoryId = product?['category_id'] as String?;
     var available = product?['is_available'] as bool? ?? true;
     final saved = await showDialog<bool>(
       context: context,
@@ -123,6 +131,65 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             TextField(controller: name, decoration: const InputDecoration(labelText: 'Ürün adı')),
             TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
             TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
+            DropdownButtonFormField<String?>(
+              value: categoryId,
+              decoration: const InputDecoration(labelText: 'Kategori'),
+              items: [
+                const DropdownMenuItem<String?>(value: null, child: Text('Kategorisiz')),
+                ...categories.map((category) => DropdownMenuItem<String?>(
+                  value: category['id'] as String,
+                  child: Text(category['name'] as String),
+                )),
+              ],
+              onChanged: (value) => setDialogState(() => categoryId = value),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final categoryName = TextEditingController();
+                  final name = await showDialog<String>(
+                    context: context,
+                    builder: (categoryContext) => AlertDialog(
+                      title: const Text('Yeni kategori'),
+                      content: TextField(
+                        controller: categoryName,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Kategori adı'),
+                      ),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(categoryContext), child: const Text('Vazgeç')),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(categoryContext, categoryName.text.trim()),
+                          child: const Text('Ekle'),
+                        ),
+                      ],
+                    ),
+                  );
+                  categoryName.dispose();
+                  if (name == null || name.isEmpty) return;
+                  try {
+                    final row = await Backend.client.from('business_categories').insert({
+                      'business_id': widget.businessId,
+                      'name': name,
+                      'sort_order': categories.length,
+                      'is_active': true,
+                    }).select('id,name').single();
+                    setDialogState(() {
+                      categories.add(Map<String, dynamic>.from(row));
+                      categoryId = row['id'] as String;
+                    });
+                  } catch (error) {
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Kategori eklenemedi: $error')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.add_circle_outline),
+                label: const Text('Yeni kategori ekle'),
+              ),
+            ),
             TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL')),
             Align(
               alignment: Alignment.centerLeft,
@@ -177,6 +244,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         'name': name.text.trim(),
         'description': description.text.trim().isEmpty ? null : description.text.trim(),
         'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
+        'category_id': categoryId,
         'price': double.parse(price.text.trim().replaceAll(',', '.')),
         'stock_quantity': stockValue,
         'is_available': available && (stockValue == null || stockValue > 0),
@@ -565,7 +633,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 else ...data.products.map((p) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A)),
+                    leading: p['image_url'] == null || (p['image_url'] as String).isEmpty
+                        ? const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A))
+                        : CircleAvatar(backgroundImage: NetworkImage(p['image_url'] as String)),
                     title: Text(p['name'] as String),
                     subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' +
                       ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı') + ' · Stok: ' +
