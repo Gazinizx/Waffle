@@ -121,6 +121,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         .order('sort_order');
     final categories = categoryRows.map((row) => Map<String, dynamic>.from(row)).toList();
     var categoryId = product?['category_id'] as String?;
+    if (categoryId != null && !categories.any((category) => category['id'] == categoryId)) {
+      categoryId = null;
+    }
     var available = product?['is_available'] as bool? ?? true;
     final saved = await showDialog<bool>(
       context: context,
