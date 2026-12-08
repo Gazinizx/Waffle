@@ -15,6 +15,7 @@ import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
 import 'features/discover/active_promotions_section.dart';
 import 'features/auth/password_recovery_page.dart';
+import 'features/business/business_application_page.dart';
 
 final _appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -192,6 +193,13 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 
+  Future<void> _openBusinessApplication() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const BusinessApplicationPage()),
+    );
+    _refreshAccess();
+  }
+
   Widget _accessDestination(UserAccess access) {
     switch (access.role) {
       case AppRole.platformAdmin:
@@ -223,10 +231,13 @@ class _MainNavigationState extends State<MainNavigation> {
       case AppRole.pendingBusiness:
         return _AccountAccessPage(
           onRefresh: _refreshAccess,
-          title: 'İşletme başvurun inceleniyor',
-          message: access.businessName == null
-              ? 'Başvurun platform yönetimi tarafından incelendiğinde burada bilgilendirileceksin.'
-              : '${access.businessName} başvurusu onaylandığında işletme panelin açılacak.',
+          onApply: access.needsBusinessApplication ? _openBusinessApplication : null,
+          title: access.needsBusinessApplication
+              ? 'İşletme kaydını tamamla'
+              : 'İşletme başvurun inceleniyor',
+          message: access.needsBusinessApplication
+              ? 'İşletme bilgilerini gönder. Mağazan ana yönetici onayından sonra açılır.'
+              : '${access.businessName ?? 'İşletmen'} başvurusu onaylandığında işletme panelin açılacak.',
         );
       case AppRole.suspendedBusiness:
         return _AccountAccessPage(
@@ -354,11 +365,13 @@ class _AccountAccessPage extends StatelessWidget {
     required this.title,
     required this.message,
     required this.onRefresh,
+    this.onApply,
   });
 
   final String title;
   final String message;
   final VoidCallback onRefresh;
+  final VoidCallback? onApply;
 
   Future<void> _signOut() async {
     await NotificationService.unregisterCurrentDevice();
@@ -409,6 +422,17 @@ class _AccountAccessPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              if (onApply != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onApply,
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: const Text('İşletme başvurusu yap'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton.icon(
                 onPressed: onRefresh,
                 icon: const Icon(Icons.refresh),
