@@ -22,18 +22,21 @@ class UserAccess {
     this.businessId,
     this.businessName,
     this.businesses = const [],
+    this.needsBusinessApplication = false,
   });
 
   const UserAccess.customer()
       : role = AppRole.customer,
         businessId = null,
         businessName = null,
-        businesses = const [];
+        businesses = const [],
+        needsBusinessApplication = false;
 
   final AppRole role;
   final String? businessId;
   final String? businessName;
   final List<UserBusiness> businesses;
+  final bool needsBusinessApplication;
 
   static UserAccess fromRecords({
     required bool isPlatformAdmin,
@@ -173,7 +176,7 @@ class UserAccess {
         .order('created_at', ascending: false)
         .limit(1);
 
-    return UserAccess.fromRecords(
+    final access = UserAccess.fromRecords(
       isPlatformAdmin: false,
       ownedBusinesses: ownedRows
           .map((row) => Map<String, dynamic>.from(row))
@@ -183,5 +186,16 @@ class UserAccess {
           .map((row) => Map<String, dynamic>.from(row))
           .toList(),
     );
+
+    // This metadata only chooses the next onboarding screen. It never grants access;
+    // business tools still require an approved businesses/business_members record.
+    if (access.role == AppRole.customer &&
+        user.userMetadata?['account_type'] == 'business') {
+      return const UserAccess(
+        role: AppRole.pendingBusiness,
+        needsBusinessApplication: true,
+      );
+    }
+    return access;
   }
 }
