@@ -135,7 +135,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
             TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
             DropdownButtonFormField<String?>(
-              value: categoryId,
+              initialValue: categoryId,
               decoration: const InputDecoration(labelText: 'Kategori'),
               items: [
                 const DropdownMenuItem<String?>(value: null, child: Text('Kategorisiz')),
