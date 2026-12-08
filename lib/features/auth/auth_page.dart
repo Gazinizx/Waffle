@@ -51,7 +51,7 @@ class _AuthPageState extends State<AuthPage> {
         if (!mounted) return;
         if (response.session == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(_accountType == 'business'
                   ? 'E-postanı doğrula. Giriş yaptığında işletme başvurunu tamamlayabileceksin.'
                   : 'Hesabını doğrulamak için e-postanı kontrol et.'),
