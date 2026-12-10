@@ -201,7 +201,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
           return Center(child: Padding(
             padding: const EdgeInsets.all(28),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.location_on_outlined, size: 58, color: Color(0xFFFF9818)),
+              const Icon(Icons.location_on_outlined, size: 58, color: Color(0xFFC85A4A)),
               const SizedBox(height: 14),
               const Text('Henüz kayıtlı adresin yok', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
@@ -214,7 +214,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           children: [
-            const Text('Teslimat adreslerini burada yönetebilirsin.', style: TextStyle(color: Color(0xFFB8A99B))),
+            const Text('Teslimat adreslerini burada yönetebilirsin.', style: TextStyle(color: Color(0xFF806A60))),
             const SizedBox(height: 12),
             for (final address in addresses)
               Card(
@@ -223,7 +223,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      const Icon(Icons.location_on_outlined, color: Color(0xFFFF9818)),
+                      const Icon(Icons.location_on_outlined, color: Color(0xFFC85A4A)),
                       const SizedBox(width: 8),
                       Expanded(child: Text(address['label'] as String, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
                       if (address['is_default'] == true)
