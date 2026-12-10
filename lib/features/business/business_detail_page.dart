@@ -4,6 +4,7 @@ import '../../core/backend.dart';
 import '../../core/cart_controller.dart';
 import '../../core/delivery_availability.dart';
 import '../favorites/favorite_button.dart';
+import 'business_reviews_page.dart';
 import '../../data/models/business.dart';
 import '../cart/cart_page.dart';
 
@@ -228,14 +229,14 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                         children: [
                           Row(children: [
                             const Expanded(child: Text('Müşteri yorumları', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF25213A)))),
-                            Text('\${data.rating?['rating_count'] ?? data.reviews.length} değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766F7E))),
+                            Text('${data.rating?['rating_count'] ?? data.reviews.length} değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766F7E))),
                           ]),
                           const SizedBox(height: 9),
                           ...data.reviews.map((review) {
                             final rating = (review['rating'] as num).toInt();
                             final comment = (review['comment'] as String? ?? '').trim();
                             final date = DateTime.tryParse(review['created_at'] as String)?.toLocal();
-                            final dateLabel = date == null ? '' : '\${date.day.toString().padLeft(2, '0')}.\${date.month.toString().padLeft(2, '0')}.\${date.year}';
+                            final dateLabel = date == null ? '' : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
                             return Container(
                               margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.all(13),
@@ -256,6 +257,16 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                               ]),
                             );
                           }),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: business.id)),
+                              ),
+                              icon: const Icon(Icons.rate_review_outlined, size: 17),
+                              label: const Text('Tüm yorumları gör'),
+                            ),
+                          ),
                         ],
                       ),
                     ),
