@@ -120,99 +120,163 @@ class _FavoritesPageState extends State<FavoritesPage> {
                   return const _FavoritesMessage(
                     icon: Icons.favorite_border_rounded,
                     title: 'Henüz favorin yok',
-                    message: 'Ürün kartlarındaki kalp simgesine dokunarak favori listeni oluştur.',
+                    message: 'Beğendiğin lezzetlerin kalbine dokun. Favorilerin burada biriksin.',
                   );
                 }
-                return GridView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: products.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.70,
-                  ),
-                  itemBuilder: (context, index) {
-                    final item = products[index];
-                    final image = item['image_url'] as String?;
-                    final businessData = item['business'] as Map<String, dynamic>?;
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                image == null || image.isEmpty
-                                    ? const ColoredBox(
-                                        color: Color(0xFFFFEDE2),
-                                        child: Icon(Icons.icecream_rounded,
-                                            color: Color(0xFFF05A5F), size: 42),
-                                      )
-                                    : Image.network(image, fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const ColoredBox(
-                                          color: Color(0xFFFFEDE2),
-                                          child: Icon(Icons.icecream_rounded,
-                                              color: Color(0xFFF05A5F), size: 42),
-                                        )),
-                                Positioned(
-                                  top: 7,
-                                  right: 7,
-                                  child: Material(
-                                    color: const Color(0xCC100D0B),
-                                    shape: const CircleBorder(),
-                                    child: IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => _remove(item['id'] as String),
-                                      icon: const Icon(Icons.favorite_rounded,
-                                          color: Color(0xFFF05A5F)),
-                                    ),
-                                  ),
+                return CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+                        child: Container(
+                          padding: const EdgeInsets.all(19),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF3A2947), Color(0xFFD94C68), Color(0xFFF08B83)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x22D94C68), blurRadius: 20, offset: Offset(0, 8)),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('TATLI LİSTEN', style: TextStyle(
+                                      color: Color(0xFFFFD8A8), fontSize: 10,
+                                      letterSpacing: 1.4, fontWeight: FontWeight.w900,
+                                    )),
+                                    SizedBox(height: 7),
+                                    Text('Sevdiğin lezzetler\nhep elinin altında.',
+                                      style: TextStyle(color: Colors.white, fontSize: 19,
+                                        height: 1.15, fontWeight: FontWeight.w900)),
+                                    SizedBox(height: 7),
+                                    Text('Favorilerini keşfet ve yeniden sipariş ver.',
+                                      style: TextStyle(color: Color(0xFFFFE9E6), fontSize: 11)),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              Container(
+                                width: 62, height: 62,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: .16),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white.withValues(alpha: .25)),
+                                ),
+                                child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 31),
+                              ),
+                            ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(11),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item['name'] as String,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Color(0xFF25213A),
-                                        fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 3),
-                                Text(businessData?['name'] as String? ?? 'Wafflecım işletmesi',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Color(0xFF766F7E), fontSize: 11)),
-                                const SizedBox(height: 6),
-                                Text('₺${(item['price'] as num).toStringAsFixed(0)}',
-                                    style: const TextStyle(
-                                        color: Color(0xFFF05A5F),
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 16)),
-                                if (businessData != null)
-                                  TextButton(
-                                    onPressed: () {
-                                      final business = Business.fromJson(businessData);
-                                      Navigator.of(context).push(MaterialPageRoute(
-                                          builder: (_) => BusinessDetailPage(business: business)));
-                                    },
-                                    child: const Text('İşletmeye git'),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      sliver: SliverToBoxAdapter(
+                        child: Row(
+                          children: [
+                            const Expanded(child: Text('Kaydettiğin lezzetler',
+                              style: TextStyle(color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900))),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                              decoration: BoxDecoration(color: const Color(0xFFFFE8E6), borderRadius: BorderRadius.circular(20)),
+                              child: Text('${products.length} ürün', style: const TextStyle(
+                                color: Color(0xFFD94C68), fontSize: 11, fontWeight: FontWeight.w800)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                      sliver: SliverGrid(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
+                          childAspectRatio: .67,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            final item = products[index];
+                            final image = item['image_url'] as String?;
+                            final businessData = item['business'] as Map<String, dynamic>?;
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(21),
+                                border: Border.all(color: const Color(0xFFF1DFD5)),
+                                boxShadow: const [BoxShadow(color: Color(0x0D3A2947), blurRadius: 13, offset: Offset(0, 4))],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Stack(fit: StackFit.expand, children: [
+                                      image == null || image.isEmpty
+                                        ? const ColoredBox(color: Color(0xFFFFEDE2),
+                                            child: Icon(Icons.icecream_rounded, color: Color(0xFFD94C68), size: 42))
+                                        : Image.network(image, fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFFFEDE2),
+                                              child: Icon(Icons.icecream_rounded, color: Color(0xFFD94C68), size: 42))),
+                                      Positioned(top: 8, right: 8, child: Material(
+                                        color: Colors.white.withValues(alpha: .94),
+                                        shape: const CircleBorder(),
+                                        child: IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () => _remove(item['id'] as String),
+                                          icon: const Icon(Icons.favorite_rounded, color: Color(0xFFD94C68), size: 20),
+                                        ),
+                                      )),
+                                      Positioned(left: 9, bottom: 9, child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(12)),
+                                        child: const Text('FAVORİ', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                                      )),
+                                    ]),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                      Text(item['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 13)),
+                                      const SizedBox(height: 3),
+                                      Text(businessData?['name'] as String? ?? 'Wafflecım işletmesi',
+                                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Color(0xFF8B8290), fontSize: 10)),
+                                      const SizedBox(height: 8),
+                                      Row(children: [
+                                        Expanded(child: Text('₺${(item['price'] as num).toStringAsFixed(0)}',
+                                          style: const TextStyle(color: Color(0xFFD94C68), fontWeight: FontWeight.w900, fontSize: 16))),
+                                        if (businessData != null)
+                                          IconButton(
+                                            visualDensity: VisualDensity.compact,
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                                            onPressed: () {
+                                              final business = Business.fromJson(businessData);
+                                              Navigator.of(context).push(MaterialPageRoute(
+                                                builder: (_) => BusinessDetailPage(business: business)));
+                                            },
+                                            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFD94C68), size: 19),
+                                          ),
+                                      ]),
+                                    ]),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          childCount: products.length,
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
