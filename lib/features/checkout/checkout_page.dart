@@ -23,7 +23,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   late Future<_CheckoutData> _dataFuture;
   String _fulfillment = 'pickup';
-  String? _zoneKey;
   bool _saving = false;
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
@@ -39,17 +38,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (!mounted) return;
       _name.text = data.profileName;
       _phone.text = data.profilePhone;
-      _zoneKey = data.zones.isEmpty ? null : data.zones.first.key;
-      _selectedAddressId = data.defaultAddress?['id'] as String?;
-      if (data.defaultAddress != null) {
-        final saved = data.defaultAddress!;
+      final saved = data.defaultAddress ?? (data.addresses.isEmpty ? null : data.addresses.first);
+      _selectedAddressId = saved?['id'] as String?;
+      if (saved != null) {
         _name.text = saved['recipient_name'] as String;
         _phone.text = saved['phone'] as String;
         _address.text = saved['address_line'] as String;
-        final savedZoneKey = '${saved['city']}|${saved['district']}';
-        _zoneKey = data.zones.any((zone) => zone.key == savedZoneKey && zone.allowsNeighborhood(saved['neighborhood'] as String?))
-            ? savedZoneKey
-            : null;
       }
       if (!data.pickupEnabled && data.deliveryEnabled) {
         _fulfillment = 'delivery';
@@ -188,8 +182,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
         _name.text = selected['recipient_name'] as String? ?? '';
         _phone.text = selected['phone'] as String? ?? '';
         _address.text = selected['address_line'] as String? ?? '';
-        final key = '${selected['city']}|${selected['district']}';
-        _zoneKey = fresh.zones.any((zone) => zone.key == key && zone.allowsNeighborhood(selected['neighborhood'] as String?)) ? key : null;
       }
     });
   }
@@ -521,10 +513,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             _name.text = selected['recipient_name'] as String;
                             _phone.text = selected['phone'] as String;
                             _address.text = selected['address_line'] as String;
-                            final selectedZoneKey = '${selected['city']}|${selected['district']}';
-                            _zoneKey = data.zones.any((zone) => zone.key == selectedZoneKey && zone.allowsNeighborhood(selected['neighborhood'] as String?))
-                                ? selectedZoneKey
-                                : null;
                           }
                         });
                       },
