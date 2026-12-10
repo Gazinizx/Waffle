@@ -132,161 +132,431 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Future<void> _editProduct({Map<String, dynamic>? product}) async {
     final name = TextEditingController(text: product?['name'] as String? ?? '');
     final description = TextEditingController(text: product?['description'] as String? ?? '');
-    final price = TextEditingController(text: product == null ? '' : (product['price'] as num).toString());
+    final price = TextEditingController(
+      text: product == null ? '' : (product['price'] as num).toString(),
+    );
     final image = TextEditingController(text: product?['image_url'] as String? ?? '');
     final stock = TextEditingController(text: product?['stock_quantity']?.toString() ?? '');
-    final categoryRows = await Backend.client
-        .from('business_categories')
-        .select('id,name')
-        .eq('business_id', widget.businessId)
-        .eq('is_active', true)
-        .order('sort_order');
-    final categories = categoryRows.map((row) => Map<String, dynamic>.from(row)).toList();
-    var categoryId = product?['category_id'] as String?;
-    if (categoryId != null && !categories.any((category) => category['id'] == categoryId)) {
-      categoryId = null;
-    }
-    var available = product?['is_available'] as bool? ?? true;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(product == null ? 'Ürün ekle' : 'Ürünü düzenle'),
-          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'Ürün adı')),
-            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
-            TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Fiyat (₺)')),
-            DropdownButtonFormField<String?>(
-              initialValue: categoryId,
-              decoration: const InputDecoration(labelText: 'Kategori'),
-              items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('Kategorisiz')),
-                ...categories.map((category) => DropdownMenuItem<String?>(
-                  value: category['id'] as String,
-                  child: Text(category['name'] as String),
-                )),
-              ],
-              onChanged: (value) => setDialogState(() => categoryId = value),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () async {
-                  final categoryName = TextEditingController();
-                  final name = await showDialog<String>(
-                    context: context,
-                    builder: (categoryContext) => AlertDialog(
-                      title: const Text('Yeni kategori'),
-                      content: TextField(
-                        controller: categoryName,
-                        autofocus: true,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(labelText: 'Kategori adı'),
-                      ),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(categoryContext), child: const Text('Vazgeç')),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(categoryContext, categoryName.text.trim()),
-                          child: const Text('Ekle'),
+
+    try {
+      final categoryRows = await Backend.client
+          .from('business_categories')
+          .select('id,name')
+          .eq('business_id', widget.businessId)
+          .eq('is_active', true)
+          .order('sort_order');
+      final categories = categoryRows
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList();
+      var categoryId = product?['category_id'] as String?;
+      if (categoryId != null &&
+          !categories.any((category) => category['id'] == categoryId)) {
+        categoryId = null;
+      }
+      var available = product?['is_available'] as bool? ?? true;
+
+      final saved = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+            backgroundColor: const Color(0xFFFFF8F1),
+            child: SizedBox(
+              width: 540,
+              height: MediaQuery.of(context).size.height * .88,
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 17, 12, 17),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFC85A4A),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product == null ? 'Menüne ürün ekle' : 'Ürünü düzenle',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Ürün bilgilerini adım adım tamamla',
+                                style: TextStyle(color: Color(0xFFFFE9DF), fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Kapat',
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white),
                         ),
                       ],
                     ),
-                  );
-                  categoryName.dispose();
-                  if (name == null || name.isEmpty) return;
-                  try {
-                    final row = await Backend.client.from('business_categories').insert({
-                      'business_id': widget.businessId,
-                      'name': name,
-                      'sort_order': categories.length,
-                      'is_active': true,
-                    }).select('id,name').single();
-                    setDialogState(() {
-                      categories.add(Map<String, dynamic>.from(row));
-                      categoryId = row['id'] as String;
-                    });
-                  } catch (error) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Kategori eklenemedi: $error')),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.add_circle_outline),
-                label: const Text('Yeni kategori ekle'),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _EditorSectionTitle(
+                            number: '01',
+                            title: 'Ürün bilgileri',
+                            subtitle: 'Müşterinin göreceği isim ve kısa açıklama.',
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: name,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: const InputDecoration(
+                              labelText: 'Ürün adı',
+                              hintText: 'Örn. Çilekli Belçika Waffle',
+                              prefixIcon: Icon(Icons.cake_outlined),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: description,
+                            maxLines: 3,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: const InputDecoration(
+                              labelText: 'Ürün açıklaması',
+                              hintText: 'İçeriğini ve öne çıkan lezzetini anlat.',
+                              alignLabelWithHint: true,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          const _EditorSectionTitle(
+                            number: '02',
+                            title: 'Ürün fotoğrafı',
+                            subtitle: 'Net ve iştah açıcı bir ürün görseli kullan.',
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            width: double.infinity,
+                            height: 164,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEEDFD4),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: const Color(0xFFE6D2C5)),
+                            ),
+                            child: image.text.trim().isEmpty
+                                ? const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.add_photo_alternate_outlined,
+                                          size: 38, color: Color(0xFFB87961)),
+                                      SizedBox(height: 8),
+                                      Text('Henüz fotoğraf seçilmedi',
+                                          style: TextStyle(color: Color(0xFF806A60))),
+                                    ],
+                                  )
+                                : Image.network(
+                                    image.text.trim(),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Center(
+                                      child: Icon(Icons.broken_image_outlined,
+                                          size: 38, color: Color(0xFFB87961)),
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(height: 9),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  final file = await ImagePicker().pickImage(
+                                    source: ImageSource.gallery,
+                                    imageQuality: 82,
+                                    maxWidth: 1600,
+                                  );
+                                  if (file == null) return;
+                                  final extension = file.name.contains('.')
+                                      ? file.name.split('.').last.toLowerCase()
+                                      : 'jpg';
+                                  final path =
+                                      'businesses/${widget.businessId}/products/${DateTime.now().microsecondsSinceEpoch}.$extension';
+                                  final url = await ImageStorage.upload(file: file, path: path);
+                                  setDialogState(() => image.text = url);
+                                } catch (error) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(this.context).showSnackBar(
+                                      SnackBar(content: Text('Fotoğraf yüklenemedi: $error')),
+                                    );
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: const Text('Galeriden fotoğraf seç'),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          const _EditorSectionTitle(
+                            number: '03',
+                            title: 'Fiyat ve stok',
+                            subtitle: 'Fiyatı ve stok takibini buradan yönet.',
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: price,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: const InputDecoration(
+                                    labelText: 'Satış fiyatı',
+                                    suffixText: '₺',
+                                    prefixIcon: Icon(Icons.payments_outlined),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: stock,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Stok adedi',
+                                    hintText: 'Sınırsız',
+                                    prefixIcon: Icon(Icons.inventory_2_outlined),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Stok alanını boş bırakırsan ürün sınırsız stoklu olur.',
+                            style: TextStyle(fontSize: 11, color: Color(0xFF806A60)),
+                          ),
+                          const SizedBox(height: 22),
+                          const _EditorSectionTitle(
+                            number: '04',
+                            title: 'Kategori ve görünürlük',
+                            subtitle: 'Ürünün menüde nerede ve nasıl görüneceğini seç.',
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String?>(
+                            initialValue: categoryId,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Ürün kategorisi',
+                              prefixIcon: Icon(Icons.category_outlined),
+                            ),
+                            items: [
+                              const DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text('Kategorisiz'),
+                              ),
+                              ...categories.map((category) => DropdownMenuItem<String?>(
+                                    value: category['id'] as String,
+                                    child: Text(category['name'] as String),
+                                  )),
+                            ],
+                            onChanged: (value) =>
+                                setDialogState(() => categoryId = value),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                final categoryName = TextEditingController();
+                                final value = await showDialog<String>(
+                                  context: context,
+                                  builder: (categoryContext) => AlertDialog(
+                                    title: const Text('Yeni kategori oluştur'),
+                                    content: TextField(
+                                      controller: categoryName,
+                                      autofocus: true,
+                                      textCapitalization: TextCapitalization.words,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Kategori adı',
+                                        hintText: 'Örn. Waffle, İçecek, Tatlı',
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(categoryContext),
+                                        child: const Text('Vazgeç'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.pop(
+                                          categoryContext,
+                                          categoryName.text.trim(),
+                                        ),
+                                        child: const Text('Kategori ekle'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                categoryName.dispose();
+                                if (value == null || value.isEmpty) return;
+                                try {
+                                  final row = await Backend.client
+                                      .from('business_categories')
+                                      .insert({
+                                        'business_id': widget.businessId,
+                                        'name': value,
+                                        'sort_order': categories.length,
+                                        'is_active': true,
+                                      })
+                                      .select('id,name')
+                                      .single();
+                                  setDialogState(() {
+                                    categories.add(Map<String, dynamic>.from(row));
+                                    categoryId = row['id'] as String;
+                                  });
+                                } catch (error) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(this.context).showSnackBar(
+                                      SnackBar(content: Text('Kategori eklenemedi: $error')),
+                                    );
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.add_circle_outline),
+                              label: const Text('Yeni kategori oluştur'),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(color: const Color(0xFFEEDFD4)),
+                            ),
+                            child: SwitchListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                              activeColor: const Color(0xFFC85A4A),
+                              title: const Text('Satışa açık',
+                                  style: TextStyle(fontWeight: FontWeight.w800)),
+                              subtitle: Text(
+                                available
+                                    ? 'Müşteriler bu ürünü sipariş edebilir.'
+                                    : 'Ürün menüde satışa kapalı görünecek.',
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF806A60)),
+                              ),
+                              secondary: const Icon(Icons.storefront_outlined,
+                                  color: Color(0xFFC85A4A)),
+                              value: available,
+                              onChanged: (value) =>
+                                  setDialogState(() => available = value),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(top: BorderSide(color: Color(0xFFEEDFD4))),
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(dialogContext, false),
+                            child: const Text('Vazgeç'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: FilledButton.icon(
+                            onPressed: () {
+                              final parsedPrice = double.tryParse(
+                                price.text.trim().replaceAll(',', '.'),
+                              );
+                              final stockText = stock.text.trim();
+                              final parsedStock =
+                                  stockText.isEmpty ? null : int.tryParse(stockText);
+                              if (name.text.trim().isEmpty ||
+                                  parsedPrice == null ||
+                                  parsedPrice < 0 ||
+                                  (stockText.isNotEmpty &&
+                                      (parsedStock == null || parsedStock < 0))) {
+                                ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Ürün adı, fiyat ve stok bilgilerini kontrol et.'),
+                                  ),
+                                );
+                                return;
+                              }
+                              Navigator.pop(dialogContext, true);
+                            },
+                            icon: const Icon(Icons.check_rounded),
+                            label: Text(product == null ? 'Ürünü kaydet' : 'Değişiklikleri kaydet'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            TextField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Görsel URL')),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () async {
-                  try {
-                    final file = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                      imageQuality: 82,
-                      maxWidth: 1600,
-                    );
-                    if (file == null) return;
-                    final extension = file.name.contains('.')
-                        ? file.name.split('.').last.toLowerCase()
-                        : 'jpg';
-                    final path = 'businesses/${widget.businessId}/products/${DateTime.now().microsecondsSinceEpoch}.$extension';
-                    final url = await ImageStorage.upload(file: file, path: path);
-                    setDialogState(() => image.text = url);
-                  } catch (error) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Görsel yüklenemedi: $error')),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Galeriden görsel seç'),
-              ),
-            ),
-            TextField(controller: stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Stok adedi (boş = sınırsız)')),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Satışta'), value: available, onChanged: (v) => setDialogState(() => available = v)),
-          ])),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () {
-              final p = double.tryParse(price.text.trim().replaceAll(',', '.'));
-              final s = stock.text.trim().isEmpty ? null : int.tryParse(stock.text.trim());
-              if (name.text.trim().isEmpty || p == null || p < 0 ||
-                  (stock.text.trim().isNotEmpty && (s == null || s < 0))) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ürün adı, fiyat ve stok değerini kontrol et.')));
-                return;
-              }
-              Navigator.pop(dialogContext, true);
-            }, child: const Text('Kaydet')),
-          ],
+          ),
         ),
-      ),
-    );
-    if (saved == true) {
-      final stockValue = stock.text.trim().isEmpty ? null : int.parse(stock.text.trim());
-      final payload = {
-        'business_id': widget.businessId,
-        'name': name.text.trim(),
-        'description': description.text.trim().isEmpty ? null : description.text.trim(),
-        'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
-        'category_id': categoryId,
-        'price': double.parse(price.text.trim().replaceAll(',', '.')),
-        'stock_quantity': stockValue,
-        'is_available': available && (stockValue == null || stockValue > 0),
-      };
-      try {
+      );
+
+      if (saved == true) {
+        final stockValue =
+            stock.text.trim().isEmpty ? null : int.parse(stock.text.trim());
+        final payload = {
+          'business_id': widget.businessId,
+          'name': name.text.trim(),
+          'description':
+              description.text.trim().isEmpty ? null : description.text.trim(),
+          'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
+          'category_id': categoryId,
+          'price': double.parse(price.text.trim().replaceAll(',', '.')),
+          'stock_quantity': stockValue,
+          'is_available': available && (stockValue == null || stockValue > 0),
+        };
         if (product == null) {
           await Backend.client.from('products').insert(payload);
         } else {
-          await Backend.client.from('products').update(payload)
-              .eq('id', product['id'] as String).eq('business_id', widget.businessId);
+          await Backend.client
+              .from('products')
+              .update(payload)
+              .eq('id', product['id'] as String)
+              .eq('business_id', widget.businessId);
         }
         _reload();
-      } catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ürün kaydedilemedi: ' + e.toString())));
+        if (mounted) {
+          ScaffoldMessenger.of(this.context).showSnackBar(
+            SnackBar(content: Text(product == null ? 'Ürün menüne eklendi.' : 'Ürün güncellendi.')),
+          );
+        }
       }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ürün kaydedilemedi: $error')),
+        );
+      }
+    } finally {
+      name.dispose();
+      description.dispose();
+      price.dispose();
+      image.dispose();
+      stock.dispose();
     }
-    name.dispose(); description.dispose(); price.dispose(); image.dispose(); stock.dispose();
   }
 
   Future<void> _deleteProduct(Map<String, dynamic> product) async {
