@@ -211,7 +211,7 @@ class _BusinessCategoriesManagementPageState extends State<BusinessCategoriesMan
                     ),
                     title: Text(category['name'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
                     subtitle: Text(active ? 'Mağaza vitrininizde yayında' : 'Şimdilik gizli', style: const TextStyle(fontSize: 11)),
-                    trailing: Wrap(mainAxisSize: MainAxisSize.min, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(tooltip: 'Yukarı taşı', onPressed: index == 0 || _busy ? null : () => _move(categories, index, -1), icon: const Icon(Icons.keyboard_arrow_up_rounded)),
                       IconButton(tooltip: 'Aşağı taşı', onPressed: index == categories.length - 1 || _busy ? null : () => _move(categories, index, 1), icon: const Icon(Icons.keyboard_arrow_down_rounded)),
                       PopupMenuButton<String>(
