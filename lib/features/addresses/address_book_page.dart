@@ -107,7 +107,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text('Sipariş için harita konumu zorunludur.',
-                        style: TextStyle(color: Color(0xFF7B3F63), fontSize: 12)),
+                        style: TextStyle(color: Color(0xFFF05A5F), fontSize: 12)),
                     ),
                 ]),
               ),
@@ -247,7 +247,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
           return Center(child: Padding(
             padding: const EdgeInsets.all(28),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.location_on_outlined, size: 58, color: Color(0xFF7B3F63)),
+              const Icon(Icons.location_on_outlined, size: 58, color: Color(0xFFF05A5F)),
               const SizedBox(height: 14),
               const Text('Henüz kayıtlı adresin yok', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
@@ -260,7 +260,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           children: [
-            const Text('Kayıtlı adreslerinden sipariş sırasında seçim yapabilirsin.', style: TextStyle(color: Color(0xFF786B79))),
+            const Text('Kayıtlı adreslerinden sipariş sırasında seçim yapabilirsin.', style: TextStyle(color: Color(0xFF766F7E))),
             const SizedBox(height: 12),
             for (final address in addresses)
               Card(
@@ -269,7 +269,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      const Icon(Icons.location_on_outlined, color: Color(0xFF7B3F63)),
+                      const Icon(Icons.location_on_outlined, color: Color(0xFFF05A5F)),
                       const SizedBox(width: 8),
                       Expanded(child: Text(address['label'] as String, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
                       if (address['is_default'] == true)
@@ -286,12 +286,12 @@ class _AddressBookPageState extends State<AddressBookPage> {
                       Icon(
                         address['latitude'] == null ? Icons.location_off_outlined : Icons.gps_fixed,
                         size: 16,
-                        color: address['latitude'] == null ? const Color(0xFF7B3F63) : const Color(0xFF438B70),
+                        color: address['latitude'] == null ? const Color(0xFFF05A5F) : const Color(0xFF438B70),
                       ),
                       const SizedBox(width: 5),
                       Expanded(child: Text(
                         address['latitude'] == null ? 'Harita konumu eksik · düzenleyip seç' : 'Harita konumu kayıtlı',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF786B79)),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF766F7E)),
                       )),
                     ]),
                     const Divider(height: 20),
