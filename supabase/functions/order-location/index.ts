@@ -45,6 +45,9 @@ Deno.serve(async (request: Request) => {
   if (["completed", "cancelled", "rejected"].includes(order.status)) {
     return page("Bu siparişin teslimat süreci tamamlandı. Adres bağlantısı kapatıldı.", 410);
   }
+  if (order.delivery_latitude == null || order.delivery_longitude == null) {
+    return page("Bu sipariş için kayıtlı harita konumu bulunamadı.", 404);
+  }
   const latitude = Number(order.delivery_latitude);
   const longitude = Number(order.delivery_longitude);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
