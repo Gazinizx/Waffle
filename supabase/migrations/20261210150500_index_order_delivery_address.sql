@@ -1,0 +1,1 @@
+create index if not exists orders_delivery_address_id_idx on public.orders(delivery_address_id);
