@@ -601,7 +601,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   ]),
                 ),
                 const SizedBox(height: 14),
-                _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
+                if (widget.isOwner) _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
                 const SizedBox(height: 18),
                 _heading('Son siparişler'),
                 if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
