@@ -82,7 +82,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           .select('id,name,description,image_url,price,is_available,stock_quantity,category_id')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
       Backend.client.from('delivery_zones')
-          .select('id,city,district,delivery_fee,minimum_order,is_active')
+          .select('id,city,district,neighborhoods,delivery_fee,minimum_order,is_active')
           .eq('business_id', widget.businessId).order('city'),
       Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false) ,
       Backend.client.from('coupons')
@@ -314,6 +314,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Future<void> _addZone() async {
     final city = TextEditingController();
     final district = TextEditingController();
+    final neighborhoods = TextEditingController();
     final fee = TextEditingController(text: '0');
     final minimum = TextEditingController(text: '0');
     final saved = await showDialog<bool>(
@@ -323,6 +324,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
           TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
+          TextField(controller: neighborhoods, maxLines: 2,
+            decoration: const InputDecoration(labelText: 'Mahalleler (virgülle ayır; boş bırakılırsa tüm ilçe)', hintText: 'Örn. Hunat, Gülük, Sahabiye')),
           TextField(controller: fee, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Teslimat ücreti (₺)')),
           TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sipariş (₺)')),
         ]),
@@ -339,7 +342,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         try {
           await Backend.client.from('delivery_zones').insert({
             'business_id': widget.businessId, 'city': city.text.trim(),
-            'district': district.text.trim(), 'delivery_fee': f, 'minimum_order': m,
+            'district': district.text.trim(),
+            'neighborhoods': neighborhoods.text.split(',').map((item) => item.trim()).where((item) => item.isNotEmpty).toSet().toList(),
+            'delivery_fee': f, 'minimum_order': m,
           });
           _reload();
         } catch (e) {
@@ -349,7 +354,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Teslimat bölgesi bilgilerini kontrol et.')));
       }
     }
-    city.dispose(); district.dispose(); fee.dispose(); minimum.dispose();
+    city.dispose(); district.dispose(); neighborhoods.dispose(); fee.dispose(); minimum.dispose();
   }
 
   Future<void> _addStaff() async {
@@ -688,7 +693,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 else ...data.zones.map((z) => Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
                   activeColor: const Color(0xFFC85A4A),
                   title: Text((z['city'] as String) + ' / ' + (z['district'] as String), style: const TextStyle(color: Color(0xFF3A251F))),
-                  subtitle: Text('Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
+                  subtitle: Text(((z['neighborhoods'] as List?)?.isEmpty ?? true ? 'Tüm mahalleler' : (z['neighborhoods'] as List).join(', ')) + ' · Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
                     style: const TextStyle(color: Color(0xFF806A60))),
                   value: z['is_active'] as bool,
                   onChanged: (v) async { await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String); _reload(); },
