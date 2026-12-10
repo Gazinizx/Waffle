@@ -19,6 +19,8 @@ abstract final class NotificationService {
   static bool _available = false;
   static bool get isAvailable => _available;
   static Stream<RemoteMessage> get foregroundMessages => FirebaseMessaging.onMessage;
+  static Stream<RemoteMessage> get openedMessages => FirebaseMessaging.onMessageOpenedApp;
+  static Future<RemoteMessage?> getInitialMessage() => FirebaseMessaging.instance.getInitialMessage();
 
   static Future<void> initialize() async {
     try {
