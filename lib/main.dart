@@ -511,7 +511,7 @@ class DiscoverPage extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Tatlı keyfin, bir dokunuş uzağında.',
+                        'Tatlı bir mutluluk, hemen yanı başında.',
                         style: TextStyle(
                           color: Color(0xFF8D7667),
                           fontSize: 11,
@@ -539,7 +539,7 @@ class DiscoverPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF4A2B20), Color(0xFF75452E)],
+                  colors: [Color(0xFF2A1307), Color(0xFF090706), Color(0xFF4A2109)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -551,7 +551,7 @@ class DiscoverPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Bugün kendini\nşımart! 🧇',
+                          '%30 İNDİRİM\nTüm waffle’larda',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 23,
@@ -561,9 +561,9 @@ class DiscoverPage extends StatelessWidget {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Yakınındaki waffle lezzetlerini keşfet.',
+                          'Favori lezzetini seç, siparişin kapına gelsin.',
                           style: TextStyle(
-                            color: Color(0xFFF4DDC7),
+                            color: Color(0xFFFFC47A),
                             fontSize: 12,
                           ),
                         ),
@@ -573,7 +573,7 @@ class DiscoverPage extends StatelessWidget {
                   SizedBox(width: 8),
                   Icon(
                     Icons.icecream_rounded,
-                    color: Color(0xFFFFD69B),
+                    color: Color(0xFFFF9818),
                     size: 76,
                   ),
                 ],
@@ -591,7 +591,7 @@ class DiscoverPage extends StatelessWidget {
                   child: Text(
                     'Ne yemek istersin?',
                     style: TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFFFFF4E8),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
