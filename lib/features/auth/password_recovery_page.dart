@@ -66,7 +66,7 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
             const Text(
               'Yeni şifreni oluştur',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF4A2B20), fontSize: 22, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Color(0xFF302333), fontSize: 22, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 22),
             TextField(
