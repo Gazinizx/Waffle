@@ -87,13 +87,13 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.receipt_long_outlined,
-                      size: 54, color: Color(0xFF7B3F63)),
+                      size: 54, color: Color(0xFFF05A5F)),
                   const SizedBox(height: 12),
                   const Text(
                     'Siparişlerini burada takip et',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: Color(0xFF302333),
+                        color: Color(0xFF25213A),
                         fontSize: 20,
                         fontWeight: FontWeight.w900),
                   ),
@@ -101,7 +101,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   const Text(
                     'Sipariş geçmişini görmek için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF786B79)),
+                    style: TextStyle(color: Color(0xFF766F7E)),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -146,12 +146,12 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.receipt_long_outlined,
-                      size: 58, color: Color(0xFF7B3F63)),
+                      size: 58, color: Color(0xFFF05A5F)),
                   SizedBox(height: 14),
                   Text(
                     'Henüz siparişin yok',
                     style: TextStyle(
-                        color: Color(0xFF302333),
+                        color: Color(0xFF25213A),
                         fontSize: 20,
                         fontWeight: FontWeight.w900),
                   ),
@@ -159,7 +159,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   Text(
                     'İlk waffle siparişini verdiğinde burada görebileceksin.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF786B79)),
+                    style: TextStyle(color: Color(0xFF766F7E)),
                   ),
                 ],
               ),
@@ -174,7 +174,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
         }).toList();
 
         return RefreshIndicator(
-          color: const Color(0xFF7B3F63),
+          color: const Color(0xFFF05A5F),
           onRefresh: () async {
             setState(() => _ordersFuture = _loadOrders());
             await _ordersFuture;
@@ -188,7 +188,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(23),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF9A6B7C), Color(0xFF7B3F63)],
+                    colors: [Color(0xFFD94C68), Color(0xFFF05A5F)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -212,7 +212,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
               const SizedBox(height: 17),
               Container(
                 padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(color: const Color(0xFFE8DDE6), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: const Color(0xFFF1DFD5), borderRadius: BorderRadius.circular(16)),
                 child: Row(children: [
                   Expanded(child: _OrderFilterChip(label: 'Aktif', count: orders.where((o) => activeStatuses.contains(o['status'])).length,
                     selected: _selectedFilter == 0, onTap: () => setState(() => _selectedFilter = 0))),
@@ -225,17 +225,17 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
               if (visibleOrders.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 32),
-                  decoration: BoxDecoration(color: const Color(0xFFFFFBFD), borderRadius: BorderRadius.circular(21),
-                    border: Border.all(color: const Color(0xFFE8DDE6))),
+                  decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(21),
+                    border: Border.all(color: const Color(0xFFF1DFD5))),
                   child: Column(children: [
                     Icon(_selectedFilter == 0 ? Icons.delivery_dining_rounded : Icons.history_rounded,
-                      color: const Color(0xFFD6A24A), size: 43),
+                      color: const Color(0xFFFFB547), size: 43),
                     const SizedBox(height: 10),
                     Text(_selectedFilter == 0 ? 'Aktif siparişin yok' : 'Sipariş geçmişin boş',
-                      style: const TextStyle(color: Color(0xFF302333), fontSize: 16, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: Color(0xFF25213A), fontSize: 16, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 5),
                     Text(_selectedFilter == 0 ? 'Yeni sipariş verdiğinde durumunu burada takip edebilirsin.' : 'Tamamlanan siparişlerin burada listelenecek.',
-                      textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF786B79), fontSize: 11, height: 1.4)),
+                      textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11, height: 1.4)),
                   ]),
                 )
               else
@@ -283,7 +283,7 @@ class _OrderCard extends StatelessWidget {
     final delivery = order['fulfillment_type'] == 'delivery';
 
     return Material(
-      color: const Color(0xFFFFFBFD),
+      color: const Color(0xFFFFFFFF),
       borderRadius: BorderRadius.circular(21),
       child: InkWell(
         onTap: onTap,
@@ -292,41 +292,41 @@ class _OrderCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(21),
-            border: Border.all(color: const Color(0xFFE8DDE6)),
+            border: Border.all(color: const Color(0xFFF1DFD5)),
             boxShadow: const [BoxShadow(color: Color(0x0A8D5A45), blurRadius: 12, offset: Offset(0, 4))],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Container(
                 width: 45, height: 45,
-                decoration: BoxDecoration(color: const Color(0xFFF4EAF2), borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.storefront_rounded, color: Color(0xFF7B3F63), size: 23),
+                decoration: BoxDecoration(color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.storefront_rounded, color: Color(0xFFF05A5F), size: 23),
               ),
               const SizedBox(width: 11),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFF302333), fontWeight: FontWeight.w900, fontSize: 14)),
+                  style: const TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 14)),
                 const SizedBox(height: 3),
-                Text('Sipariş #$number', style: const TextStyle(color: Color(0xFF786B79), fontSize: 10)),
+                Text('Sipariş #$number', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
               ])),
               _OrderStatus(status: status),
             ]),
-            const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, color: Color(0xFFE8DDE6))),
+            const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, color: Color(0xFFF1DFD5))),
             Row(children: [
               const Icon(Icons.calendar_today_rounded, color: Color(0xFFA99AA7), size: 14),
               const SizedBox(width: 5),
-              Expanded(child: Text(dateLabel, style: const TextStyle(color: Color(0xFF786B79), fontSize: 10))),
-              Icon(delivery ? Icons.delivery_dining_rounded : Icons.shopping_bag_outlined, color: const Color(0xFF9A6B7C), size: 16),
+              Expanded(child: Text(dateLabel, style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10))),
+              Icon(delivery ? Icons.delivery_dining_rounded : Icons.shopping_bag_outlined, color: const Color(0xFFD94C68), size: 16),
               const SizedBox(width: 4),
-              Text(delivery ? 'Paket servis' : 'Gel-al', style: const TextStyle(color: Color(0xFF786B79), fontSize: 10)),
+              Text(delivery ? 'Paket servis' : 'Gel-al', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
             ]),
             const SizedBox(height: 11),
             Row(children: [
-              const Text('Toplam tutar', style: TextStyle(color: Color(0xFF786B79), fontSize: 11)),
+              const Text('Toplam tutar', style: TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
               const Spacer(),
-              Text('$total ₺', style: const TextStyle(color: Color(0xFF7B3F63), fontSize: 18, fontWeight: FontWeight.w900)),
+              Text('$total ₺', style: const TextStyle(color: Color(0xFFF05A5F), fontSize: 18, fontWeight: FontWeight.w900)),
               const SizedBox(width: 3),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF7B3F63), size: 21),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFFF05A5F), size: 21),
             ]),
           ]),
         ),
@@ -349,16 +349,16 @@ class _OrderFilterChip extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFF7B3F63) : Colors.transparent,
+        color: selected ? const Color(0xFFF05A5F) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(label, style: TextStyle(color: selected ? Colors.white : const Color(0xFF786B79), fontWeight: FontWeight.w900, fontSize: 12)),
+        Text(label, style: TextStyle(color: selected ? Colors.white : const Color(0xFF766F7E), fontWeight: FontWeight.w900, fontSize: 12)),
         const SizedBox(width: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: selected ? Colors.white.withValues(alpha: .2) : const Color(0xFFE8DDE6), borderRadius: BorderRadius.circular(20)),
-          child: Text(count.toString(), style: TextStyle(color: selected ? Colors.white : const Color(0xFF786B79), fontSize: 10, fontWeight: FontWeight.w800)),
+          decoration: BoxDecoration(color: selected ? Colors.white.withValues(alpha: .2) : const Color(0xFFF1DFD5), borderRadius: BorderRadius.circular(20)),
+          child: Text(count.toString(), style: TextStyle(color: selected ? Colors.white : const Color(0xFF766F7E), fontSize: 10, fontWeight: FontWeight.w800)),
         ),
       ]),
     ),
@@ -438,7 +438,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   final comment=TextEditingController(text:data.review?['comment'] as String? ?? '');
   final chosen=await showDialog<int>(context:context,builder:(d)=>StatefulBuilder(builder:(context,setD)=>AlertDialog(
    title:const Text('İşletmeyi değerlendir'),
-   content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFF7B3F63),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
+   content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFF05A5F),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
    actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Vazgeç')),FilledButton(onPressed:()=>Navigator.pop(d,rating),child:const Text('Gönder'))]
   )));
   if(chosen!=null){try{final user=Backend.client.auth.currentUser;if(user==null)throw Exception('Giriş yapmalısın.');await Backend.client.from('business_reviews').upsert({'business_id':data.order['business_id'],'order_id':widget.orderId,'customer_id':user.id,'rating':chosen,'comment':comment.text.trim().isEmpty?null:comment.text.trim()},onConflict:'order_id');if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Değerlendirmen kaydedildi.')));setState(()=>_detailFuture=_loadDetail());}}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Değerlendirme kaydedilemedi: $e')));}}
@@ -487,13 +487,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     children: [
                       Text(data.businessName,
                           style: const TextStyle(
-                              color: Color(0xFF302333),
+                              color: Color(0xFF25213A),
                               fontSize: 19,
                               fontWeight: FontWeight.w900)),
                       const SizedBox(height: 7),
                       Text('Sipariş #$number',
                           style: const TextStyle(
-                              color: Color(0xFF786B79), fontSize: 12)),
+                              color: Color(0xFF766F7E), fontSize: 12)),
                       const SizedBox(height: 10),
                       _OrderStatus(status: order['status'] as String),
                       const SizedBox(height: 16),
@@ -501,7 +501,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       const SizedBox(height: 12),
                       Text(dateLabel,
                           style: const TextStyle(
-                              color: Color(0xFF786B79), fontSize: 12)),
+                              color: Color(0xFF766F7E), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -509,7 +509,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               const SizedBox(height: 12),
               const Text('Ürünler',
                   style: TextStyle(
-                      color: Color(0xFF302333),
+                      color: Color(0xFF25213A),
                       fontWeight: FontWeight.w900,
                       fontSize: 17)),
               const SizedBox(height: 8),
@@ -538,26 +538,26 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               Expanded(
                                 child: Text(productName,
                                     style: const TextStyle(
-                                        color: Color(0xFF302333),
+                                        color: Color(0xFF25213A),
                                         fontWeight: FontWeight.w800)),
                               ),
                               Text('×$quantity',
                                   style: const TextStyle(
-                                      color: Color(0xFF786B79))),
+                                      color: Color(0xFF766F7E))),
                             ],
                           ),
                           if (optionLabels.isNotEmpty) ...[
                             const SizedBox(height: 5),
                             Text(optionLabels,
                                 style: const TextStyle(
-                                    color: Color(0xFF786B79), fontSize: 11)),
+                                    color: Color(0xFF766F7E), fontSize: 11)),
                           ],
                           const SizedBox(height: 8),
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text('$lineTotal ₺',
                                 style: const TextStyle(
-                                    color: Color(0xFF302333),
+                                    color: Color(0xFF25213A),
                                     fontWeight: FontWeight.w900)),
                           ),
                         ],
@@ -592,7 +592,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.payments_outlined,
-                          color: Color(0xFF7B3F63)),
+                          color: Color(0xFFF05A5F)),
                       title: const Text('Ödeme'),
                       subtitle: Text(
                           order['payment_method'] == 'cash' ? 'Nakit' : '—'),
@@ -600,7 +600,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     if (order['delivery_address_snapshot'] != null)
                       ListTile(
                         leading: const Icon(Icons.location_on_outlined,
-                            color: Color(0xFF7B3F63)),
+                            color: Color(0xFFF05A5F)),
                         title: const Text('Teslimat adresi'),
                         subtitle: Text(
                             order['delivery_address_snapshot'] as String),
@@ -608,7 +608,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     if (order['customer_note'] != null)
                       ListTile(
                         leading: const Icon(Icons.notes_outlined,
-                            color: Color(0xFF7B3F63)),
+                            color: Color(0xFFF05A5F)),
                         title: const Text('Sipariş notu'),
                         subtitle: Text(order['customer_note'] as String),
                       ),
@@ -656,12 +656,12 @@ class _OrderProgress extends StatelessWidget {
     if (cancelled) {
       return Row(
         children: [
-          const Icon(Icons.cancel_rounded, color: Color(0xFF7B3F63), size: 20),
+          const Icon(Icons.cancel_rounded, color: Color(0xFFF05A5F), size: 20),
           const SizedBox(width: 8),
           Text(
             status == 'cancelled' ? 'Sipariş iptal edildi' : 'Sipariş reddedildi',
             style: const TextStyle(
-              color: Color(0xFFB17C96),
+              color: Color(0xFFE58A9A),
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -683,13 +683,13 @@ class _OrderProgress extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: done
-                          ? const Color(0xFF7B3F63)
-                          : const Color(0xFFE8DDE6),
+                          ? const Color(0xFFF05A5F)
+                          : const Color(0xFFF1DFD5),
                     ),
                     child: Icon(
                       index < activeIndex ? Icons.check : Icons.circle,
                       size: index < activeIndex ? 14 : 8,
-                      color: done ? const Color(0xFF120B06) : const Color(0xFF786B79),
+                      color: done ? const Color(0xFF120B06) : const Color(0xFF766F7E),
                     ),
                   ),
                   if (index < stages.length - 1)
@@ -697,8 +697,8 @@ class _OrderProgress extends StatelessWidget {
                       child: Container(
                         height: 2,
                         color: index < activeIndex
-                            ? const Color(0xFF7B3F63)
-                            : const Color(0xFFE8DDE6),
+                            ? const Color(0xFFF05A5F)
+                            : const Color(0xFFF1DFD5),
                       ),
                     ),
                 ],
@@ -720,8 +720,8 @@ class _OrderProgress extends StatelessWidget {
                         : TextAlign.center,
                 style: TextStyle(
                   color: selected
-                      ? const Color(0xFFD6A24A)
-                      : const Color(0xFF786B79),
+                      ? const Color(0xFFFFB547)
+                      : const Color(0xFF766F7E),
                   fontSize: 9,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                 ),
@@ -755,13 +755,13 @@ class _OrderStatus extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFF4EAF2),
+          color: const Color(0xFFFFEDE2),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           _statusLabel(status),
           style: const TextStyle(
-              color: Color(0xFFD6A24A),
+              color: Color(0xFFFFB547),
               fontSize: 10,
               fontWeight: FontWeight.w800),
         ),
@@ -784,14 +784,14 @@ class _DetailPriceRow extends StatelessWidget {
           Text(label,
               style: TextStyle(
                   color: emphasize
-                      ? const Color(0xFF302333)
-                      : const Color(0xFF786B79),
+                      ? const Color(0xFF25213A)
+                      : const Color(0xFF766F7E),
                   fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
           const Spacer(),
           Text(
             '${value.toStringAsFixed(2)} ₺',
             style: TextStyle(
-                color: const Color(0xFF302333),
+                color: const Color(0xFF25213A),
                 fontSize: emphasize ? 19 : 13,
                 fontWeight: emphasize ? FontWeight.w900 : FontWeight.w700),
           ),
