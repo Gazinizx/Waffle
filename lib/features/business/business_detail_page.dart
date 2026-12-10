@@ -470,15 +470,7 @@ class _ProductCard extends StatelessWidget {
                         child: FavoriteButton(productId: product.id),
                       ),
                     ),
-                    Positioned(
-                      left: 8,
-                      bottom: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(color: const Color(0xE625213A), borderRadius: BorderRadius.circular(20)),
-                        child: const Text('Taze hazırlandı', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
-                      ),
-                    ),
+
                   ],
                 ),
               ),
@@ -497,7 +489,7 @@ class _ProductCard extends StatelessWidget {
                       ],
                       const Spacer(),
                       Row(children: [
-                        Expanded(child: Text('₺\${product.price.toStringAsFixed(0)}',
+                        Expanded(child: Text('₺${product.price.toStringAsFixed(0)}',
                           style: const TextStyle(color: Color(0xFFD94C68), fontWeight: FontWeight.w900, fontSize: 16))),
                         Container(
                           width: 31, height: 31,
