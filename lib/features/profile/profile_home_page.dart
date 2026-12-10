@@ -446,7 +446,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           icon: Icons.receipt_long_rounded,
           title: 'Siparişlerim',
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const OrdersPage()),
+            MaterialPageRoute(builder: (_) => const OrdersHomePage()),
           ),
         ),
         _ProfileMenuTile(
