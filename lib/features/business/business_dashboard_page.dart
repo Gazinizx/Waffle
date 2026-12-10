@@ -1184,68 +1184,304 @@ class _ManagementTile extends StatelessWidget {
   );
 }
 
+class _EditorSectionTitle extends StatelessWidget {
+  const _EditorSectionTitle({
+    required this.number,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String number;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5DED5),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              number,
+              style: const TextStyle(
+                color: Color(0xFFC85A4A),
+                fontWeight: FontWeight.w900,
+                fontSize: 11,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Color(0xFF3A251F),
+                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Color(0xFF806A60),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
 class _ProductGrid extends StatelessWidget {
-  const _ProductGrid({required this.products, required this.onEdit, required this.onDelete, required this.onOptions});
+  const _ProductGrid({
+    required this.products,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onOptions,
+  });
+
   final List<Map<String, dynamic>> products;
   final ValueChanged<Map<String, dynamic>> onEdit, onDelete, onOptions;
+
   @override
   Widget build(BuildContext context) => GridView.builder(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    itemCount: products.length,
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: .78,
-    ),
-    itemBuilder: (context, index) {
-      final product = products[index];
-      final image = product['image_url'] as String?;
-      final available = product['is_available'] as bool? ?? false;
-      return Container(
-        decoration: BoxDecoration(color: const Color(0xFFFFFDF9), borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: const Color(0xFFEEDFD4))),
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Stack(fit: StackFit.expand, children: [
-            image == null || image.isEmpty
-              ? const ColoredBox(color: Color(0xFFEEDFD4), child: Center(child: Icon(Icons.bakery_dining_rounded, color: Color(0xFFE3A04B), size: 42)))
-              : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>
-                  const ColoredBox(color: Color(0xFFEEDFD4), child: Center(child: Icon(Icons.bakery_dining_rounded, color: Color(0xFFE3A04B), size: 42)))),
-            Positioned(top: 5, right: 5, child: Material(
-              color: const Color(0x66000000), borderRadius: BorderRadius.circular(30),
-              child: PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Colors.white, size: 20),
-                onSelected: (v) {
-                  if (v == 'edit') onEdit(product);
-                  if (v == 'delete') onDelete(product);
-                  if (v == 'options') onOptions(product);
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Düzenle')),
-                  PopupMenuItem(value: 'options', child: Text('Seçenekleri yönet')),
-                  PopupMenuItem(value: 'delete', child: Text('Menüden kaldır')),
-                ],
-              ),
-            )),
-          ])),
-          Padding(padding: const EdgeInsets.fromLTRB(10, 9, 10, 10), child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(product['name'] as String? ?? 'Ürün', maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w800, fontSize: 13)),
-              const SizedBox(height: 5),
-              Row(children: [
-                Expanded(child: Text((product['price'] as num).toStringAsFixed(0) + ' ₺',
-                  style: const TextStyle(color: Color(0xFFE3A04B), fontWeight: FontWeight.w900, fontSize: 15))),
-                Container(width: 8, height: 8, decoration: BoxDecoration(
-                  color: available ? const Color(0xFF54C77A) : const Color(0xFF806A60), shape: BoxShape.circle)),
-                const SizedBox(width: 4),
-                Text(available ? 'Aktif' : 'Pasif', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
-              ]),
-            ],
-          )),
-        ]),
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: products.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: .82,
+        ),
+        itemBuilder: (context, index) {
+          final product = products[index];
+          final image = product['image_url'] as String?;
+          final available = product['is_available'] as bool? ?? false;
+          return Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFDF9),
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: const Color(0xFFEEDFD4)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0D3A251F),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 100,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      image == null || image.isEmpty
+                          ? const ColoredBox(
+                              color: Color(0xFFF2E2D8),
+                              child: Center(
+                                child: Icon(
+                                  Icons.bakery_dining_rounded,
+                                  color: Color(0xFFE3A04B),
+                                  size: 40,
+                                ),
+                              ),
+                            )
+                          : Image.network(
+                              image,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                color: Color(0xFFF2E2D8),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.bakery_dining_rounded,
+                                    color: Color(0xFFE3A04B),
+                                    size: 40,
+                                  ),
+                                ),
+                              ),
+                            ),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Material(
+                          color: const Color(0x99000000),
+                          borderRadius: BorderRadius.circular(30),
+                          child: PopupMenuButton<String>(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 176),
+                            icon: const Icon(
+                              Icons.more_horiz_rounded,
+                              color: Colors.white,
+                              size: 21,
+                            ),
+                            onSelected: (value) {
+                              if (value == 'edit') onEdit(product);
+                              if (value == 'options') onOptions(product);
+                              if (value == 'delete') onDelete(product);
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Text('Ürünü düzenle'),
+                              ),
+                              PopupMenuItem(
+                                value: 'options',
+                                child: Text('Ekstra ve seçenekler'),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text('Menüden kaldır'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 9, 10, 7),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product['name'] as String? ?? 'Ürün',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF3A251F),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            height: 1.15,
+                          ),
+                        ),
+                        const Spacer(),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${(product['price'] as num).toStringAsFixed(2)} ₺',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  color: Color(0xFFC85A4A),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: available
+                                    ? const Color(0xFF3E9B69)
+                                    : const Color(0xFF9A8A82),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              available ? 'Satışta' : 'Kapalı',
+                              style: const TextStyle(
+                                color: Color(0xFF806A60),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _ProductActionButton(
+                                icon: Icons.edit_outlined,
+                                label: 'Düzenle',
+                                onTap: () => onEdit(product),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: _ProductActionButton(
+                                icon: Icons.tune_rounded,
+                                label: 'Seçenek',
+                                onTap: () => onOptions(product),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       );
-    },
-  );
+}
+
+class _ProductActionButton extends StatelessWidget {
+  const _ProductActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: const Color(0xFFF8EDE6),
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 13, color: const Color(0xFFC85A4A)),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF6F493E),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _DashboardData {
