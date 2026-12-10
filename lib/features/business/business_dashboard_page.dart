@@ -70,7 +70,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
-        .select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,delivery_location_token,customer_note,order_items(*)')
+        .select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,coupon_discount,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,delivery_location_token,customer_note,order_items(*)')
         .eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100);
 
     if (!widget.isOwner) {
