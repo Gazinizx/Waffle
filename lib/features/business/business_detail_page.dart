@@ -139,7 +139,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                             const SizedBox(height: 7),
                             Text(business.description!,
                                 style: const TextStyle(
-                                    color: Color(0xFFF4DDC7), height: 1.4)),
+                                    color: Color(0xFFB8A99B), height: 1.4)),
                           ],
                           const SizedBox(height: 12),
                           Wrap(
@@ -396,11 +396,11 @@ class _StoreNotice extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Icons.storefront_outlined,
-                    color: Color(0xFFD58A3A)),
+                    color: Color(0xFFFF9818)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(message,
-                        style: const TextStyle(color: Color(0xFF8D7667)))),
+                        style: const TextStyle(color: Color(0xFFB8A99B)))),
                 if (action != null) action!,
               ],
             ),
@@ -555,6 +555,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
       businessName: widget.business.name,
       productId: widget.product.id,
       productName: widget.product.name,
+      imageUrl: widget.product.imageUrl,
       unitPrice: _price(groups),
       quantity: 1,
       selectedOptions: labels,
@@ -582,7 +583,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
           expand: false,
           builder: (context, scrollController) => Container(
             decoration: const BoxDecoration(
-              color: Color(0xFFFFF8ED),
+              color: Color(0xFF100D0B),
               borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
             ),
             child: FutureBuilder<List<_OptionGroup>>(
@@ -605,7 +606,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                         children: [
                           Text(widget.product.name,
                               style: const TextStyle(
-                                  color: Color(0xFF4A2B20),
+                                  color: Color(0xFFFFF4E8),
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900)),
                           if (widget.product.description?.isNotEmpty == true)
