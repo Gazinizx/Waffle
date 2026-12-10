@@ -16,7 +16,7 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Git workflow: one primary branch, `main`.
 - Apple rule: implement and maintain iOS source code, but do not run iOS builds, archives, signing, or publishing until the owner explicitly authorizes it.
 
-## Implemented in the release-candidate branch
+## Implemented in the main branch
 
 - Email/password registration and login, plus password-recovery flow.
 - Business application submission and platform-admin approval/suspension.
@@ -24,7 +24,8 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
 - Customer order history and order details.
 - Business-specific loyalty wallets, earning/redemption, and coupon codes with discount and usage rules.
-- Business owner tools for orders, products, stock, editable option groups and choices, staff, delivery zones, coupons, business profile, sales summary, and loyalty settings.
+- Business owner tools for orders, products, stock, editable option groups and choices, delivery zones, coupons, business profile, sales summary, and loyalty settings.
+- Only customer and business accounts are available; staff accounts and staff management are excluded.
 - Platform tools for business applications, business status, promotions, and support tickets.
 - Profile, product, business-logo, and cover-image uploads to the Supabase Storage bucket `wafflecim-images`, with file-size/type checks and owner-scoped policies.
 - Firebase Messaging token registration and a secured `send-order-notification` Edge Function for new orders and order-status updates.
