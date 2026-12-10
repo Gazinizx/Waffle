@@ -61,7 +61,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       Backend.client.from('delivery_zones')
           .select('id,city,district,delivery_fee,minimum_order,is_active')
           .eq('business_id', widget.businessId).order('city'),
-      Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100),
+      Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false) ,
       Backend.client.from('coupons')
           .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
