@@ -14,11 +14,13 @@ as $$
     on z.is_active
    and lower(btrim(z.city)) = lower(btrim(a.city))
    and lower(btrim(z.district)) = lower(btrim(a.district))
-   and cardinality(coalesce(z.neighborhoods, '{}'::text[])) > 0
-   and exists (
-     select 1
-     from unnest(z.neighborhoods) allowed(neighborhood)
-     where lower(btrim(allowed.neighborhood)) = lower(btrim(a.neighborhood))
+   and (
+     cardinality(coalesce(z.neighborhoods, '{}'::text[])) = 0
+     or exists (
+       select 1
+       from unnest(z.neighborhoods) allowed(neighborhood)
+       where lower(btrim(allowed.neighborhood)) = lower(btrim(a.neighborhood))
+     )
    )
   join public.businesses b
     on b.id = z.business_id
