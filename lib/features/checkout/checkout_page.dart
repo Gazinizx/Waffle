@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/backend.dart';
 import '../addresses/address_book_page.dart';
 import '../../core/cart_controller.dart';
+import '../../core/delivery_availability.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -22,7 +23,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _couponCode = TextEditingController();
 
   late Future<_CheckoutData> _dataFuture;
-  String _fulfillment = 'pickup';
+  String _fulfillment = 'delivery';
   bool _saving = false;
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
@@ -44,9 +45,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
         _name.text = saved['recipient_name'] as String;
         _phone.text = saved['phone'] as String;
         _address.text = saved['address_line'] as String;
-      }
-      if (!data.pickupEnabled && data.deliveryEnabled) {
-        _fulfillment = 'delivery';
       }
       setState(() {});
     });
@@ -78,12 +76,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .maybeSingle(),
       Backend.client
           .from('businesses')
-          .select('name,pickup_enabled,delivery_enabled,minimum_order')
+          .select('name,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order')
           .eq('id', businessId)
           .single(),
       Backend.client
           .from('delivery_zones')
-          .select('city,district,neighborhoods,delivery_fee,minimum_order')
+          .select('city,district,neighborhoods,radius_km,delivery_fee,minimum_order')
           .eq('business_id', businessId)
           .eq('is_active', true)
           .order('city'),
@@ -124,16 +122,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final defaultRows = addresses.where((row) => row['is_default'] == true);
     final defaultAddress = defaultRows.isEmpty ? null : defaultRows.first;
 
-    final pickupEnabled = business['pickup_enabled'] as bool;
-    final deliveryEnabled = business['delivery_enabled'] as bool;
-    if (!pickupEnabled && !deliveryEnabled) {
-      throw StateError('Bu işletme şu anda sipariş kabul etmiyor.');
+    final deliveryEnabled = business['delivery_enabled'] as bool? ?? false;
+    final deliveryLatitude = (business['delivery_latitude'] as num?)?.toDouble();
+    final deliveryLongitude = (business['delivery_longitude'] as num?)?.toDouble();
+    if (!deliveryEnabled) {
+      throw StateError('Bu işletme şu anda adrese teslim sipariş kabul etmiyor.');
+    }
+    if (deliveryLatitude == null || deliveryLongitude == null) {
+      throw StateError('İşletme teslimat merkezini haritada henüz belirlememiş.');
     }
 
     return _CheckoutData(
       businessName: business['name'] as String,
-      pickupEnabled: pickupEnabled,
       deliveryEnabled: deliveryEnabled,
+      deliveryLatitude: deliveryLatitude,
+      deliveryLongitude: deliveryLongitude,
       minimumOrder: (business['minimum_order'] as num).toDouble(),
       profileName: profile?['full_name'] as String? ?? '',
       profilePhone: profile?['phone'] as String? ?? '',
@@ -157,9 +160,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
   _DeliveryZone? _selectedZone(_CheckoutData data) {
     final address = _selectedAddress(data);
     if (address == null) return null;
+    final latitude = (address['latitude'] as num?)?.toDouble();
+    final longitude = (address['longitude'] as num?)?.toDouble();
+    if (latitude == null || longitude == null) return null;
     for (final zone in data.zones) {
-      if (zone.key == '${address['city']}|${address['district']}' &&
-          zone.allowsNeighborhood(address['neighborhood'] as String?)) return zone;
+      if (zone.key != '${address['city']}|${address['district']}' ||
+          !zone.allowsNeighborhood(address['neighborhood'] as String?)) {
+        continue;
+      }
+      final distance = DeliveryAvailability.distanceKm(
+        latitudeA: latitude,
+        longitudeA: longitude,
+        latitudeB: data.deliveryLatitude,
+        longitudeB: data.deliveryLongitude,
+      );
+      if (distance <= zone.radiusKm) return zone;
     }
     return null;
   }
@@ -187,8 +202,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   double _minimumOrder(_CheckoutData data) {
-    final zoneMinimum =
-        _fulfillment == 'delivery' ? _selectedZone(data)?.minimumOrder ?? 0.0 : 0.0;
+    final zoneMinimum = _selectedZone(data)?.minimumOrder ?? 0.0;
     return data.minimumOrder > zoneMinimum ? data.minimumOrder : zoneMinimum;
   }
 
@@ -541,7 +555,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     if (_selectedAddress(data)!['latitude'] == null)
                       const Text('Bu adresin harita konumu eksik. Adreslerini düzenleyip konum seç.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
                     if (zone == null)
-                      const Text('Bu adres işletmenin açık teslimat bölgelerinde değil.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
+                      const Text('Bu adres mahalle ve kilometre sınırına göre teslimat dışında.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
                   ],
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
@@ -729,8 +743,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
 class _CheckoutData {
   const _CheckoutData({
     required this.businessName,
-    required this.pickupEnabled,
     required this.deliveryEnabled,
+    required this.deliveryLatitude,
+    required this.deliveryLongitude,
     required this.minimumOrder,
     required this.profileName,
     required this.profilePhone,
@@ -742,8 +757,9 @@ class _CheckoutData {
     required this.defaultAddress,
   });
   final String businessName;
-  final bool pickupEnabled;
   final bool deliveryEnabled;
+  final double deliveryLatitude;
+  final double deliveryLongitude;
   final double minimumOrder;
   final String profileName;
   final String profilePhone;
@@ -762,12 +778,14 @@ class _DeliveryZone {
     required this.neighborhoods,
     required this.deliveryFee,
     required this.minimumOrder,
+    required this.radiusKm,
   });
   final String city;
   final String district;
   final List<String> neighborhoods;
   final double deliveryFee;
   final double minimumOrder;
+  final double radiusKm;
   String get key => '$city|$district';
   bool allowsNeighborhood(String? value) => neighborhoods.isEmpty || neighborhoods.any((item) => item.toLowerCase().trim() == (value ?? '').toLowerCase().trim());
 
@@ -777,6 +795,7 @@ class _DeliveryZone {
         neighborhoods: (json['neighborhoods'] as List? ?? const []).map((item) => item.toString()).toList(),
         deliveryFee: (json['delivery_fee'] as num).toDouble(),
         minimumOrder: (json['minimum_order'] as num).toDouble(),
+        radiusKm: (json['radius_km'] as num).toDouble(),
       );
 }
 
