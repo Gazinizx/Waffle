@@ -994,6 +994,14 @@ class _OrderCard extends StatelessWidget {
     'out_for_delivery': ['completed'],
   };
 
+  Color _statusColor(String status) => switch (status) {
+    'pending' => const Color(0xFFFFB13B),
+    'accepted' || 'preparing' => const Color(0xFF56A9F5),
+    'ready_for_pickup' || 'out_for_delivery' || 'completed' => const Color(0xFF54C77A),
+    'cancelled' || 'rejected' => const Color(0xFFE46D5D),
+    _ => const Color(0xFFB7A18A),
+  };
+
   @override
   Widget build(BuildContext context) {
     final status = order['status'] as String;
@@ -1006,38 +1014,75 @@ class _OrderCard extends StatelessWidget {
       }
     }
     final items = (order['order_items'] as List? ?? const [])
-        .map((e) => Map<String, dynamic>.from(e as Map));
-    return Card(
-      margin: const EdgeInsets.only(bottom: 9),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text('#' + order['order_number'].toString() + ' · ' +
-              (order['customer_name_snapshot'] as String),
-              style: const TextStyle(color: Color(0xFFF7EEE4), fontWeight: FontWeight.w900))),
-            Text((order['total'] as num).toStringAsFixed(2) + ' ₺',
-              style: const TextStyle(color: Color(0xFF9A5C2D), fontWeight: FontWeight.w900)),
-          ]),
-          const SizedBox(height: 5),
-          Text(_statusLabel(status) + ' · ' +
-            (order['fulfillment_type'] == 'delivery' ? 'Adrese teslim' : 'Gel-al'),
-            style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12)),
-          const Divider(height: 18),
-          ...items.map((i) => Text(i['quantity'].toString() + ' × ' + (i['product_name_snapshot'] as String))),
-          if (order['customer_phone_snapshot'] != null) Text('Telefon: ' + order['customer_phone_snapshot'].toString()),
-          if (order['delivery_address_snapshot'] != null) Text('Adres: ' + order['delivery_address_snapshot'].toString()),
-          if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty)
-            Text('Not: ' + order['customer_note'].toString()),
-          if (nextStatuses.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(spacing: 7, children: nextStatuses.map((s) => OutlinedButton(
-              onPressed: busy ? null : () => onStatus(s),
-              child: Text(_statusAction(s)),
-            )).toList()),
-          ],
-        ]),
+        .map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF191919),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF33271D)),
       ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 42, height: 42,
+            decoration: BoxDecoration(color: const Color(0xFF332313), borderRadius: BorderRadius.circular(13)),
+            child: const Icon(Icons.receipt_long_rounded, color: Color(0xFFFFB13B), size: 22)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('#' + order['order_number'].toString(),
+              style: const TextStyle(color: Color(0xFFFFF1E2), fontSize: 15, fontWeight: FontWeight.w900)),
+            Text(order['customer_name_snapshot'] as String? ?? 'Müşteri',
+              style: const TextStyle(color: Color(0xFFB7A18A), fontSize: 11)),
+          ])),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(color: _statusColor(status).withValues(alpha: .15), borderRadius: BorderRadius.circular(30)),
+            child: Text(_statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
+        ]),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFF352A21), height: 1)),
+        ...items.map((item) => Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(children: [
+            Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFFFB13B), fontWeight: FontWeight.w900)),
+            Expanded(child: Text(item['product_name_snapshot'] as String? ?? 'Ürün',
+              style: const TextStyle(color: Color(0xFFE8D8C9), fontSize: 12))),
+          ]),
+        )),
+        if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) ...[
+          const SizedBox(height: 7),
+          Text('Not: ' + order['customer_note'].toString(), style: const TextStyle(color: Color(0xFFD5B99D), fontSize: 11)),
+        ],
+        const SizedBox(height: 10),
+        Row(children: [
+          Icon(order['fulfillment_type'] == 'delivery' ? Icons.delivery_dining_rounded : Icons.storefront_rounded,
+            color: const Color(0xFFB7A18A), size: 16),
+          const SizedBox(width: 5),
+          Text(order['fulfillment_type'] == 'delivery' ? 'Adrese teslim' : 'Gel-al',
+            style: const TextStyle(color: Color(0xFFB7A18A), fontSize: 11)),
+          const Spacer(),
+          Text((order['total'] as num).toStringAsFixed(2) + ' ₺',
+            style: const TextStyle(color: Color(0xFFFFB13B), fontSize: 17, fontWeight: FontWeight.w900)),
+        ]),
+        if (order['customer_phone_snapshot'] != null || order['delivery_address_snapshot'] != null) ...[
+          const SizedBox(height: 7),
+          if (order['customer_phone_snapshot'] != null)
+            Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFFB7A18A), fontSize: 11)),
+          if (order['delivery_address_snapshot'] != null)
+            Text('Adres: ' + order['delivery_address_snapshot'].toString(), style: const TextStyle(color: Color(0xFFB7A18A), fontSize: 11)),
+        ],
+        if (nextStatuses.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(spacing: 7, runSpacing: 7, children: nextStatuses.map((s) => FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              backgroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFF3B1D19) : const Color(0xFF4A2A0B),
+              foregroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFFF9A87) : const Color(0xFFFFC477),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: busy ? null : () => onStatus(s),
+            child: Text(_statusAction(s), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+          )).toList()),
+        ],
+      ]),
     );
   }
 }
