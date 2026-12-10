@@ -62,7 +62,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFF302333), Color(0xFF9A6B7C)],
+                            colors: [Color(0xFF25213A), Color(0xFFD94C68)],
                           ),
                         ),
                       ),
@@ -73,7 +73,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            const Color(0xFF302333).withValues(alpha: 0.82),
+                            const Color(0xFF25213A).withValues(alpha: 0.82),
                           ],
                         ),
                       ),
@@ -106,7 +106,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: Color(0xFF302333), fontSize: 11),
+                                  color: Color(0xFF25213A), fontSize: 11),
                             ),
                         ],
                       ),
