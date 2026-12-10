@@ -2,7 +2,7 @@ name: Android APK build
 
 # Manual builds remain available. A workflow-file-only push can also start the requested build.
 # Build requested by the user on 2026-12-10.
-# Product catalog, product editor, and option management UI update.
+# Dessert option templates and customer customization flow update.
 on:
   workflow_dispatch:
   push:
