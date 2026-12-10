@@ -4,6 +4,7 @@ class Business {
     required this.name,
     this.description,
     this.logoUrl,
+    this.coverUrl,
     this.city,
     this.district,
     required this.pickupEnabled,
@@ -17,6 +18,7 @@ class Business {
   final String name;
   final String? description;
   final String? logoUrl;
+  final String? coverUrl;
   final String? city;
   final String? district;
   final bool pickupEnabled;
@@ -37,6 +39,7 @@ class Business {
         name: json['name'] as String,
         description: json['description'] as String?,
         logoUrl: json['logo_url'] as String?,
+        coverUrl: json['cover_url'] as String?,
         city: json['city'] as String?,
         district: json['district'] as String?,
         pickupEnabled: json['pickup_enabled'] as bool? ?? true,
