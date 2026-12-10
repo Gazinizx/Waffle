@@ -28,5 +28,5 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage>{
     Text('Sipariş #${o['order_number']??'—'}',style:const TextStyle(fontSize:11))
    ])));})
   ]));
- }));
+ })));
 }
