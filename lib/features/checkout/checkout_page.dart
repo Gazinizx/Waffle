@@ -489,6 +489,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     const SizedBox(height: 10),
                   ],
                   DropdownButtonFormField<String>(
+                    key: ValueKey(_zoneKey),
                     initialValue: _zoneKey,
                     isExpanded: true,
                     decoration: const InputDecoration(
