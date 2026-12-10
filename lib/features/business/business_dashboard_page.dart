@@ -608,6 +608,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       text: (existing?['neighborhoods'] as List? ?? const []).join(', '),
     );
     final radius = TextEditingController(text: (existing?['radius_km'] ?? 5).toString());
+    final eta = TextEditingController(text: (existing?['estimated_delivery_minutes'] ?? 30).toString());
     final fee = TextEditingController(text: (existing?['delivery_fee'] ?? 0).toString());
     final minimum = TextEditingController(text: (existing?['minimum_order'] ?? 0).toString());
     final saved = await showDialog<bool>(
@@ -633,6 +634,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               decoration: const InputDecoration(labelText: 'İşletmeden azami uzaklık (km)'),
             ),
             TextField(
+              controller: eta,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Tahmini teslimat süresi (dk)'),
+            ),
+            TextField(
               controller: fee,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(labelText: 'Teslimat ücreti (₺)'),
@@ -652,6 +658,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     );
     if (saved == true) {
       final radiusValue = double.tryParse(radius.text.trim().replaceAll(',', '.'));
+      final etaValue = int.tryParse(eta.text.trim());
       final f = double.tryParse(fee.text.trim().replaceAll(',', '.'));
       final m = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
       final neighborhoodList = neighborhoods.text
@@ -664,6 +671,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           district.text.trim().isNotEmpty &&
           neighborhoodList.isNotEmpty &&
           radiusValue != null && radiusValue >= 0.5 && radiusValue <= 50 &&
+          etaValue != null && etaValue >= 5 && etaValue <= 180 &&
           f != null && f >= 0 && m != null && m >= 0) {
         try {
           final payload = {
@@ -672,6 +680,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             'district': district.text.trim(),
             'neighborhoods': neighborhoodList,
             'radius_km': radiusValue,
+            'estimated_delivery_minutes': etaValue,
             'delivery_fee': f,
             'minimum_order': m,
           };
@@ -701,6 +710,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     district.dispose();
     neighborhoods.dispose();
     radius.dispose();
+    eta.dispose();
     fee.dispose();
     minimum.dispose();
   }
@@ -1048,6 +1058,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   subtitle: Text(
                   (z['neighborhoods'] as List).join(', ') +
                   ' · ' + (z['radius_km'] as num).toStringAsFixed(1) + ' km' +
+                  ' · Tahmini ' + z['estimated_delivery_minutes'].toString() + ' dk' +
                   ' · Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺' +
                   ' · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
                     style: const TextStyle(color: Color(0xFF806A60))),
