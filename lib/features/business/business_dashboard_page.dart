@@ -1155,7 +1155,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   onDelete: _deleteProduct, onOptions: (p) => _openProductOptions(p)),
               ],
               if (_selectedTab == 3 && widget.isOwner) ...[
-                const _SectionTitle(title: 'Mağaza yönetimi'),
+                const _SectionTitle(title: 'Ayarlar'),
+                _ManagementTile(icon: Icons.storefront_rounded, title: 'İşletme bilgileri', subtitle: 'Mağaza adı, görseller, iletişim ve teslimat noktası', action: () => _settings(data)),
                 const SizedBox(height: 18),
                 _SectionTitle(title: 'Teslimat bölgeleri', action: '+ Bölge ekle', onAction: _addZone),
                 if (data.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
@@ -1168,7 +1169,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   ),
                   title: Text((z['city'] as String) + ' / ' + (z['district'] as String), style: const TextStyle(color: Color(0xFF3A251F))),
                   subtitle: Text(
-                  (z['neighborhoods'] as List).join(', ') +
+                  ((z['neighborhoods'] as List).isEmpty ? 'İlçenin tüm mahalleleri' : (z['neighborhoods'] as List).join(', ')) +
                   ' · ' + (z['radius_km'] as num).toStringAsFixed(1) + ' km' +
                   ' · Tahmini ' + z['estimated_delivery_minutes'].toString() + ' dk' +
                   ' · Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺' +
@@ -1196,8 +1197,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   ));
                 }),
                 const SizedBox(height: 18),
-                const _SectionTitle(title: 'Diğer ayarlar'),
-                _ManagementTile(icon: Icons.storefront_rounded, title: 'İşletme bilgileri', subtitle: 'Mağaza adı, iletişim ve adres', action: () => _settings(data)),
                 _ManagementTile(icon: Icons.star_rounded, title: 'Değerlendirmeler', subtitle: 'Müşteri yorumlarını görüntüle',
                   action: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
               ],
@@ -1211,7 +1210,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Ana Sayfa'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Siparişler'),
           NavigationDestination(icon: Icon(Icons.grid_view_rounded), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Ürünler'),
-          NavigationDestination(icon: Icon(Icons.more_horiz_rounded), selectedIcon: Icon(Icons.more_horiz_rounded), label: 'Daha Fazla'),
+          NavigationDestination(icon: Icon(Icons.more_horiz_rounded), selectedIcon: Icon(Icons.more_horiz_rounded), label: 'Ayarlar'),
         ],
       ) : null,
     ),
