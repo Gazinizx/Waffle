@@ -45,7 +45,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
           const Text(
             'Waffle noktaları',
             style: TextStyle(
-              color: Color(0xFF4A2B20),
+              color: Color(0xFFF7F0E8),
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -128,7 +128,7 @@ class _BusinessCard extends StatelessWidget {
                 height: 76,
                 child: business.logoUrl == null || business.logoUrl!.isEmpty
                     ? const ColoredBox(
-                        color: Color(0xFFFFE8C8),
+                        color: Color(0xFF2A1D14),
                         child: Icon(
                           Icons.storefront_rounded,
                           color: Color(0xFF9A5C2D),
@@ -139,7 +139,7 @@ class _BusinessCard extends StatelessWidget {
                         business.logoUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Color(0xFFFFE8C8),
+                          color: Color(0xFF2A1D14),
                           child: Icon(
                             Icons.storefront_rounded,
                             color: Color(0xFF9A5C2D),
@@ -157,7 +157,7 @@ class _BusinessCard extends StatelessWidget {
                   Text(
                     business.name,
                     style: const TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFFF7F0E8),
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),
@@ -167,7 +167,7 @@ class _BusinessCard extends StatelessWidget {
                     Text(
                       location,
                       style: const TextStyle(
-                        color: Color(0xFF8D7667),
+                        color: Color(0xFFB8A99B),
                         fontSize: 11,
                       ),
                     ),
@@ -222,7 +222,7 @@ class _ServiceLabel extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: Color(0xFF8D7667),
+              color: Color(0xFFB8A99B),
               fontSize: 10,
             ),
           ),
@@ -253,7 +253,7 @@ class _MessageCard extends StatelessWidget {
                 child: Text(
                   message,
                   style: const TextStyle(
-                    color: Color(0xFF8D7667),
+                    color: Color(0xFFB8A99B),
                     fontSize: 12,
                     height: 1.4,
                   ),
