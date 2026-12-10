@@ -24,7 +24,7 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Product option selection, single-business cart, and delivery-only cash checkout.
 - Customer order history and order details.
 - Business-specific loyalty wallets, earning/redemption, and coupon codes with discount and usage rules.
-- Business owner tools for orders, products, stock, editable option groups and choices, neighborhood-based delivery zones with kilometre limits, delivery-center map pin, coupons, business profile, sales summary, and loyalty settings.
+- Business owner tools for orders, products, stock, editable option groups and choices, neighborhood-based delivery zones with kilometre limits and per-zone ETA, delivery-center map pin, coupons, business profile, sales summary, and loyalty settings.
 - Only customer and business accounts are available; staff accounts and staff management are excluded.
 - Platform tools for business applications, business status, promotions, and support tickets.
 - Profile, product, business-logo, and cover-image uploads to the Supabase Storage bucket `wafflecim-images`, with file-size/type checks and owner-scoped policies.
