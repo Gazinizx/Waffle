@@ -70,4 +70,4 @@ jobs:
           make_latest: false
 
 # Rebuild requested after customer home star-ranking update (2026-12-10).
-# Rebuild requested after staff removal, cover image preview, and delivery-only neighborhood/radius enforcement (2026-12-10).
+# Rebuild requested after delivery distance calculation fix and validation pass (2026-12-10).
