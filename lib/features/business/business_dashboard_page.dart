@@ -819,7 +819,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (d) => Dialog(
+      builder: (d) => StatefulBuilder(
+        builder: (context, setDialogState) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
         backgroundColor: const Color(0xFFFFF8F1),
         clipBehavior: Clip.antiAlias,
@@ -945,7 +946,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                         const SizedBox(width: 9),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           const Text('Teslimat merkezi', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF3A251F), fontSize: 12)),
-                          Text(deliveryLatitude == null ? 'Haritadan konum seçilmedi' : 'Konum kaydedildi · ${deliveryLatitude!.toStringAsFixed(4)}, ${deliveryLongitude!.toStringAsFixed(4)}',
+                          Text(deliveryLatitude == null || deliveryLongitude == null ? 'Haritadan konum seçilmedi' : 'Konum kaydedildi · ${deliveryLatitude!.toStringAsFixed(4)}, ${deliveryLongitude!.toStringAsFixed(4)}',
                             style: const TextStyle(fontSize: 10, color: Color(0xFF806A60))),
                         ])),
                         IconButton(
@@ -1013,6 +1014,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               ]),
             ),
           ]),
+        ),
         ),
       ),
     );
