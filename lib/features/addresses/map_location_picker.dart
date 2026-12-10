@@ -42,7 +42,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
       final camera = _mapController.camera;
       _mapController.move(
         camera.center,
-        (camera.zoom + amount).clamp(3.0, 19.0),
+        (camera.zoom + amount).clamp(3.0, 19.0).toDouble(),
       );
     } catch (_) {
       // The map controller is not attached until the map has rendered.
