@@ -53,7 +53,9 @@ Future<void> main() async {
     });
   }
   Backend.client.auth.onAuthStateChange.listen((state) {
-    if (state.event == AuthChangeEvent.signedIn || state.event == AuthChangeEvent.tokenRefreshed) {
+    if (state.event == AuthChangeEvent.initialSession ||
+        state.event == AuthChangeEvent.signedIn ||
+        state.event == AuthChangeEvent.tokenRefreshed) {
       unawaited(NotificationService.registerCurrentDevice());
     }
     if (state.event == AuthChangeEvent.passwordRecovery) {
