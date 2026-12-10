@@ -45,6 +45,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
           .eq('is_available', true)
           .order('sort_order'),
       Backend.client.from('business_rating_summary').select('average_rating,rating_count').eq('business_id', widget.business.id).maybeSingle(),
+      Backend.client.from('business_reviews').select('rating,comment,created_at').eq('business_id', widget.business.id).order('created_at', ascending: false).limit(3),
     ]);
     return _StoreData(
       categories: (result[0] as List)
@@ -56,6 +57,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
               Map<String, dynamic>.from(row as Map)))
           .toList(),
       rating: result[2] == null ? null : Map<String, dynamic>.from(result[2] as Map),
+      reviews: (result[3] as List).map((row) => Map<String, dynamic>.from(row as Map)).toList(),
     );
   }
 
@@ -217,6 +219,47 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                     ),
                   ),
                 ),
+                if (data.reviews.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            const Expanded(child: Text('Müşteri yorumları', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF25213A)))),
+                            Text('\${data.rating?['rating_count'] ?? data.reviews.length} değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766F7E))),
+                          ]),
+                          const SizedBox(height: 9),
+                          ...data.reviews.map((review) {
+                            final rating = (review['rating'] as num).toInt();
+                            final comment = (review['comment'] as String? ?? '').trim();
+                            final date = DateTime.tryParse(review['created_at'] as String)?.toLocal();
+                            final dateLabel = date == null ? '' : '\${date.day.toString().padLeft(2, '0')}.\${date.month.toString().padLeft(2, '0')}.\${date.year}';
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(13),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFF1DFD5))),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Row(children: [
+                                  const CircleAvatar(radius: 15, backgroundColor: Color(0xFFFFEDE2), child: Icon(Icons.person_rounded, size: 17, color: Color(0xFFD94C68))),
+                                  const SizedBox(width: 8),
+                                  const Expanded(child: Text('Müşteri', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF25213A)))),
+                                  Text(dateLabel, style: const TextStyle(fontSize: 10, color: Color(0xFF766F7E))),
+                                ]),
+                                const SizedBox(height: 5),
+                                Row(children: List.generate(5, (i) => Icon(i < rating ? Icons.star_rounded : Icons.star_outline_rounded, size: 15, color: const Color(0xFFFFB547)))),
+                                if (comment.isNotEmpty) ...[
+                                  const SizedBox(height: 7),
+                                  Text(comment, style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF3A314C))),
+                                ],
+                              ]),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (data.categories.isNotEmpty)
                   SliverToBoxAdapter(
                     child: SizedBox(
@@ -307,9 +350,10 @@ class _StoreCoverFallback extends StatelessWidget {
 }
 
 class _StoreData {
-  const _StoreData({required this.categories, required this.products, this.rating});
+  const _StoreData({required this.categories, required this.products, required this.reviews, this.rating});
   final List<_StoreCategory> categories;
   final List<_StoreProduct> products;
+  final List<Map<String, dynamic>> reviews;
   final Map<String, dynamic>? rating;
 }
 
