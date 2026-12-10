@@ -552,6 +552,16 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFFA51F), brightness: Brightness.dark),
       scaffoldBackgroundColor: const Color(0xFF101014),
       appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF101014), foregroundColor: Color(0xFFFFF4E7), elevation: 0),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: Color(0xFF17171D),
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Color(0xFF3A2B20),
+        elevation: 0,
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(
+          color: Color(0xFFE9D8C8), fontSize: 12, fontWeight: FontWeight.w700,
+        )),
+        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFFBDAA98))),
+      ),
       cardTheme: CardThemeData(color: const Color(0xFF1D1D24), elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF303039)))),
     ),
     child: Scaffold(
@@ -824,7 +834,7 @@ class _OrderCard extends StatelessWidget {
 }
 
 Widget _heading(String text) => Text(text,
-  style: const TextStyle(color: Color(0xFF4A2B20), fontSize: 18, fontWeight: FontWeight.w900));
+  style: const TextStyle(color: Color(0xFFFFC078), fontSize: 18, fontWeight: FontWeight.w900));
 
 String _statusLabel(String s) => switch (s) {
   'pending' => 'Onay bekliyor',
@@ -850,17 +860,59 @@ String _statusAction(String s) => switch (s) {
 };
 
 class _BusinessRatingCard extends StatelessWidget {
- const _BusinessRatingCard({required this.reviews,required this.onTap});
- final List<Map<String,dynamic>> reviews; final VoidCallback onTap;
- @override Widget build(BuildContext context){
-  final avg=reviews.isEmpty?0.0:reviews.fold<int>(0,(s,r)=>s+(r['rating'] as int))/reviews.length;
-  return Card(child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(20),child:Padding(padding:const EdgeInsets.all(16),child:Row(children:[
-   const Icon(Icons.star_rounded,color:Color(0xFFD58A3A),size:42),const SizedBox(width:14),
-   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    const Text('Müşteri değerlendirmeleri',style:TextStyle(fontWeight:FontWeight.w900)),
-    Row(children:[...List.generate(5,(i)=>Icon(i<avg.round()?Icons.star_rounded:Icons.star_outline_rounded,size:16,color:const Color(0xFFD58A3A))),const SizedBox(width:7),Text(reviews.isEmpty?'Henüz puan yok':'${avg.toStringAsFixed(1)} / 5')]),
-    Text('${reviews.length} müşteri değerlendirmesi',style:const TextStyle(color:Color(0xFF8D7667),fontSize:12))
-   ])),const Icon(Icons.chevron_right)
-  ]))));
- }
+  const _BusinessRatingCard({required this.reviews, required this.onTap});
+  final List<Map<String, dynamic>> reviews;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final avg = reviews.isEmpty
+        ? 0.0
+        : reviews.fold<int>(0, (sum, review) => sum + (review['rating'] as int)) / reviews.length;
+    return Card(
+      color: const Color(0xFF1D1D24),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+          child: Row(children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: const Color(0xFF332719),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(Icons.star_rounded, color: Color(0xFFFFB547), size: 34),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Müşteri değerlendirmeleri',
+                    style: TextStyle(color: Color(0xFFFFF4E7), fontWeight: FontWeight.w900, fontSize: 14)),
+                  const SizedBox(height: 5),
+                  Row(children: [
+                    ...List.generate(5, (i) => Icon(
+                      i < avg.round() ? Icons.star_rounded : Icons.star_outline_rounded,
+                      size: 17, color: const Color(0xFFFFB547))),
+                    const SizedBox(width: 7),
+                    Text(reviews.isEmpty ? 'Puan bekleniyor' : '${avg.toStringAsFixed(1)} / 5',
+                      style: const TextStyle(color: Color(0xFFF4DDC7), fontWeight: FontWeight.w700, fontSize: 12)),
+                  ]),
+                  const SizedBox(height: 3),
+                  Text('${reviews.length} müşteri değerlendirmesi',
+                    style: const TextStyle(color: Color(0xFFB9A99A), fontSize: 12)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFFB9A99A), size: 25),
+          ]),
+        ),
+      ),
+    );
+  }
 }
