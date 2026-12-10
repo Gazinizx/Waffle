@@ -1867,7 +1867,7 @@ class _OrderCard extends StatelessWidget {
           ])),
           Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(color: _statusColor(status).withValues(alpha: .15), borderRadius: BorderRadius.circular(30)),
-            child: Text(_statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
+            child: Text(status == 'completed' && order['fulfillment_type'] == 'delivery' ? 'Teslim edildi' : _statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
         ]),
         const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFFF1DFD5), height: 1)),
         ...items.map((item) {
@@ -1994,7 +1994,7 @@ class _OrderCard extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
             onPressed: busy ? null : () => onStatus(s),
-            child: Text(_statusAction(s), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+            child: Text(s == 'completed' && order['fulfillment_type'] == 'delivery' ? 'Teslim edildi' : _statusAction(s), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
           )).toList()),
         ],
       ]),
