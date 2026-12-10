@@ -617,8 +617,13 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         title: Text(existing == null ? 'Teslimat bölgesi ekle' : 'Teslimat bölgesini düzenle'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Align(alignment: Alignment.centerLeft, child: Text('01 · Teslimat konumu', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12, fontWeight: FontWeight.w900))),
+            const SizedBox(height: 8),
             TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
             TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
+            const SizedBox(height: 12),
+            const Align(alignment: Alignment.centerLeft, child: Text('02 · Mahalle kapsamı', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12, fontWeight: FontWeight.w900))),
+            const SizedBox(height: 7),
             TextField(
               controller: neighborhoods,
               maxLines: 2,
@@ -628,11 +633,50 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 helperText: 'Mahalleleri virgülle ayır. Boş bırakırsan seçili ilçenin tamamına teslimat yapılır.',
               ),
             ),
+            Wrap(
+              spacing: 7,
+              runSpacing: 5,
+              children: [
+                ActionChip(
+                  label: const Text('Tüm ilçe'),
+                  avatar: const Icon(Icons.location_city_rounded, size: 16),
+                  onPressed: () => neighborhoods.clear(),
+                ),
+                ActionChip(
+                  label: const Text('Mahalleleri sınırla'),
+                  avatar: const Icon(Icons.edit_location_alt_rounded, size: 16),
+                  onPressed: () {
+                    if (neighborhoods.text.trim().isEmpty) {
+                      neighborhoods.text = 'Mahalle adlarını virgülle ayırarak yaz';
+                      neighborhoods.selection = TextSelection(baseOffset: 0, extentOffset: neighborhoods.text.length);
+                    }
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Align(alignment: Alignment.centerLeft, child: Text('03 · Ulaşım mesafesi', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12, fontWeight: FontWeight.w900))),
+            const SizedBox(height: 7),
             TextField(
               controller: radius,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'İşletmeden azami uzaklık (km)'),
+              decoration: const InputDecoration(
+                labelText: 'İşletmeden azami uzaklık',
+                suffixText: 'km',
+                helperText: '0,5–200 km. Bu mesafe, harita konumuna göre kontrol edilir.',
+              ),
             ),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: ['5', '10', '20', '50', '100', '200'].map((value) => ActionChip(
+                label: Text('${value} km'),
+                onPressed: () => radius.text = value,
+              )).toList(),
+            ),
+            const SizedBox(height: 12),
+            const Align(alignment: Alignment.centerLeft, child: Text('04 · Teslimat koşulları', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12, fontWeight: FontWeight.w900))),
+            const SizedBox(height: 7),
             TextField(
               controller: eta,
               keyboardType: TextInputType.number,
