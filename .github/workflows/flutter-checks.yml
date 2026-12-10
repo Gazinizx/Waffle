@@ -13,7 +13,6 @@ concurrency:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   analyze-and-test:
@@ -61,16 +60,6 @@ jobs:
             git push
           fi
       - name: Analyze Dart code
-        run: |
-          set -o pipefail
-          flutter analyze --no-fatal-infos 2>&1 | tee analyze-output.txt
-      - name: Share analyzer diagnostics for this PR
-        if: failure() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/${GITHUB_REPOSITORY}/issues/${{ github.event.pull_request.number }}/comments" \
-            --method POST \
-            -f body="$(cat analyze-output.txt)"
+        run: flutter analyze --no-fatal-infos
       - name: Run widget tests
         run: flutter test
