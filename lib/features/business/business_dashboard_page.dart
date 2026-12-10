@@ -6,6 +6,7 @@ import '../../core/backend.dart';
 import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import 'product_options_management_page.dart';
+import 'business_reviews_page.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
   const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
@@ -60,9 +61,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       Backend.client.from('delivery_zones')
           .select('id,city,district,delivery_fee,minimum_order,is_active')
           .eq('business_id', widget.businessId).order('city'),
-      Backend.client.from('business_loyalty_settings')
-          .select('points_per_currency,is_enabled,redemption_value')
-          .eq('business_id', widget.businessId).maybeSingle(),
+      Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100),
       Backend.client.from('coupons')
           .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
@@ -73,7 +72,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       orders: (rows[1] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       products: (rows[2] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       zones: (rows[3] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
-      loyalty: rows[4] == null ? {} : Map<String, dynamic>.from(rows[4] as Map),
+      reviews: (rows[4] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       coupons: (rows[5] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       staff: (rows[6] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
     );
@@ -454,11 +453,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final address = TextEditingController(text: data.business['address'] as String? ?? '');
     final minimum = TextEditingController(text: (data.business['minimum_order'] as num).toString());
     final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
-    final points = TextEditingController(text: (data.loyalty['points_per_currency'] as num? ?? 1).toString());
-    final redemption = TextEditingController(text: (data.loyalty['redemption_value'] as num? ?? 0).toString());
     var pickup = data.business['pickup_enabled'] as bool;
     var delivery = data.business['delivery_enabled'] as bool;
-    var loyalty = data.loyalty['is_enabled'] as bool? ?? true;
     final saved = await showDialog<bool>(
       context: context,
       builder: (d) => StatefulBuilder(
@@ -511,9 +507,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
             TextField(controller: prep, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hazırlık süresi (dk)')),
             const Divider(),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Puan sistemi açık'), value: loyalty, onChanged: (v) => setDialogState(() => loyalty = v)),
-            TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Her 1 ₺ için puan')),
-            TextField(controller: redemption, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: '1 puanın indirim değeri (₺)')),
           ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
@@ -525,11 +518,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     if (saved == true) {
       final min = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
       final prepValue = int.tryParse(prep.text.trim());
-      final pointsValue = double.tryParse(points.text.trim().replaceAll(',', '.'));
-      final redemptionValue = double.tryParse(redemption.text.trim().replaceAll(',', '.'));
       if (businessName.text.trim().isEmpty || (!pickup && !delivery) ||
           min == null || min < 0 || prepValue == null || prepValue < 0 || prepValue > 360 ||
-          pointsValue == null || pointsValue < 0 || redemptionValue == null || redemptionValue < 0) {
+          prepValue > 360) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
@@ -543,10 +534,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             'pickup_enabled': pickup, 'delivery_enabled': delivery,
             'minimum_order': min, 'estimated_prep_minutes': prepValue,
           }).eq('id', widget.businessId);
-          await Backend.client.from('business_loyalty_settings').upsert({
-            'business_id': widget.businessId, 'is_enabled': loyalty,
-            'points_per_currency': pointsValue, 'redemption_value': redemptionValue,
-          });
+
           _reload();
         } catch (e) {
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ayarlar kaydedilemedi: ' + e.toString())));
@@ -554,7 +542,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       }
     }
     businessName.dispose(); description.dispose(); logo.dispose(); cover.dispose(); phone.dispose(); address.dispose();
-    minimum.dispose(); prep.dispose(); points.dispose(); redemption.dispose();
+    minimum.dispose(); prep.dispose();
   }
 
   @override
@@ -607,6 +595,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   ],
                 ]),
               ),
+              const SizedBox(height: 14),
+              _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
               const SizedBox(height: 18),
               _heading('Siparişler'),
               if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
@@ -709,7 +699,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   );
                 }),
                 const SizedBox(height: 16),
-                OutlinedButton.icon(onPressed: () => _settings(data), icon: const Icon(Icons.tune), label: const Text('İşletme ve puan ayarları')),
+                OutlinedButton.icon(onPressed: () => _settings(data), icon: const Icon(Icons.tune), label: const Text('İşletme ayarları')),
               ],
             ],
           ),
@@ -725,7 +715,7 @@ class _DashboardData {
     required this.orders,
     this.products = const [],
     this.zones = const [],
-    this.loyalty = const {},
+    this.reviews = const [],
     this.coupons = const [],
     this.staff = const [],
   });
@@ -733,7 +723,7 @@ class _DashboardData {
   final List<Map<String, dynamic>> orders;
   final List<Map<String, dynamic>> products;
   final List<Map<String, dynamic>> zones;
-  final Map<String, dynamic> loyalty;
+  final List<Map<String, dynamic>> reviews;
   final List<Map<String, dynamic>> coupons;
   final List<Map<String, dynamic>> staff;
 }
@@ -835,3 +825,19 @@ String _statusAction(String s) => switch (s) {
   'cancelled' => 'İptal et',
   _ => _statusLabel(s),
 };
+
+class _BusinessRatingCard extends StatelessWidget {
+ const _BusinessRatingCard({required this.reviews,required this.onTap});
+ final List<Map<String,dynamic>> reviews; final VoidCallback onTap;
+ @override Widget build(BuildContext context){
+  final avg=reviews.isEmpty?0.0:reviews.fold<int>(0,(s,r)=>s+(r['rating'] as int))/reviews.length;
+  return Card(child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(20),child:Padding(padding:const EdgeInsets.all(16),child:Row(children:[
+   const Icon(Icons.star_rounded,color:Color(0xFFD58A3A),size:42),const SizedBox(width:14),
+   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    const Text('Müşteri değerlendirmeleri',style:TextStyle(fontWeight:FontWeight.w900)),
+    Row(children:[...List.generate(5,(i)=>Icon(i<avg.round()?Icons.star_rounded:Icons.star_outline_rounded,size:16,color:const Color(0xFFD58A3A))),const SizedBox(width:7),Text(reviews.isEmpty?'Henüz puan yok':'${avg.toStringAsFixed(1)} / 5')]),
+    Text('${reviews.length} müşteri değerlendirmesi',style:const TextStyle(color:Color(0xFF8D7667),fontSize:12))
+   ])),const Icon(Icons.chevron_right)
+  ]))));
+ }
+}

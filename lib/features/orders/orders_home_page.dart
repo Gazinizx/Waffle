@@ -269,9 +269,10 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   Future<_OrderDetailData> _loadDetail() async {
     final orderRow = await Backend.client
         .from('orders')
-        .select('order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,loyalty_discount,loyalty_points_redeemed,coupon_discount,coupon_code_snapshot,delivery_address_snapshot,customer_note,created_at,businesses(name)')
+        .select('business_id,order_number,status,fulfillment_type,payment_method,subtotal,delivery_fee,total,loyalty_discount,loyalty_points_redeemed,coupon_discount,coupon_code_snapshot,delivery_address_snapshot,customer_note,created_at,businesses(name)')
         .eq('id', widget.orderId)
         .single();
+    final reviewRow = await Backend.client.from('business_reviews').select('id,rating,comment').eq('order_id', widget.orderId).maybeSingle();
     final itemRows = await Backend.client
         .from('order_items')
         .select('product_name_snapshot,unit_price_snapshot,quantity,options_snapshot,line_total')
@@ -287,8 +288,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         .toList();
 
     return _OrderDetailData(
-        order: order, businessName: businessName, items: items);
+        order: order, businessName: businessName, items: items,
+        review: reviewRow == null ? null : Map<String,dynamic>.from(reviewRow));
   }
+
+
+ Future<void> rateBusiness(_OrderDetailData data) async {
+  var rating=data.review?['rating'] as int? ?? 5;
+  final comment=TextEditingController(text:data.review?['comment'] as String? ?? '');
+  final chosen=await showDialog<int>(context:context,builder:(d)=>StatefulBuilder(builder:(context,setD)=>AlertDialog(
+   title:const Text('İşletmeyi değerlendir'),
+   content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFD58A3A),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
+   actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Vazgeç')),FilledButton(onPressed:()=>Navigator.pop(d,rating),child:const Text('Gönder'))]
+  )));
+  if(chosen!=null){try{final user=Backend.client.auth.currentUser;if(user==null)throw Exception('Giriş yapmalısın.');await Backend.client.from('business_reviews').upsert({'business_id':data.order['business_id'],'order_id':widget.orderId,'customer_id':user.id,'rating':chosen,'comment':comment.text.trim().isEmpty?null:comment.text.trim()},onConflict:'order_id');if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Değerlendirmen kaydedildi.')));setState(()=>_detailFuture=_loadDetail());}}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Değerlendirme kaydedilemedi: $e')));}}
+  comment.dispose();
+ }
 
   @override
   Widget build(BuildContext context) {
@@ -429,6 +444,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               ),
               const SizedBox(height: 10),
+              if(order['status']=='completed') ...[const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>rateBusiness(data),icon:const Icon(Icons.star_rounded),label:Text(data.review==null?'İşletmeyi değerlendir':'Değerlendirmeni düzenle')))],
               Card(
                 child: Column(
                   children: [
@@ -470,10 +486,12 @@ class _OrderDetailData {
     required this.order,
     required this.businessName,
     required this.items,
+    this.review,
   });
   final Map<String, dynamic> order;
   final String businessName;
   final List<Map<String, dynamic>> items;
+  final Map<String, dynamic>? review;
 }
 
 class _OrderStatus extends StatelessWidget {
