@@ -471,108 +471,144 @@ class DiscoverPage extends StatelessWidget {
     ('İçecek', Icons.local_cafe_outlined),
   ];
 
-
-
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
     return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
           sliver: SliverToBoxAdapter(
             child: Row(
               children: [
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF21130B),
-                    border: Border.all(color: const Color(0xFFFF9818), width: 1.2),
-                    borderRadius: BorderRadius.circular(15),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFB347), Color(0xFFFF851B)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFF9818).withValues(alpha: .22),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
-                  child: const Icon(
-                    Icons.icecream_rounded,
-                    color: Color(0xFFFF9818),
-                    size: 26,
-                  ),
+                  child: const Icon(Icons.icecream_rounded, color: Color(0xFF241307), size: 28),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Wafflecım',
-                        style: TextStyle(
-                          color: Color(0xFFFFF4E8),
-                          fontSize: 23,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.8,
-                        ),
-                      ),
-                      Text(
-                        'Tatlı bir mutluluk, hemen yanı başında.',
-                        style: TextStyle(
-                          color: Color(0xFF8D7667),
-                          fontSize: 11,
-                        ),
-                      ),
+                      Text('Wafflecım', style: TextStyle(
+                        color: Color(0xFFFFF4E8), fontSize: 23,
+                        fontWeight: FontWeight.w900, letterSpacing: -.7,
+                      )),
+                      SizedBox(height: 2),
+                      Text('Bugün kendini tatlıyla şımart.', style: TextStyle(
+                        color: Color(0xFFB8A99B), fontSize: 11,
+                      )),
                     ],
                   ),
                 ),
-                IconButton.filledTonal(
+                IconButton(
+                  tooltip: 'Bildirimler',
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SearchPage()),
+                    MaterialPageRoute(builder: (_) => const OrdersHomePage()),
                   ),
-                  icon: const Icon(Icons.search_rounded),
-                  tooltip: 'İşletme veya ürün ara',
+                  icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFFFFF4E8)),
                 ),
               ],
             ),
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+          sliver: SliverToBoxAdapter(
+            child: Material(
+              color: const Color(0xFF201812),
+              borderRadius: BorderRadius.circular(17),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(17),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SearchPage()),
+                ),
+                child: Container(
+                  height: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(color: const Color(0xFF493321)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.search_rounded, color: Color(0xFFFFA12B), size: 23),
+                      SizedBox(width: 11),
+                      Expanded(child: Text('Waffle, çikolata veya işletme ara', style: TextStyle(
+                        color: Color(0xFFB8A99B), fontSize: 13,
+                      ))),
+                      Icon(Icons.tune_rounded, color: Color(0xFFB8A99B), size: 19),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 14),
           sliver: SliverToBoxAdapter(
             child: Container(
-              padding: const EdgeInsets.all(20),
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(19, 18, 14, 18),
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFFF9818).withValues(alpha: 0.55)),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(23),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2A1307), Color(0xFF090706), Color(0xFF4A2109)],
+                  colors: [Color(0xFF51270F), Color(0xFF2A170D), Color(0xFF17100B)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
+                border: Border.all(color: const Color(0xFF8D5427).withValues(alpha: .65)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '%30 İNDİRİM\nTüm waffle’larda',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 23,
-                            height: 1.15,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
+                        Text('TATLI BİR MOLA VER', style: TextStyle(
+                          color: Color(0xFFFFC47A), fontSize: 10,
+                          letterSpacing: 1.25, fontWeight: FontWeight.w900,
+                        )),
                         SizedBox(height: 8),
-                        Text(
-                          'Favori lezzetini seç, siparişin kapına gelsin.',
-                          style: TextStyle(
-                            color: Color(0xFFFFC47A),
-                            fontSize: 12,
-                          ),
-                        ),
+                        Text('Mutluluk\nbir waffle uzağında.', style: TextStyle(
+                          color: Colors.white, fontSize: 22, height: 1.12,
+                          fontWeight: FontWeight.w900, letterSpacing: -.4,
+                        )),
+                        SizedBox(height: 8),
+                        Text('Favori lezzetini keşfet, kolayca sipariş ver.', style: TextStyle(
+                          color: Color(0xFFE4C6A7), fontSize: 11, height: 1.4,
+                        )),
                       ],
                     ),
                   ),
-                  SizedBox(width: 8),
-                  Icon(Icons.local_cafe_rounded, color: Color(0xFFFF9818), size: 76),
+                  const SizedBox(width: 4),
+                  Container(
+                    width: width < 370 ? 82 : 104,
+                    height: 104,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFF9818).withValues(alpha: .12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.icecream_rounded, color: Color(0xFFFFB347), size: 65),
+                  ),
                 ],
               ),
             ),
@@ -580,20 +616,13 @@ class DiscoverPage extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: ActivePromotionsSection()),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 5),
           sliver: SliverToBoxAdapter(
             child: Row(
               children: [
-                const Expanded(
-                  child: Text(
-                    'Ne yemek istersin?',
-                    style: TextStyle(
-                      color: Color(0xFFFFF4E8),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+                const Expanded(child: Text('Ne canın çekti?', style: TextStyle(
+                  color: Color(0xFFFFF4E8), fontSize: 18, fontWeight: FontWeight.w900,
+                ))),
                 TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SearchPage()),
@@ -606,53 +635,40 @@ class DiscoverPage extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 82,
+            height: 94,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 9),
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final category = _categories[index];
+                final selected = index == 0;
                 return InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(17),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => SearchPage(
-                        initialQuery: category.$1 == 'Hepsi' ? '' : category.$1,
-                      ),
-                    ),
+                    MaterialPageRoute(builder: (_) => SearchPage(
+                      initialQuery: selected ? '' : category.$1,
+                    )),
                   ),
                   child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  decoration: BoxDecoration(
-                    color: index == 0
-                        ? const Color(0xFFFF9818)
-                        : const Color(0xFF191411),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFF3B281B),
+                    width: 78,
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 7),
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xFF3A2415) : const Color(0xFF1B1511),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: selected ? const Color(0xFFFF9818) : const Color(0xFF3B281B)),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(category.$2, color: const Color(0xFFFFAC43), size: 23),
+                        const SizedBox(height: 6),
+                        Text(category.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFFFF4E8), fontSize: 10, fontWeight: FontWeight.w700)),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        category.$2,
-                        size: 18,
-                        color: const Color(0xFFFFF4E8),
-                      ),
-                      const SizedBox(width: 7),
-                      Text(
-                        category.$1,
-                        style: TextStyle(
-                          color: const Color(0xFFFFF4E8),
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 );
               },
             ),
@@ -660,7 +676,7 @@ class DiscoverPage extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: FeaturedProductsSection()),
         const SliverToBoxAdapter(child: NearbyBusinessesSection()),
-
+        const SliverToBoxAdapter(child: SizedBox(height: 18)),
       ],
     );
   }
