@@ -577,7 +577,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Color(0xFFFFFDF9), surfaceTintColor: Colors.transparent,
         indicatorColor: Color(0xFF8D5A45), elevation: 0, height: 70,
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFFFE0B2), fontSize: 11, fontWeight: FontWeight.w700)),
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFF7E4D2), fontSize: 11, fontWeight: FontWeight.w700)),
         iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFF806A60))),
       ),
       cardTheme: CardThemeData(color: const Color(0xFFFFFDF9), elevation: 0, margin: EdgeInsets.zero,
@@ -740,9 +740,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(23),
         border: Border.all(color: const Color(0xFF8D5A45), width: 1.1),
-        gradient: const LinearGradient(colors: [Color(0xFF2A160A), Color(0xFFFFFDF9), Color(0xFFFFF1E7)],
+        gradient: const LinearGradient(colors: [Color(0xFFFFF1E7), Color(0xFFFFFDF9), Color(0xFFFFF1E7)],
           begin: Alignment.topLeft, end: Alignment.bottomRight),
-        boxShadow: const [BoxShadow(color: Color(0x332A160A), blurRadius: 22, offset: Offset(0, 9))],
+        boxShadow: const [BoxShadow(color: Color(0x1A8D5A45), blurRadius: 22, offset: Offset(0, 9))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -799,7 +799,7 @@ class _SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 11),
     child: Row(children: [
       Expanded(child: Text(title, style: const TextStyle(
-        color: Color(0xFFFFE6CC), fontSize: 17, fontWeight: FontWeight.w900))),
+        color: Color(0xFFF7E4D2), fontSize: 17, fontWeight: FontWeight.w900))),
       if (action != null) TextButton(
         onPressed: onAction,
         style: TextButton.styleFrom(foregroundColor: const Color(0xFFE3A04B), padding: const EdgeInsets.symmetric(horizontal: 8)),
@@ -843,7 +843,7 @@ class _SalesSummaryCard extends StatelessWidget {
     ),
     child: Row(children: [
       Container(width: 44, height: 44, decoration: BoxDecoration(
-        color: const Color(0xFF3B2410), borderRadius: BorderRadius.circular(14)),
+        color: const Color(0xFFEEDFD4), borderRadius: BorderRadius.circular(14)),
         child: const Icon(Icons.trending_up_rounded, color: Color(0xFFE3A04B), size: 25)),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -879,9 +879,9 @@ class _OrderCountPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
     decoration: BoxDecoration(
-      color: active ? const Color(0xFFEF8B13) : const Color(0xFFFFFDF9),
+      color: active ? const Color(0xFFE3A04B) : const Color(0xFFFFFDF9),
       borderRadius: BorderRadius.circular(30),
-      border: Border.all(color: active ? const Color(0xFFEF8B13) : const Color(0xFF3B332B)),
+      border: Border.all(color: active ? const Color(0xFFE3A04B) : const Color(0xFFEEDFD4)),
     ),
     child: Text(label + ' (' + count.toString() + ')',
       style: TextStyle(color: active ? const Color(0xFFFFF1E7) : const Color(0xFF3A251F),
@@ -936,7 +936,7 @@ class _ProductGrid extends StatelessWidget {
               : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>
                   const ColoredBox(color: Color(0xFFEEDFD4), child: Center(child: Icon(Icons.bakery_dining_rounded, color: Color(0xFFE3A04B), size: 42)))),
             Positioned(top: 5, right: 5, child: Material(
-              color: const Color(0xCC111111), borderRadius: BorderRadius.circular(30),
+              color: const Color(0x66000000), borderRadius: BorderRadius.circular(30),
               child: PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: Colors.white, size: 20),
                 onSelected: (v) {
@@ -961,7 +961,7 @@ class _ProductGrid extends StatelessWidget {
                 Expanded(child: Text((product['price'] as num).toStringAsFixed(0) + ' ₺',
                   style: const TextStyle(color: Color(0xFFE3A04B), fontWeight: FontWeight.w900, fontSize: 15))),
                 Container(width: 8, height: 8, decoration: BoxDecoration(
-                  color: available ? const Color(0xFF54C77A) : const Color(0xFF888888), shape: BoxShape.circle)),
+                  color: available ? const Color(0xFF54C77A) : const Color(0xFF806A60), shape: BoxShape.circle)),
                 const SizedBox(width: 4),
                 Text(available ? 'Aktif' : 'Pasif', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
               ]),
@@ -1061,7 +1061,7 @@ class _OrderCard extends StatelessWidget {
             decoration: BoxDecoration(color: _statusColor(status).withValues(alpha: .15), borderRadius: BorderRadius.circular(30)),
             child: Text(_statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
         ]),
-        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFF352A21), height: 1)),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFFEEDFD4), height: 1)),
         ...items.map((item) => Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: Row(children: [
@@ -1096,7 +1096,7 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 12),
           Wrap(spacing: 7, runSpacing: 7, children: nextStatuses.map((s) => FilledButton.tonal(
             style: FilledButton.styleFrom(
-              backgroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFF3B1D19) : const Color(0xFF8D5A45),
+              backgroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFF8D5A45) : const Color(0xFF8D5A45),
               foregroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFC85A4A) : const Color(0xFFE3A04B),
               visualDensity: VisualDensity.compact,
             ),
