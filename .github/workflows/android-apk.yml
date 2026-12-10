@@ -1,8 +1,13 @@
 name: Android APK build
 
-# APK creation is intentionally manual; never build a package on a source push.
+# Manual builds remain available. A workflow-file-only push can also start the requested build.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/android-apk.yml
 
 permissions:
   contents: write
