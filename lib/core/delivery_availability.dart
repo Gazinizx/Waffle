@@ -52,11 +52,11 @@ abstract final class DeliveryAvailability {
     const earthRadiusKm = 6371.0;
     final latDelta = _radians(latitudeB - latitudeA);
     final lonDelta = _radians(longitudeB - longitudeA);
-    final a = (math.sin(latDelta / 2) * mathSin(latDelta / 2)) +
+    final a = (math.sin(latDelta / 2) * math.sin(latDelta / 2)) +
         math.cos(_radians(latitudeA)) *
-            mathCos(_radians(latitudeB)) *
-            mathSin(lonDelta / 2) *
-            mathSin(lonDelta / 2);
+            math.cos(_radians(latitudeB)) *
+            math.sin(lonDelta / 2) *
+            math.sin(lonDelta / 2);
     final bounded = a.clamp(0.0, 1.0);
     return 2 * earthRadiusKm * math.asin(math.sqrt(bounded));
   }
