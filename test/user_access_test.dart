@@ -9,7 +9,6 @@ void main() {
         ownedBusinesses: [
           {'id': 'business-1', 'name': 'Wafflecım', 'status': 'active'},
         ],
-        memberBusinesses: const [],
         pendingApplications: const [],
       );
 
@@ -23,7 +22,6 @@ void main() {
         ownedBusinesses: [
           {'id': 'business-1', 'name': 'Wafflecım', 'status': 'active'},
         ],
-        memberBusinesses: const [],
         pendingApplications: const [],
       );
 
@@ -39,7 +37,6 @@ void main() {
           {'id': 'business-1', 'name': 'Wafflecım A', 'status': 'active'},
           {'id': 'business-2', 'name': 'Wafflecım B', 'status': 'active'},
         ],
-        memberBusinesses: const [],
         pendingApplications: const [],
       );
 
@@ -48,25 +45,10 @@ void main() {
           ['business-1', 'business-2']);
     });
 
-    test('active staff is routed to the staff workspace', () {
-      final access = UserAccess.fromRecords(
-        isPlatformAdmin: false,
-        ownedBusinesses: const [],
-        memberBusinesses: [
-          {'id': 'business-2', 'name': 'Waffle Noktası', 'status': 'active'},
-        ],
-        pendingApplications: const [],
-      );
-
-      expect(access.role, AppRole.staff);
-      expect(access.businessId, 'business-2');
-    });
-
     test('pending application does not become an active business', () {
       final access = UserAccess.fromRecords(
         isPlatformAdmin: false,
         ownedBusinesses: const [],
-        memberBusinesses: const [],
         pendingApplications: [
           {'business_name': 'Wafflecım', 'status': 'pending'},
         ],
@@ -81,7 +63,6 @@ void main() {
       final access = UserAccess.fromRecords(
         isPlatformAdmin: false,
         ownedBusinesses: const [],
-        memberBusinesses: const [],
         pendingApplications: const [],
       );
 
