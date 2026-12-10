@@ -642,16 +642,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   avatar: const Icon(Icons.location_city_rounded, size: 16),
                   onPressed: () => neighborhoods.clear(),
                 ),
-                ActionChip(
-                  label: const Text('Mahalleleri sınırla'),
-                  avatar: const Icon(Icons.edit_location_alt_rounded, size: 16),
-                  onPressed: () {
-                    if (neighborhoods.text.trim().isEmpty) {
-                      neighborhoods.text = 'Mahalle adlarını virgülle ayırarak yaz';
-                      neighborhoods.selection = TextSelection(baseOffset: 0, extentOffset: neighborhoods.text.length);
-                    }
-                  },
-                ),
               ],
             ),
             const SizedBox(height: 12),
