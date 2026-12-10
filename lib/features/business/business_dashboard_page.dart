@@ -791,117 +791,228 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     double? deliveryLatitude = (data.business['delivery_latitude'] as num?)?.toDouble();
     double? deliveryLongitude = (data.business['delivery_longitude'] as num?)?.toDouble();
     var delivery = data.business['delivery_enabled'] as bool;
+    Widget section(String title, String subtitle, IconData icon, List<Widget> children) => Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFDF9),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFEEDFD4)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 40, height: 40,
+            decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(13)),
+            child: Icon(icon, color: const Color(0xFFC85A4A), size: 21)),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(color: Color(0xFF3A251F), fontSize: 15, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 2),
+            Text(subtitle, style: const TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+          ])),
+        ]),
+        const SizedBox(height: 16),
+        ...children,
+      ]),
+    );
+
     final saved = await showDialog<bool>(
       context: context,
-      builder: (d) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('İşletme ayarları'),
-          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: businessName, decoration: const InputDecoration(labelText: 'İşletme adı')),
-            TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Açıklama')),
-            TextField(controller: logo, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Logo URL')),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () async {
-                  try {
-                    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1200);
-                    if (file == null) return;
-                    final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/logo.jpg');
-                    setDialogState(() => logo.text = url);
-                  } catch (error) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Logo yüklenemedi: $error')));
-                  }
-                },
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text('Logo seç'),
+      barrierDismissible: false,
+      builder: (d) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+        backgroundColor: const Color(0xFFFFF8F1),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        child: SizedBox(
+          width: 560,
+          height: MediaQuery.of(context).size.height * .92,
+          child: Column(children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 19, 14, 19),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF8D5A45), Color(0xFFC85A4A), Color(0xFFE3A04B)],
+                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                ),
               ),
+              child: Row(children: [
+                Container(width: 46, height: 46,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
+                  child: const Icon(Icons.tune_rounded, color: Colors.white, size: 24)),
+                const SizedBox(width: 12),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('İşletme ayarları', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 3),
+                  Text('Mağazanı ve teslimat tercihlerini yönet', style: TextStyle(color: Color(0xFFFFE9DF), fontSize: 11)),
+                ])),
+                IconButton(onPressed: () => Navigator.pop(d, false),
+                  tooltip: 'Kapat', icon: const Icon(Icons.close_rounded, color: Colors.white)),
+              ]),
             ),
-            TextField(controller: cover, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Kapak görseli bağlantısı (isteğe bağlı)')),
-            if (cover.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 116,
-                  child: Image.network(
-                    cover.text.trim(),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const ColoredBox(
-                      color: Color(0xFFFFF1E7),
-                      child: Center(child: Text('Kapak görseli önizlenemedi')),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 17, 16, 20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  section('Mağaza kimliği', 'Müşterilerin mağazanı tanımasını sağla.', Icons.storefront_rounded, [
+                    TextField(controller: businessName,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'İşletme adı', prefixIcon: Icon(Icons.storefront_outlined))),
+                    const SizedBox(height: 11),
+                    TextField(controller: description, maxLines: 3,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(labelText: 'Mağaza açıklaması', alignLabelWithHint: true,
+                        hintText: 'Lezzetlerini ve mağazanı kısaca tanıt.')),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Container(width: 68, height: 68, clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(17)),
+                        child: logo.text.trim().isEmpty
+                          ? const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 30)
+                          : Image.network(logo.text.trim(), fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 30))),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Mağaza logosu', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF3A251F))),
+                        const SizedBox(height: 3),
+                        const Text('Profilinde ve mağaza listelerinde görünür.', style: TextStyle(fontSize: 10, color: Color(0xFF806A60))),
+                        TextButton.icon(
+                          onPressed: () async {
+                            try {
+                              final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1200);
+                              if (file == null) return;
+                              final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/logo.jpg');
+                              setDialogState(() => logo.text = url);
+                            } catch (error) {
+                              if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Logo yüklenemedi: $error')));
+                            }
+                          },
+                          icon: const Icon(Icons.add_photo_alternate_outlined, size: 17),
+                          label: const Text('Logo yükle'),
+                        ),
+                      ])),
+                    ]),
+                  ]),
+                  section('Mağaza vitrini', 'Kapak fotoğrafın müşterinin ilk izlenimini oluşturur.', Icons.photo_library_outlined, [
+                    Container(
+                      width: double.infinity, height: 150, clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(16)),
+                      child: cover.text.trim().isEmpty
+                        ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Icon(Icons.add_photo_alternate_outlined, color: Color(0xFFC85A4A), size: 34),
+                            SizedBox(height: 7),
+                            Text('Henüz kapak görseli eklenmedi', style: TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+                          ])
+                        : Image.network(cover.text.trim(), fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Center(child: Text('Kapak görseli yüklenemedi'))),
                     ),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () => setDialogState(cover.clear),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Kapak görselini kaldır'),
-                ),
-              ),
-            ],
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () async {
-                  try {
-                    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1800);
-                    if (file == null) return;
-                    final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/cover.jpg');
-                    setDialogState(() => cover.text = url);
-                  } catch (error) {
-                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Kapak görseli yüklenemedi: $error')));
-                  }
-                },
-                icon: const Icon(Icons.image_outlined),
-                label: const Text('Galeriden kapak görseli yükle'),
+                    const SizedBox(height: 9),
+                    Row(children: [
+                      Expanded(child: OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1800);
+                            if (file == null) return;
+                            final url = await ImageStorage.upload(file: file, path: 'businesses/${widget.businessId}/cover.jpg');
+                            setDialogState(() => cover.text = url);
+                          } catch (error) {
+                            if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Kapak görseli yüklenemedi: $error')));
+                          }
+                        },
+                        icon: const Icon(Icons.upload_rounded, size: 17), label: const Text('Görsel yükle'))),
+                      if (cover.text.trim().isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        IconButton.filledTonal(
+                          tooltip: 'Kapak görselini kaldır',
+                          onPressed: () => setDialogState(cover.clear),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                        ),
+                      ],
+                    ]),
+                  ]),
+                  section('İletişim ve adres', 'Sipariş gerektiğinde müşterilerin sana ulaşabilsin.', Icons.contact_phone_outlined, [
+                    TextField(controller: phone, keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(labelText: 'Telefon numarası', prefixIcon: Icon(Icons.phone_outlined))),
+                    const SizedBox(height: 11),
+                    TextField(controller: address, maxLines: 2,
+                      decoration: const InputDecoration(labelText: 'İşletme adresi', prefixIcon: Icon(Icons.location_on_outlined), alignLabelWithHint: true)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(14)),
+                      child: Row(children: [
+                        const Icon(Icons.pin_drop_rounded, color: Color(0xFFC85A4A), size: 22),
+                        const SizedBox(width: 9),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('Teslimat merkezi', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF3A251F), fontSize: 12)),
+                          Text(deliveryLatitude == null ? 'Haritadan konum seçilmedi' : 'Konum kaydedildi · ${deliveryLatitude!.toStringAsFixed(4)}, ${deliveryLongitude!.toStringAsFixed(4)}',
+                            style: const TextStyle(fontSize: 10, color: Color(0xFF806A60))),
+                        ])),
+                        IconButton(
+                          onPressed: () async {
+                            final point = await MapLocationPicker.pick(context, latitude: deliveryLatitude, longitude: deliveryLongitude);
+                            if (point != null) setDialogState(() {
+                              deliveryLatitude = point.latitude;
+                              deliveryLongitude = point.longitude;
+                            });
+                          },
+                          icon: const Icon(Icons.map_outlined, color: Color(0xFFC85A4A)),
+                          tooltip: 'Haritada seç',
+                        ),
+                      ]),
+                    ),
+                    if (deliveryLatitude == null) const Padding(
+                      padding: EdgeInsets.only(top: 7),
+                      child: Text('Adrese teslim için işletmenin harita konumu zorunludur.',
+                        style: TextStyle(color: Color(0xFFC85A4A), fontSize: 10)),
+                    ),
+                  ]),
+                  section('Sipariş ve teslimat', 'Siparişlerin hazırlanma ve teslimat tercihlerini belirle.', Icons.delivery_dining_rounded, [
+                    Container(
+                      decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(14)),
+                      child: SwitchListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
+                        activeColor: const Color(0xFFC85A4A),
+                        secondary: const Icon(Icons.delivery_dining_rounded, color: Color(0xFFC85A4A)),
+                        title: const Text('Adrese teslim siparişi al', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                        subtitle: const Text('Gel-al şu anda kapalıdır.', style: TextStyle(fontSize: 10, color: Color(0xFF806A60))),
+                        value: delivery, onChanged: (v) => setDialogState(() => delivery = v),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(child: TextField(controller: minimum,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(labelText: 'Minimum sepet', suffixText: '₺', prefixIcon: Icon(Icons.shopping_basket_outlined)))),
+                      const SizedBox(width: 10),
+                      Expanded(child: TextField(controller: prep, keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Hazırlık süresi', suffixText: 'dk', prefixIcon: Icon(Icons.schedule_rounded)))),
+                    ]),
+                    const SizedBox(height: 10),
+                    const Text('Mahalle, kilometre sınırı, teslimat ücreti ve tahmini teslimat süresini “Daha Fazla > Teslimat bölgeleri” bölümünden yönetebilirsin.',
+                      style: TextStyle(fontSize: 10, height: 1.4, color: Color(0xFF806A60))),
+                  ]),
+                ]),
               ),
             ),
-            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
-            TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'Adres')),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  final point = await MapLocationPicker.pick(
-                    context,
-                    latitude: deliveryLatitude,
-                    longitude: deliveryLongitude,
-                  );
-                  if (point != null) {
-                    setDialogState(() {
-                      deliveryLatitude = point.latitude;
-                      deliveryLongitude = point.longitude;
-                    });
-                  }
-                },
-                icon: const Icon(Icons.map_outlined),
-                label: Text(deliveryLatitude == null
-                    ? 'İşletme teslimat konumunu haritada seç'
-                    : 'Teslimat merkezi konumu seçildi'),
-              ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
+              decoration: const BoxDecoration(color: Color(0xFFFFFDF9), border: Border(top: BorderSide(color: Color(0xFFEEDFD4)))),
+              child: Row(children: [
+                Expanded(child: OutlinedButton(
+                  onPressed: () => Navigator.pop(d, false),
+                  child: const Text('Vazgeç'),
+                )),
+                const SizedBox(width: 10),
+                Expanded(flex: 2, child: FilledButton.icon(
+                  onPressed: () => Navigator.pop(d, true),
+                  icon: const Icon(Icons.check_rounded),
+                  label: const Text('Değişiklikleri kaydet'),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: const Color(0xFFC85A4A)),
+                )),
+              ]),
             ),
-            if (deliveryLatitude == null)
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Teslimat için işletmenin harita konumu zorunludur.',
-                    style: TextStyle(color: Color(0xFFC85A4A), fontSize: 11)),
-              ),
-            const Divider(),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Adrese teslim'), value: delivery, onChanged: (v) => setDialogState(() => delivery = v)),
-            TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
-            TextField(controller: prep, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hazırlık süresi (dk)')),
-            const Divider(),
-          ])),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Kaydet')),
-          ],
+          ]),
         ),
       ),
     );
