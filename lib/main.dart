@@ -52,7 +52,6 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
-  static const _chocolate = Color(0xFF090706);
   static const _caramel = Color(0xFFFF9818);
   static const _cream = Color(0xFF090706);
 
