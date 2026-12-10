@@ -19,7 +19,6 @@ class BusinessDetailPage extends StatefulWidget {
 
 class _BusinessDetailPageState extends State<BusinessDetailPage> {
   late Future<_StoreData> _storeFuture;
-  String? _categoryId;
 
   @override
   void initState() {
@@ -103,12 +102,6 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
 
           final data = snapshot.data!;
           final reviewCount = data.rating?['rating_count'] ?? data.reviews.length;
-          final products = _categoryId == null
-              ? data.products
-              : data.products
-                  .where((item) => item.categoryId == _categoryId)
-                  .toList();
-
           return RefreshIndicator(
             onRefresh: () async {
               setState(() => _storeFuture = _loadStore());
@@ -190,18 +183,34 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                                   Text(business.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900)),
                                   const SizedBox(height: 5),
-                                  if (data.rating != null)
-                                    Row(children: [
-                                      const Icon(Icons.star_rounded, color: Color(0xFFFFB547), size: 17),
-                                      const SizedBox(width: 4),
-                                      Text((data.rating!['average_rating'] as num).toStringAsFixed(1),
-                                        style: const TextStyle(color: Color(0xFF25213A), fontSize: 12, fontWeight: FontWeight.w900)),
-                                      const SizedBox(width: 5),
-                                      Text('${data.rating!['rating_count']} değerlendirme',
-                                        style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
-                                    ])
-                                  else
-                                    const Text('Yeni lezzetler seni bekliyor', style: TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: business.id)),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(mainAxisSize: MainAxisSize.min, children: [
+                                            const Icon(Icons.star_rounded, color: Color(0xFFFFB547), size: 18),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              data.rating == null ? 'Yeni' : (data.rating!['average_rating'] as num).toStringAsFixed(1),
+                                              style: const TextStyle(color: Color(0xFF25213A), fontSize: 13, fontWeight: FontWeight.w900),
+                                            ),
+                                            const SizedBox(width: 5),
+                                            const Icon(Icons.chevron_right_rounded, color: Color(0xFF766F7E), size: 16),
+                                          ]),
+                                          Text(
+                                            '${reviewCount} yorum · Tüm yorumları gör',
+                                            style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10, fontWeight: FontWeight.w600),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ])),
                               ]),
                               if (business.description?.isNotEmpty == true) ...[
@@ -272,53 +281,66 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       ),
                     ),
                   ),
-                if (data.categories.isNotEmpty)
+                if (data.products.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(18, 12, 18, 24),
+                      child: _StoreNotice(message: 'Bu işletmede henüz yayında ürün yok.'),
+                    ),
+                  )
+                else if (data.categories.isEmpty)
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 58,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 7),
-                        children: [
-                          _CategoryChip(
-                            label: 'Tümü',
-                            selected: _categoryId == null,
-                            onTap: () => setState(() => _categoryId = null),
-                          ),
-                          ...data.categories.map((category) => _CategoryChip(
-                                label: category.name,
-                                selected: _categoryId == category.id,
-                                onTap: () =>
-                                    setState(() => _categoryId = category.id),
-                              )),
-                        ],
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                      child: _StoreProductGrid(products: data.products, onOpen: _openProduct),
+                    ),
+                  )
+                else ...[
+                  ...data.categories.map((category) {
+                    final categoryProducts = data.products
+                        .where((product) => product.categoryId == category.id)
+                        .toList();
+                    if (categoryProducts.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    return SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: Text(
+                                  category.name,
+                                  style: const TextStyle(color: Color(0xFF25213A), fontSize: 18, fontWeight: FontWeight.w900),
+                                )),
+                                Text('${categoryProducts.length} ürün', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            _StoreProductGrid(products: categoryProducts, onOpen: _openProduct),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  if (data.products.any((product) => product.categoryId == null))
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Diğer lezzetler', style: TextStyle(color: Color(0xFF25213A), fontSize: 18, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 10),
+                            _StoreProductGrid(
+                              products: data.products.where((product) => product.categoryId == null).toList(),
+                              onOpen: _openProduct,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                  sliver: products.isEmpty
-                      ? const SliverToBoxAdapter(
-                          child: _StoreNotice(
-                              message: 'Bu işletmede henüz yayında ürün yok.'),
-                        )
-                      : SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 11,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.78,
-                          ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) => _ProductCard(
-                              product: products[index],
-                              onTap: () => _openProduct(products[index]),
-                            ),
-                            childCount: products.length,
-                          ),
-                        ),
-                ),
+                ],
               ],
             ),
           );
@@ -345,6 +367,29 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   }
 }
 
+class _StoreProductGrid extends StatelessWidget {
+  const _StoreProductGrid({required this.products, required this.onOpen});
+  final List<_StoreProduct> products;
+  final ValueChanged<_StoreProduct> onOpen;
+
+  @override
+  Widget build(BuildContext context) => GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: products.length,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: 11,
+      mainAxisSpacing: 12,
+      childAspectRatio: 0.78,
+    ),
+    itemBuilder: (context, index) => _ProductCard(
+      product: products[index],
+      onTap: () => onOpen(products[index]),
+    ),
+  );
+}
+
 class _StoreCoverFallback extends StatelessWidget {
   const _StoreCoverFallback();
 
@@ -357,7 +402,7 @@ class _StoreCoverFallback extends StatelessWidget {
         colors: [Color(0xFFD94C68), Color(0xFFF05A5F), Color(0xFFFFB547)],
       ),
     ),
-    child: Center(child: Icon(Icons.icecream_rounded, color: Color(0xFFFFEDE2), size: 66)),
+    child: Center(child: Icon(Icons.storefront_rounded, color: Color(0xFFFFEDE2), size: 58)),
   );
 }
 
