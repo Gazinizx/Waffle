@@ -4,7 +4,6 @@ enum AppRole {
   customer,
   platformAdmin,
   businessOwner,
-  staff,
   pendingBusiness,
   suspendedBusiness,
 }
@@ -41,7 +40,6 @@ class UserAccess {
   static UserAccess fromRecords({
     required bool isPlatformAdmin,
     required List<Map<String, dynamic>> ownedBusinesses,
-    required List<Map<String, dynamic>> memberBusinesses,
     required List<Map<String, dynamic>> pendingApplications,
   }) {
     if (isPlatformAdmin) {
@@ -85,22 +83,6 @@ class UserAccess {
       );
     }
 
-    final activeStaff = memberBusinesses
-        .where((row) => row['status'] == 'active')
-        .map((row) => UserBusiness(
-              id: row['id'] as String,
-              name: row['name'] as String,
-            ))
-        .toList();
-    if (activeStaff.isNotEmpty) {
-      return UserAccess(
-        role: AppRole.staff,
-        businessId: activeStaff.first.id,
-        businessName: activeStaff.first.name,
-        businesses: activeStaff,
-      );
-    }
-
     final pendingOwner = firstWithStatus(ownedBusinesses, 'pending');
     if (pendingOwner != null) {
       return businessAccess(pendingOwner, AppRole.pendingBusiness);
@@ -116,11 +98,6 @@ class UserAccess {
     final suspendedOwner = firstWithStatus(ownedBusinesses, 'suspended');
     if (suspendedOwner != null) {
       return businessAccess(suspendedOwner, AppRole.suspendedBusiness);
-    }
-
-    final suspendedStaff = firstWithStatus(memberBusinesses, 'suspended');
-    if (suspendedStaff != null) {
-      return businessAccess(suspendedStaff, AppRole.suspendedBusiness);
     }
 
     return const UserAccess.customer();
@@ -148,26 +125,6 @@ class UserAccess {
         .eq('owner_id', user.id)
         .order('created_at');
 
-    final memberRows = await client
-        .from('business_members')
-        .select('business_id')
-        .eq('user_id', user.id)
-        .eq('role', 'staff');
-
-    final memberIds = memberRows
-        .map((row) => row['business_id'] as String)
-        .toSet()
-        .toList();
-
-    final memberBusinesses = memberIds.isEmpty
-        ? <Map<String, dynamic>>[]
-        : (await client
-                .from('businesses')
-                .select('id,name,status')
-                .inFilter('id', memberIds))
-            .map((row) => Map<String, dynamic>.from(row))
-            .toList();
-
     final pendingApplications = await client
         .from('business_applications')
         .select('business_name,status')
@@ -181,14 +138,13 @@ class UserAccess {
       ownedBusinesses: ownedRows
           .map((row) => Map<String, dynamic>.from(row))
           .toList(),
-      memberBusinesses: memberBusinesses,
       pendingApplications: pendingApplications
           .map((row) => Map<String, dynamic>.from(row))
           .toList(),
     );
 
     // This metadata only chooses the next onboarding screen. It never grants access;
-    // business tools still require an approved businesses/business_members record.
+    // business tools still require an approved business ownership record.
     if (access.role == AppRole.customer &&
         user.userMetadata?['account_type'] == 'business') {
       return const UserAccess(
