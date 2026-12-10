@@ -86,6 +86,30 @@ class CartPage extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(11),
+                                        child: SizedBox(
+                                          width: 62,
+                                          height: 62,
+                                          child: item.imageUrl == null || item.imageUrl!.isEmpty
+                                              ? const ColoredBox(
+                                                  color: Color(0xFF21130B),
+                                                  child: Icon(Icons.icecream_rounded,
+                                                      color: Color(0xFFFF9818)),
+                                                )
+                                              : Image.network(
+                                                  item.imageUrl!,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const ColoredBox(
+                                                    color: Color(0xFF21130B),
+                                                    child: Icon(Icons.icecream_rounded,
+                                                        color: Color(0xFFFF9818)),
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(item.productName,
                                             style: const TextStyle(
@@ -147,7 +171,7 @@ class CartPage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                   decoration: const BoxDecoration(
-                    color: const Color(0xFF191411),
+                    color: const Color(0xFF100D0B),
                     border: Border(
                         top: BorderSide(color: Color(0xFF3B281B))),
                   ),
