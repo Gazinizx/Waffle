@@ -178,12 +178,14 @@ class _MainNavigationState extends State<MainNavigation> {
   late Future<UserAccess> _accessFuture;
   StreamSubscription<AuthState>? _authSubscription;
 
-  static const _pages = <Widget>[
-    DiscoverPage(),
-    SearchPage(),
-    CartPage(),
-    OrdersPage(),
-    ProfilePage(),
+  List<Widget> get _pages => [
+    const DiscoverPage(),
+    const SearchPage(),
+    const CartPage(),
+    const OrdersPage(),
+    ProfilePage(onOrdersTap: () {
+      setState(() => _selectedIndex = 3);
+    }),
   ];
 
   @override
@@ -753,10 +755,13 @@ class OrdersPage extends StatelessWidget {
 }
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({required this.onOrdersTap, super.key});
+
+  final VoidCallback onOrdersTap;
 
   @override
-  Widget build(BuildContext context) => const ProfileHomePage();
+  Widget build(BuildContext context) =>
+      ProfileHomePage(onOrdersTap: onOrdersTap);
 }
 
 class EmptyFeaturePage extends StatelessWidget {
