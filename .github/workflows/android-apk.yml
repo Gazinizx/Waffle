@@ -16,6 +16,7 @@ on:
       - test/**
       - pubspec.yaml
       - pubspec.lock
+      - supabase/**
 
 permissions:
   contents: write
