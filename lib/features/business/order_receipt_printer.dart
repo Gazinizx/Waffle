@@ -182,8 +182,23 @@ abstract final class OrderReceiptPrinter {
           continue;
         }
       }
-      if (value is List) return value.map((entry) => entry.toString()).where((entry) => entry.isNotEmpty).toList();
-      if (value is Map) return value.entries.map((entry) => '${entry.key}: ${entry.value}').toList();
+      if (value is List) {
+        return value.map((entry) {
+          if (entry is Map) {
+            final label = entry['label'] ?? entry['name'] ?? entry['title'];
+            final price = entry['extra_price'] ?? entry['price'];
+            if (label == null) return '';
+            final amount = price is num ? price : num.tryParse('$price');
+            return amount != null && amount > 0
+                ? '$label (+${amount.toStringAsFixed(2)} TL)'
+                : label.toString();
+          }
+          return entry.toString();
+        }).where((entry) => entry.isNotEmpty).toList();
+      }
+      if (value is Map) {
+        return value.entries.map((entry) => '${entry.key}: ${entry.value}').toList();
+      }
     }
     return const [];
   }
