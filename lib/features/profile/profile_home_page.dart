@@ -209,53 +209,6 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   }
 
 
-  Future<void> _showMyReviews() async {
-    final user = Backend.client.auth.currentUser;
-    if (user == null) return;
-    try {
-      final rows = await Backend.client
-          .from('business_reviews')
-          .select('rating,comment,created_at,businesses(name)')
-          .eq('customer_id', user.id)
-          .order('created_at', ascending: false);
-      if (!mounted) return;
-      await showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: const Color(0xFFFFFFFF),
-        builder: (sheetContext) => SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              const Text('Değerlendirmelerim',
-                  style: TextStyle(color: Color(0xFF25213A),
-                      fontSize: 20, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 12),
-              if (rows.isEmpty)
-                const Text('Henüz değerlendirme yapmadın.',
-                    style: TextStyle(color: Color(0xFF766F7E))),
-              for (final row in rows)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.star_rounded,
-                        color: Color(0xFFF05A5F)),
-                    title: Text((row['businesses'] as Map?)?['name'] as String? ?? 'İşletme'),
-                    subtitle: Text(row['comment'] as String? ?? 'Yorum eklenmedi'),
-                    trailing: Text('${row['rating']}/5',
-                        style: const TextStyle(color: Color(0xFFF05A5F),
-                            fontWeight: FontWeight.w900)),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Değerlendirmeler yüklenemedi: $error')),
-      );
-    }
-  }
-
   Future<void> _showNotificationInfo() async {
     await showDialog<void>(
       context: context,
@@ -427,12 +380,6 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           title: 'Favorilerim',
           subtitle: 'Kaydettiğin işletmeler',
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FavoritesPage())),
-        ),
-        _ProfileMenuTile(
-          icon: Icons.star_rounded,
-          title: 'Değerlendirmelerim',
-          subtitle: 'İşletmelere verdiğin puanlar',
-          onTap: _showMyReviews,
         ),
         const SizedBox(height: 14),
         const _ProfileSectionTitle(title: 'DESTEK VE BİLGİ', subtitle: 'Wafflecım hakkında ve yardım'),
