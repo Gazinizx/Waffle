@@ -24,6 +24,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Teslimat adresini haritada tam konumunda seçebilmen için konum erişimi gerekiyor.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Profil ve ürün fotoğraflarını seçebilmen için fotoğraf galerine erişim gerekiyor.</string>
 	<key>LSRequiresIPhoneOS</key>
