@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
 import '../../core/cart_controller.dart';
+import '../../core/delivery_availability.dart';
 import '../favorites/favorite_button.dart';
 import '../../data/models/business.dart';
 import '../cart/cart_page.dart';
@@ -26,6 +27,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   }
 
   Future<_StoreData> _loadStore() async {
+    final availableIds = await DeliveryAvailability.deliverableBusinessIdsForDefaultAddress();
+    if (!availableIds.contains(widget.business.id)) {
+      throw StateError('Bu işletme seçili teslimat adresine hizmet vermiyor.');
+    }
     final result = await Future.wait([
       Backend.client
           .from('business_categories')
@@ -164,8 +169,6 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                           Wrap(
                             spacing: 8,
                             children: [
-                              if (business.pickupEnabled)
-                                const _ServiceChip(label: 'Gel-al'),
                               if (business.deliveryEnabled)
                                 const _ServiceChip(label: 'Adrese teslim'),
                               _ServiceChip(
