@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:convert';\nimport 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -64,7 +64,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
-        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(product_name_snapshot,quantity)')
+        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(*)')
         .eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100);
 
     if (!widget.isOwner) {
@@ -1591,14 +1591,40 @@ class _OrderCard extends StatelessWidget {
             child: Text(_statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
         ]),
         const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFFEEDFD4), height: 1)),
-        ...items.map((item) => Padding(
-          padding: const EdgeInsets.only(bottom: 5),
-          child: Row(children: [
-            Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFE3A04B), fontWeight: FontWeight.w900)),
-            Expanded(child: Text(item['product_name_snapshot'] as String? ?? 'Ürün',
-              style: const TextStyle(color: Color(0xFF3A251F), fontSize: 12))),
-          ]),
-        )),
+        ...items.map((item) {
+          final options = _orderItemOptions(item);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFE3A04B), fontWeight: FontWeight.w900)),
+                Expanded(child: Text(item['product_name_snapshot'] as String? ?? 'Ürün',
+                  style: const TextStyle(color: Color(0xFF3A251F), fontSize: 12, fontWeight: FontWeight.w800))),
+              ]),
+              if (options.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 28, top: 4),
+                  child: Wrap(spacing: 5, runSpacing: 5, children: options.map((option) =>
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF1E7),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFEEDFD4)),
+                      ),
+                      child: Text(option, style: const TextStyle(
+                        color: Color(0xFF8D5A45), fontSize: 10, fontWeight: FontWeight.w700)),
+                    )).toList()),
+                )
+              else
+                const Padding(
+                  padding: EdgeInsets.only(left: 28, top: 3),
+                  child: Text('Ekstra seçenek yok', style: TextStyle(
+                    color: Color(0xFF9A877D), fontSize: 10, fontStyle: FontStyle.italic)),
+                ),
+            ]),
+          );
+        }),
         if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) ...[
           const SizedBox(height: 7),
           Text('Not: ' + order['customer_note'].toString(), style: const TextStyle(color: Color(0xFFD5B99D), fontSize: 11)),
@@ -1636,6 +1662,50 @@ class _OrderCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+List<String> _orderItemOptions(Map<String, dynamic> item) {
+  // Order creation stores the customer's option labels as an immutable item snapshot.
+  // Accept the supported snapshot shapes so old orders without options remain readable.
+  for (final key in const [
+    'selected_options_snapshot',
+    'options_snapshot',
+    'selected_options',
+    'option_labels',
+    'customizations',
+  ]) {
+    final raw = item[key];
+    if (raw == null) continue;
+    dynamic value = raw;
+    if (value is String) {
+      try {
+        value = jsonDecode(value);
+      } catch (_) {
+        if (value.trim().isNotEmpty) return [value.trim()];
+        continue;
+      }
+    }
+    if (value is List) {
+      final labels = value.map((entry) {
+        if (entry is String) return entry.trim();
+        if (entry is Map) {
+          final label = entry['label'] ?? entry['name'] ?? entry['title'];
+          final price = entry['extra_price'] ?? entry['price'];
+          if (label == null) return '';
+          final amount = price is num ? price : num.tryParse('$price');
+          return amount != null && amount > 0
+              ? '$label (+${amount.toStringAsFixed(2)} ₺)'
+              : '$label';
+        }
+        return '';
+      }).where((label) => label.isNotEmpty).toList();
+      if (labels.isNotEmpty) return labels;
+    } else if (value is Map) {
+      final labels = value.entries.map((entry) => '${entry.key}: ${entry.value}').toList();
+      if (labels.isNotEmpty) return labels;
+    }
+  }
+  return const [];
 }
 
 String _statusLabel(String s) => switch (s) {
