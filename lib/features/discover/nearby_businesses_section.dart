@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
+import '../../core/delivery_availability.dart';
 import '../../data/models/business.dart';
 import '../business/business_detail_page.dart';
 import '../favorites/favorite_button.dart';
@@ -18,17 +19,31 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
   @override
   void initState() {
     super.initState();
+    DeliveryAvailability.revision.addListener(_onAddressChanged);
     _businessesFuture = _loadBusinesses();
+  }
+
+  @override
+  void dispose() {
+    DeliveryAvailability.revision.removeListener(_onAddressChanged);
+    super.dispose();
+  }
+
+  void _onAddressChanged() {
+    if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
 
   Future<List<Business>> _loadBusinesses() async {
     if (!Backend.isInitialized) return [];
+    final availableIds = await DeliveryAvailability.deliverableBusinessIdsForDefaultAddress();
+    if (availableIds.isEmpty) return [];
     final rows = await Backend.client
         .from('businesses')
         .select(
           'id,name,description,logo_url,cover_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes,business_rating_summary(average_rating,rating_count)',
         )
         .eq('status', 'active')
+        .inFilter('id', availableIds.toList())
         .order('created_at');
 
     final businesses = rows
@@ -124,17 +139,31 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
   @override
   void initState() {
     super.initState();
+    DeliveryAvailability.revision.addListener(_onAddressChanged);
     _productsFuture = _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    DeliveryAvailability.revision.removeListener(_onAddressChanged);
+    super.dispose();
+  }
+
+  void _onAddressChanged() {
+    if (mounted) setState(() => _productsFuture = _loadProducts());
   }
 
   Future<List<Map<String, dynamic>>> _loadProducts() async {
     if (!Backend.isInitialized) return [];
+    final availableIds = await DeliveryAvailability.deliverableBusinessIdsForDefaultAddress();
+    if (availableIds.isEmpty) return [];
     final businesses = await Backend.client
         .from('businesses')
         .select(
           'id,name,business_rating_summary(average_rating,rating_count)',
         )
-        .eq('status', 'active');
+        .eq('status', 'active')
+        .inFilter('id', availableIds.toList());
 
     final businessById = <String, Map<String, dynamic>>{};
     for (final row in businesses) {
@@ -429,11 +458,6 @@ class _BusinessCard extends StatelessWidget {
                   Wrap(
                     spacing: 10,
                     children: [
-                      if (business.pickupEnabled)
-                        const _ServiceLabel(
-                          icon: Icons.shopping_bag_outlined,
-                          label: 'Gel-al',
-                        ),
                       if (business.deliveryEnabled)
                         const _ServiceLabel(
                           icon: Icons.delivery_dining,
