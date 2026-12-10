@@ -12,6 +12,10 @@ on:
       - main
     paths:
       - .github/workflows/android-apk.yml
+      - lib/**
+      - test/**
+      - pubspec.yaml
+      - pubspec.lock
 
 permissions:
   contents: write
