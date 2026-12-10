@@ -89,7 +89,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       Backend.client.from('coupons')
           .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
-      Backend.client.rpc('get_business_staff', params: {'p_business_id': widget.businessId}),
     ]);
     return _DashboardData(
       business: Map<String, dynamic>.from(rows[0] as Map),
@@ -98,7 +97,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       zones: (rows[3] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       reviews: (rows[4] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       coupons: (rows[5] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
-      staff: (rows[6] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
     );
   }
 
@@ -646,57 +644,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     city.dispose(); district.dispose(); neighborhoods.dispose(); fee.dispose(); minimum.dispose();
   }
 
-  Future<void> _addStaff() async {
-    final email = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Çalışan ekle'),
-        content: TextField(controller: email, keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Çalışanın doğrulanmış e-postası')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ekle')),
-        ],
-      ),
-    );
-    if (saved == true) {
-      try {
-        await Backend.client.rpc('add_business_staff_by_email', params: {
-          'p_business_id': widget.businessId, 'p_email': email.text.trim(),
-        });
-        _reload();
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Çalışan işletmeye eklendi.')));
-      } on PostgrestException catch (e) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    }
-    email.dispose();
-  }
-
-  Future<void> _removeStaff(Map<String, dynamic> staff) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Çalışan çıkarılsın mı?'),
-        content: Text((staff['full_name'] as String? ?? 'Çalışan') + ' işletme erişimini kaybedecek.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Çıkar')),
-        ],
-      ),
-    );
-    if (yes != true) return;
-    try {
-      await Backend.client.rpc('remove_business_staff', params: {
-        'p_business_id': widget.businessId, 'p_member_id': staff['member_id'],
-      });
-      _reload();
-    } on PostgrestException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
-
   Future<void> _addCoupon() async {
     final code = TextEditingController();
     final value = TextEditingController();
@@ -966,16 +913,6 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               ],
               if (_selectedTab == 3 && widget.isOwner) ...[
                 const _SectionTitle(title: 'Mağaza yönetimi'),
-                _ManagementTile(icon: Icons.people_alt_rounded, title: 'Çalışanlar',
-                  subtitle: data.staff.length.toString() + ' kayıtlı çalışan', action: _addStaff),
-                if (data.staff.isEmpty) const _EmptyPanel('Henüz çalışan eklenmedi.')
-                else ...data.staff.map((staff) => Card(margin: const EdgeInsets.only(top: 8), child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFEEDFD4), child: Icon(Icons.person_rounded, color: Color(0xFFE3A04B))),
-                  title: Text(staff['full_name'] as String? ?? 'Çalışan', style: const TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w700)),
-                  subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString()),
-                    style: const TextStyle(color: Color(0xFF806A60))),
-                  trailing: IconButton(icon: const Icon(Icons.person_remove_outlined, color: Color(0xFFE77B63)), onPressed: () => _removeStaff(staff)),
-                ))),
                 const SizedBox(height: 18),
                 _SectionTitle(title: 'Teslimat bölgeleri', action: '+ Bölge ekle', onAction: _addZone),
                 if (data.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
@@ -1511,7 +1448,6 @@ class _DashboardData {
     this.zones = const [],
     this.reviews = const [],
     this.coupons = const [],
-    this.staff = const [],
   });
   final Map<String, dynamic> business;
   final List<Map<String, dynamic>> orders;
@@ -1519,7 +1455,6 @@ class _DashboardData {
   final List<Map<String, dynamic>> zones;
   final List<Map<String, dynamic>> reviews;
   final List<Map<String, dynamic>> coupons;
-  final List<Map<String, dynamic>> staff;
 }
 
 class _EmptyPanel extends StatelessWidget {
