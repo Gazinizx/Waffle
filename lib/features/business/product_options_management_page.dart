@@ -86,6 +86,32 @@ class _ProductOptionsManagementPageState
         false;
   }
 
+  Future<void> _addTemplate({required String title, required int maxSelect, required List<String> choices}) async {
+    try {
+      final existing = await Backend.client.from('product_option_group_products').select('group_id').eq('product_id', widget.productId);
+      final group = await Backend.client.from('product_option_groups').insert({
+        'business_id': widget.businessId, 'title': title, 'min_select': 0,
+        'max_select': maxSelect, 'is_required': false, 'sort_order': existing.length,
+      }).select('id').single();
+      final groupId = group['id'] as String;
+      try {
+        await Backend.client.from('product_option_group_products').insert({'product_id': widget.productId, 'group_id': groupId});
+        await Backend.client.from('product_option_choices').insert([
+          for (var i = 0; i < choices.length; i++)
+            {'group_id': groupId, 'label': choices[i], 'extra_price': 0, 'is_available': true, 'sort_order': i},
+        ]);
+      } catch (_) {
+        await Backend.client.from('product_option_group_products').delete().eq('product_id', widget.productId).eq('group_id', groupId);
+        await Backend.client.from('product_option_groups').delete().eq('id', groupId).eq('business_id', widget.businessId);
+        rethrow;
+      }
+      _reload();
+      _showMessage('$title seçenekleri eklendi. Ek ücretlerini düzenleyebilirsin.');
+    } catch (error) {
+      _showMessage('Hazır seçenek eklenemedi: $error');
+    }
+  }
+
   Future<void> _addGroup() async {
     final title = TextEditingController();
     final min = TextEditingController(text: '0');
@@ -562,6 +588,23 @@ class _ProductOptionsManagementPageState
                     ],
                   ),
                   const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: const Color(0xFFFFFDF9), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFEEDFD4))),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Hazır seçenek paketleri', style: TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 4),
+                      const Text('Tek dokunuşla ekle; adlarını ve ek ücretlerini sonra değiştirebilirsin.', style: TextStyle(color: Color(0xFF806A60), fontSize: 11, height: 1.35)),
+                      const SizedBox(height: 11),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        ActionChip(avatar: const Icon(Icons.water_drop_outlined, size: 17), label: const Text('Çikolata sosları'), onPressed: () => _addTemplate(title: 'Sos seçimi', maxSelect: 3, choices: ['Sütlü çikolata sosu', 'Beyaz çikolata sosu', 'Çilek sosu', 'Karamel sos', 'Fındık kreması'])),
+                        ActionChip(avatar: const Icon(Icons.auto_awesome, size: 17), label: const Text('Draje ve süsleme'), onPressed: () => _addTemplate(title: 'Draje ve süsleme', maxSelect: 5, choices: ['Renkli draje', 'Bonibon', 'Fındık kırığı', 'Antep fıstığı', 'Hindistan cevizi', 'Oreo kırığı'])),
+                        ActionChip(avatar: const Icon(Icons.eco_outlined, size: 17), label: const Text('Meyveler'), onPressed: () => _addTemplate(title: 'Meyve seçimi', maxSelect: 3, choices: ['Çilek', 'Muz', 'Kivi', 'Yaban mersini'])),
+                        ActionChip(avatar: const Icon(Icons.icecream_outlined, size: 17), label: const Text('Ekstra lezzetler'), onPressed: () => _addTemplate(title: 'Ekstra lezzetler', maxSelect: 4, choices: ['Dondurma topu', 'Marshmallow', 'Brownie parçaları', 'Ekstra waffle'])),
+                      ]),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
                   if (groups.isEmpty)
                     Container(
                       padding: const EdgeInsets.symmetric(
