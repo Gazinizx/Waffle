@@ -58,7 +58,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                     'Siparişlerini burada takip et',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFFF7F0E8),
                         fontSize: 20,
                         fontWeight: FontWeight.w900),
                   ),
@@ -66,7 +66,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   const Text(
                     'Sipariş geçmişini görmek için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF8D7667)),
+                    style: TextStyle(color: Color(0xFFB8A99B)),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -116,7 +116,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   Text(
                     'Henüz siparişin yok',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFFF7F0E8),
                         fontSize: 20,
                         fontWeight: FontWeight.w900),
                   ),
@@ -124,7 +124,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   Text(
                     'İlk waffle siparişini verdiğinde burada görebileceksin.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF8D7667)),
+                    style: TextStyle(color: Color(0xFFB8A99B)),
                   ),
                 ],
               ),
@@ -143,7 +143,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
               const Text(
                 'Sipariş geçmişin',
                 style: TextStyle(
-                    color: Color(0xFF4A2B20),
+                    color: Color(0xFFF7F0E8),
                     fontSize: 21,
                     fontWeight: FontWeight.w900),
               ),
@@ -208,7 +208,7 @@ class _OrderCard extends StatelessWidget {
                   Expanded(
                     child: Text(businessName,
                         style: const TextStyle(
-                            color: Color(0xFF4A2B20),
+                            color: Color(0xFFF7F0E8),
                             fontWeight: FontWeight.w800,
                             fontSize: 15)),
                   ),
@@ -218,7 +218,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 7),
               Text('Sipariş #$number · $dateLabel',
                   style: const TextStyle(
-                      color: Color(0xFF8D7667), fontSize: 11)),
+                      color: Color(0xFFB8A99B), fontSize: 11)),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -230,11 +230,11 @@ class _OrderCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(delivery ? 'Adrese teslim' : 'Gel-al',
                       style: const TextStyle(
-                          color: Color(0xFF8D7667), fontSize: 12)),
+                          color: Color(0xFFB8A99B), fontSize: 12)),
                   const Spacer(),
                   Text('$total ₺',
                       style: const TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFFF7F0E8),
                           fontSize: 16,
                           fontWeight: FontWeight.w900)),
                   const SizedBox(width: 4),
@@ -347,19 +347,19 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     children: [
                       Text(data.businessName,
                           style: const TextStyle(
-                              color: Color(0xFF4A2B20),
+                              color: Color(0xFFF7F0E8),
                               fontSize: 19,
                               fontWeight: FontWeight.w900)),
                       const SizedBox(height: 7),
                       Text('Sipariş #$number',
                           style: const TextStyle(
-                              color: Color(0xFF8D7667), fontSize: 12)),
+                              color: Color(0xFFB8A99B), fontSize: 12)),
                       const SizedBox(height: 10),
                       _OrderStatus(status: order['status'] as String),
                       const SizedBox(height: 12),
                       Text(dateLabel,
                           style: const TextStyle(
-                              color: Color(0xFF8D7667), fontSize: 12)),
+                              color: Color(0xFFB8A99B), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -367,7 +367,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               const SizedBox(height: 12),
               const Text('Ürünler',
                   style: TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFFF7F0E8),
                       fontWeight: FontWeight.w900,
                       fontSize: 17)),
               const SizedBox(height: 8),
@@ -396,26 +396,26 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               Expanded(
                                 child: Text(productName,
                                     style: const TextStyle(
-                                        color: Color(0xFF4A2B20),
+                                        color: Color(0xFFF7F0E8),
                                         fontWeight: FontWeight.w800)),
                               ),
                               Text('×$quantity',
                                   style: const TextStyle(
-                                      color: Color(0xFF8D7667))),
+                                      color: Color(0xFFB8A99B))),
                             ],
                           ),
                           if (optionLabels.isNotEmpty) ...[
                             const SizedBox(height: 5),
                             Text(optionLabels,
                                 style: const TextStyle(
-                                    color: Color(0xFF8D7667), fontSize: 11)),
+                                    color: Color(0xFFB8A99B), fontSize: 11)),
                           ],
                           const SizedBox(height: 8),
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text('$lineTotal ₺',
                                 style: const TextStyle(
-                                    color: Color(0xFF4A2B20),
+                                    color: Color(0xFFF7F0E8),
                                     fontWeight: FontWeight.w900)),
                           ),
                         ],
@@ -502,13 +502,13 @@ class _OrderStatus extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFE8C8),
+          color: const Color(0xFF2A1D14),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           _statusLabel(status),
           style: const TextStyle(
-              color: Color(0xFF80502F),
+              color: Color(0xFFFFA12B),
               fontSize: 10,
               fontWeight: FontWeight.w800),
         ),
@@ -531,14 +531,14 @@ class _DetailPriceRow extends StatelessWidget {
           Text(label,
               style: TextStyle(
                   color: emphasize
-                      ? const Color(0xFF4A2B20)
-                      : const Color(0xFF8D7667),
+                      ? const Color(0xFFF7F0E8)
+                      : const Color(0xFFB8A99B),
                   fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
           const Spacer(),
           Text(
             '${value.toStringAsFixed(2)} ₺',
             style: TextStyle(
-                color: const Color(0xFF4A2B20),
+                color: const Color(0xFFF7F0E8),
                 fontSize: emphasize ? 19 : 13,
                 fontWeight: emphasize ? FontWeight.w900 : FontWeight.w700),
           ),
