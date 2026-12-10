@@ -190,15 +190,15 @@ class _SearchPageState extends State<SearchPage> {
                                 height: 58,
                                 child: business.logoUrl == null || business.logoUrl!.isEmpty
                                     ? const ColoredBox(
-                                        color: Color(0xFF2A1D14),
-                                        child: Icon(Icons.storefront_rounded, color: Color(0xFFFFA12B)),
+                                        color: Color(0xFFFFF1E7),
+                                        child: Icon(Icons.storefront_rounded, color: Color(0xFFE3A04B)),
                                       )
                                     : Image.network(
                                         business.logoUrl!,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) => const ColoredBox(
-                                          color: Color(0xFF2A1D14),
-                                          child: Icon(Icons.storefront_rounded, color: Color(0xFFFFA12B)),
+                                          color: Color(0xFFFFF1E7),
+                                          child: Icon(Icons.storefront_rounded, color: Color(0xFFE3A04B)),
                                         ),
                                       ),
                               ),
