@@ -44,7 +44,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Yakınındaki işletmeler',
+            'İşletmeleri keşfet',
             style: TextStyle(
               color: Color(0xFF3A251F),
               fontSize: 18,
@@ -79,16 +79,11 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
                       'Henüz yayında işletme yok. Yeni waffle noktaları eklendikçe burada görünecek.',
                 );
               }
-              return SizedBox(
-                height: 132,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: businesses.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    final business = businesses[index];
-                    return SizedBox(
-                      width: 292,
+              return Column(
+                children: [
+                  for (final business in businesses)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: _BusinessCard(
                         business: business,
                         onTap: () => Navigator.of(context).push(
@@ -97,9 +92,8 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                ],
               );
             },
           ),
