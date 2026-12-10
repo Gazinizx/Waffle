@@ -41,14 +41,14 @@ class CartPage extends StatelessWidget {
                     SizedBox(height: 14),
                     Text('Sepetin henüz boş',
                         style: TextStyle(
-                            color: Color(0xFF4A2B20),
+                            color: Color(0xFFF7F0E8),
                             fontSize: 20,
                             fontWeight: FontWeight.w900)),
                     SizedBox(height: 7),
                     Text(
                       'Keşfet bölümünden bir waffle seçerek başlayabilirsin.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF8D7667)),
+                      style: TextStyle(color: Color(0xFFB8A99B)),
                     ),
                   ],
                 ),
@@ -67,7 +67,7 @@ class CartPage extends StatelessWidget {
                             color: Color(0xFFD58A3A)),
                         title: Text(items.first.businessName,
                             style: const TextStyle(
-                                color: Color(0xFF4A2B20),
+                                color: Color(0xFFF7F0E8),
                                 fontWeight: FontWeight.w800)),
                         trailing: const TextButton(
                           onPressed: CartController.clear,
@@ -89,7 +89,7 @@ class CartPage extends StatelessWidget {
                                       Expanded(
                                         child: Text(item.productName,
                                             style: const TextStyle(
-                                                color: Color(0xFF4A2B20),
+                                                color: Color(0xFFF7F0E8),
                                                 fontWeight: FontWeight.w800)),
                                       ),
                                       IconButton(
@@ -102,7 +102,7 @@ class CartPage extends StatelessWidget {
                                   if (item.selectedOptions.isNotEmpty)
                                     Text(item.selectedOptions.join(' · '),
                                         style: const TextStyle(
-                                            color: Color(0xFF8D7667),
+                                            color: Color(0xFFB8A99B),
                                             fontSize: 11)),
                                   const SizedBox(height: 8),
                                   Row(
@@ -130,7 +130,7 @@ class CartPage extends StatelessWidget {
                                       const Spacer(),
                                       Text('${item.total.toStringAsFixed(2)} ₺',
                                           style: const TextStyle(
-                                              color: Color(0xFF4A2B20),
+                                              color: Color(0xFFF7F0E8),
                                               fontWeight: FontWeight.w900)),
                                     ],
                                   ),
@@ -147,21 +147,21 @@ class CartPage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: const Color(0xFF191411),
                     border: Border(
-                        top: BorderSide(color: Color(0xFFF0E5D8))),
+                        top: BorderSide(color: Color(0xFF3B281B))),
                   ),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           const Text('Ara toplam',
-                              style: TextStyle(color: Color(0xFF8D7667))),
+                              style: TextStyle(color: Color(0xFFB8A99B))),
                           const Spacer(),
                           Text(
                             '${CartController.subtotal.toStringAsFixed(2)} ₺',
                             style: const TextStyle(
-                                color: Color(0xFF4A2B20),
+                                color: Color(0xFFF7F0E8),
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900),
                           ),
