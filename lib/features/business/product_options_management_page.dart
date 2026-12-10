@@ -450,7 +450,7 @@ class _ProductOptionsManagementPageState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.tune,
-                          size: 48, color: Color(0xFFD58A3A)),
+                          size: 48, color: Color(0xFFC85A4A)),
                       const SizedBox(height: 12),
                       const Text('Bu üründe henüz seçenek yok.'),
                       const SizedBox(height: 12),
@@ -478,13 +478,13 @@ class _ProductOptionsManagementPageState
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFF3A251F),
                     ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
                     'Müşterinin sipariş sırasında seçebileceği malzeme ve ekstraları yönet.',
-                    style: TextStyle(color: Color(0xFF8D7667)),
+                    style: TextStyle(color: Color(0xFF806A60)),
                   ),
                   const SizedBox(height: 16),
                   ...groups.map((group) {
@@ -504,7 +504,7 @@ class _ProductOptionsManagementPageState
                                     group['title'] as String,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w900,
-                                      color: Color(0xFF4A2B20),
+                                      color: Color(0xFF3A251F),
                                     ),
                                   ),
                                 ),
@@ -523,7 +523,7 @@ class _ProductOptionsManagementPageState
                             Text(
                               'En az ${group['min_select']} · En fazla ${group['max_select']} seçim',
                               style: const TextStyle(
-                                color: Color(0xFF8D7667),
+                                color: Color(0xFF806A60),
                                 fontSize: 12,
                               ),
                             ),
