@@ -98,7 +98,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                       point: _point,
                       width: 48,
                       height: 56,
-                      child: const Icon(Icons.location_pin, color: Color(0xFFC85A4A), size: 48),
+                      child: const Icon(Icons.location_pin, color: Color(0xFF7B3F63), size: 48),
                     ),
                   ]),
                   const RichAttributionWidget(
@@ -110,7 +110,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
           ),
           const SizedBox(height: 8),
           Row(children: [
-            const Icon(Icons.my_location, color: Color(0xFFC85A4A), size: 18),
+            const Icon(Icons.my_location, color: Color(0xFF7B3F63), size: 18),
             const SizedBox(width: 6),
             Expanded(child: Text(
               '${_point.latitude.toStringAsFixed(6)}, ${_point.longitude.toStringAsFixed(6)}',
