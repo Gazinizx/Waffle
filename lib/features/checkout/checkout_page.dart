@@ -81,7 +81,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .single(),
       Backend.client
           .from('delivery_zones')
-          .select('city,district,neighborhoods,radius_km,delivery_fee,minimum_order')
+          .select('city,district,neighborhoods,radius_km,estimated_delivery_minutes,delivery_fee,minimum_order')
           .eq('business_id', businessId)
           .eq('is_active', true)
           .order('city'),
@@ -543,6 +543,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       const Text('Bu adresin harita konumu eksik. Adreslerini düzenleyip konum seç.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
                     if (zone == null)
                       const Text('Bu adres mahalle ve kilometre sınırına göre teslimat dışında.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
+                    if (zone != null)
+                      Text('Tahmini teslimat: ${zone.estimatedDeliveryMinutes} dakika',
+                          style: const TextStyle(color: Color(0xFF4C956C), fontSize: 12, fontWeight: FontWeight.w700)),
                   ],
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
@@ -766,6 +769,7 @@ class _DeliveryZone {
     required this.deliveryFee,
     required this.minimumOrder,
     required this.radiusKm,
+    required this.estimatedDeliveryMinutes,
   });
   final String city;
   final String district;
@@ -773,6 +777,7 @@ class _DeliveryZone {
   final double deliveryFee;
   final double minimumOrder;
   final double radiusKm;
+  final int estimatedDeliveryMinutes;
   String get key => '${city.trim().toLowerCase()}|${district.trim().toLowerCase()}';
   bool allowsNeighborhood(String? value) =>
       value != null &&
@@ -786,6 +791,7 @@ class _DeliveryZone {
         deliveryFee: (json['delivery_fee'] as num).toDouble(),
         minimumOrder: (json['minimum_order'] as num).toDouble(),
         radiusKm: (json['radius_km'] as num).toDouble(),
+        estimatedDeliveryMinutes: json['estimated_delivery_minutes'] as int,
       );
 }
 
