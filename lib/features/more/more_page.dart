@@ -132,7 +132,7 @@ class _MorePageState extends State<MorePage> {
             Row(children: [
               const Expanded(child: Text('Aktif kampanyalar', style: TextStyle(
                 color: Color(0xFF25213A), fontSize: 18, fontWeight: FontWeight.w900))),
-              if (!snapshot.hasError && !snapshot.isLoading)
+              if (!snapshot.hasError && snapshot.connectionState != ConnectionState.waiting)
                 Text('${campaigns.length} fırsat', style: const TextStyle(
                   color: Color(0xFFD94C68), fontSize: 11, fontWeight: FontWeight.w800)),
             ]),
