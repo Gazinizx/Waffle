@@ -46,7 +46,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
           .eq('is_available', true)
           .order('sort_order'),
       Backend.client.from('business_rating_summary').select('average_rating,rating_count').eq('business_id', widget.business.id).maybeSingle(),
-      Backend.client.from('business_reviews').select('rating,comment,created_at').eq('business_id', widget.business.id).order('created_at', ascending: false).limit(3),
+      Backend.client.from('business_public_reviews').select('rating,comment,created_at').eq('business_id', widget.business.id).order('created_at', ascending: false).limit(3),
     ]);
     return _StoreData(
       categories: (result[0] as List)
