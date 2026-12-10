@@ -44,7 +44,7 @@ class _MorePageState extends State<MorePage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF17110D),
+      backgroundColor: const Color(0xFFFFFDF9),
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -54,18 +54,18 @@ class _MorePageState extends State<MorePage> {
             children: [
               const Text('Kampanyalar',
                   style: TextStyle(
-                      color: Color(0xFFFFF4E8),
+                      color: Color(0xFF3A251F),
                       fontWeight: FontWeight.w900,
                       fontSize: 20)),
               const SizedBox(height: 14),
               if (campaigns.isEmpty)
                 const Text('Şu anda aktif kampanya bulunmuyor.',
-                    style: TextStyle(color: Color(0xFFB8A99B))),
+                    style: TextStyle(color: Color(0xFF806A60))),
               for (final item in campaigns)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.local_offer_rounded,
-                        color: Color(0xFFFF9818)),
+                        color: Color(0xFFC85A4A)),
                     title: Text(item['title'] as String),
                     subtitle: Text(item['description'] as String? ?? ''),
                   ),
@@ -81,12 +81,12 @@ class _MorePageState extends State<MorePage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF17110D),
+        backgroundColor: const Color(0xFFFFFDF9),
         title: Text(title,
             style: const TextStyle(
-                color: Color(0xFFFFF4E8), fontWeight: FontWeight.w900)),
+                color: Color(0xFF3A251F), fontWeight: FontWeight.w900)),
         content: Text(body,
-            style: const TextStyle(color: Color(0xFFB8A99B), height: 1.45)),
+            style: const TextStyle(color: Color(0xFF806A60), height: 1.45)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -108,16 +108,16 @@ class _MorePageState extends State<MorePage> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF3A1A08), Color(0xFF120B07)],
+                  colors: [Color(0xFF8D5A45), Color(0xFFFFF1E7)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFFFF9818).withValues(alpha: 0.6)),
+                border: Border.all(color: const Color(0xFFC85A4A).withValues(alpha: 0.6)),
               ),
               child: const Row(
                 children: [
                   Icon(Icons.icecream_rounded,
-                      size: 42, color: Color(0xFFFF9818)),
+                      size: 42, color: Color(0xFFC85A4A)),
                   SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -125,11 +125,11 @@ class _MorePageState extends State<MorePage> {
                       children: [
                         Text('Wafflecım',
                             style: TextStyle(
-                                color: Color(0xFFFFF4E8),
+                                color: Color(0xFF3A251F),
                                 fontSize: 21,
                                 fontWeight: FontWeight.w900)),
                         Text('Tatlı mutluluk, bir dokunuş uzağında.',
-                            style: TextStyle(color: Color(0xFFB8A99B))),
+                            style: TextStyle(color: Color(0xFF806A60))),
                       ],
                     ),
                   ),
@@ -202,14 +202,14 @@ class _MoreTile extends StatelessWidget {
         child: Card(
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-            leading: Icon(icon, color: const Color(0xFFFF9818), size: 23),
+            leading: Icon(icon, color: const Color(0xFFC85A4A), size: 23),
             title: Text(title,
                 style: const TextStyle(
-                    color: Color(0xFFFFF4E8), fontWeight: FontWeight.w700)),
+                    color: Color(0xFF3A251F), fontWeight: FontWeight.w700)),
             subtitle: Text(subtitle,
-                style: const TextStyle(color: Color(0xFFB8A99B), fontSize: 11)),
+                style: const TextStyle(color: Color(0xFF806A60), fontSize: 11)),
             trailing: const Icon(Icons.chevron_right_rounded,
-                color: Color(0xFFB8A99B)),
+                color: Color(0xFF806A60)),
             onTap: onTap,
           ),
         ),
