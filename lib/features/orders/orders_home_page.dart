@@ -356,6 +356,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               color: Color(0xFFB8A99B), fontSize: 12)),
                       const SizedBox(height: 10),
                       _OrderStatus(status: order['status'] as String),
+                      const SizedBox(height: 16),
+                      _OrderProgress(status: order['status'] as String),
                       const SizedBox(height: 12),
                       Text(dateLabel,
                           style: const TextStyle(
@@ -477,6 +479,117 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           );
         },
       ),
+    );
+  }
+}
+
+class _OrderProgress extends StatelessWidget {
+  const _OrderProgress({required this.status});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    const stages = <String>[
+      'pending',
+      'accepted',
+      'preparing',
+      'out_for_delivery',
+      'completed',
+    ];
+    const labels = <String>[
+      'Alındı',
+      'Onaylandı',
+      'Hazırlanıyor',
+      'Yolda',
+      'Teslim edildi',
+    ];
+    final cancelled = status == 'cancelled' || status == 'rejected';
+    final current = stages.indexOf(status);
+    final activeIndex = current >= 0
+        ? current
+        : status == 'ready_for_pickup'
+            ? 2
+            : status == 'completed'
+                ? 4
+                : 0;
+
+    if (cancelled) {
+      return Row(
+        children: [
+          const Icon(Icons.cancel_rounded, color: Color(0xFFE05B52), size: 20),
+          const SizedBox(width: 8),
+          Text(
+            status == 'cancelled' ? 'Sipariş iptal edildi' : 'Sipariş reddedildi',
+            style: const TextStyle(
+              color: Color(0xFFE88880),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        Row(
+          children: List.generate(stages.length, (index) {
+            final done = index <= activeIndex;
+            return Expanded(
+              child: Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: done
+                          ? const Color(0xFFFF9818)
+                          : const Color(0xFF35251A),
+                    ),
+                    child: Icon(
+                      index < activeIndex ? Icons.check : Icons.circle,
+                      size: index < activeIndex ? 14 : 8,
+                      color: done ? const Color(0xFF120B06) : const Color(0xFF8C7768),
+                    ),
+                  ),
+                  if (index < stages.length - 1)
+                    Expanded(
+                      child: Container(
+                        height: 2,
+                        color: index < activeIndex
+                            ? const Color(0xFFFF9818)
+                            : const Color(0xFF35251A),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 7),
+        Row(
+          children: List.generate(labels.length, (index) {
+            final selected = index == activeIndex;
+            return Expanded(
+              child: Text(
+                labels[index],
+                textAlign: index == 0
+                    ? TextAlign.left
+                    : index == labels.length - 1
+                        ? TextAlign.right
+                        : TextAlign.center,
+                style: TextStyle(
+                  color: selected
+                      ? const Color(0xFFFFB04D)
+                      : const Color(0xFF9F8C7E),
+                  fontSize: 9,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 }
