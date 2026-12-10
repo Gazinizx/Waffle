@@ -242,27 +242,27 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
       if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF17110D),
+        backgroundColor: const Color(0xFFFFFDF9),
         builder: (sheetContext) => SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(18),
             children: [
               const Text('Değerlendirmelerim',
-                  style: TextStyle(color: Color(0xFFFFF4E8),
+                  style: TextStyle(color: Color(0xFF3A251F),
                       fontSize: 20, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
               if (rows.isEmpty)
                 const Text('Henüz değerlendirme yapmadın.',
-                    style: TextStyle(color: Color(0xFFB8A99B))),
+                    style: TextStyle(color: Color(0xFF806A60))),
               for (final row in rows)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.star_rounded,
-                        color: Color(0xFFFF9818)),
+                        color: Color(0xFFC85A4A)),
                     title: Text((row['businesses'] as Map?)?['name'] as String? ?? 'İşletme'),
                     subtitle: Text(row['comment'] as String? ?? 'Yorum eklenmedi'),
                     trailing: Text('${row['rating']}/5',
-                        style: const TextStyle(color: Color(0xFFFF9818),
+                        style: const TextStyle(color: Color(0xFFC85A4A),
                             fontWeight: FontWeight.w900)),
                   ),
                 ),
@@ -281,7 +281,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF17110D),
+        backgroundColor: const Color(0xFFFFFDF9),
         title: const Text('Bildirim ayarları'),
         content: const Text(
           'Sipariş durumuyla ilgili bildirimler cihazında açık olduğu sürece gönderilir. Bildirim iznini telefonunun uygulama ayarlarından yönetebilirsin.',
@@ -312,7 +312,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.person_outline,
-                      color: Color(0xFFD58A3A), size: 54),
+                      color: Color(0xFFC85A4A), size: 54),
                   const SizedBox(height: 14),
                   const Text(
                     'Wafflecım’a hoş geldin',
@@ -326,7 +326,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                   const Text(
                     'Siparişlerini takip etmek ve puan kazanmak için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFB8A99B), height: 1.4),
+                    style: TextStyle(color: Color(0xFF806A60), height: 1.4),
                   ),
                   const SizedBox(height: 18),
                   SizedBox(
@@ -354,7 +354,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
               children: [
                 CircleAvatar(
                   radius: 27,
-                  backgroundColor: const Color(0xFF21130B),
+                  backgroundColor: const Color(0xFFFFF1E7),
                   backgroundImage: avatarUrl == null || avatarUrl.isEmpty
                       ? null
                       : NetworkImage(avatarUrl),
@@ -379,7 +379,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       Text(
                         user.email ?? '',
                         style: const TextStyle(
-                          color: Color(0xFFB8A99B),
+                          color: Color(0xFF806A60),
                           fontSize: 12,
                         ),
                       ),
@@ -413,7 +413,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                     child: Card(
                       child: ListTile(
                         leading: const Icon(Icons.store_mall_directory_outlined,
-                            color: Color(0xFFD58A3A)),
+                            color: Color(0xFFC85A4A)),
                         title: Text(business['name'] as String),
                         subtitle: Text(business['is_owner'] == true ? 'Siparişler, ürünler ve işletme ayarları' : 'Çalışan paneli · Sipariş yönetimi'),
                         trailing: const Icon(Icons.chevron_right),
@@ -438,7 +438,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           padding: EdgeInsets.only(left: 4, bottom: 9),
           child: Text('HESABIM',
               style: TextStyle(
-                  color: Color(0xFFFF9818),
+                  color: Color(0xFFC85A4A),
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.2)),
@@ -523,13 +523,13 @@ class _ProfileMenuTile extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 8),
         child: Card(
           child: ListTile(
-            leading: Icon(icon, color: const Color(0xFFFF9818)),
+            leading: Icon(icon, color: const Color(0xFFC85A4A)),
             title: Text(title,
                 style: const TextStyle(
-                    color: Color(0xFFFFF4E8),
+                    color: Color(0xFF3A251F),
                     fontWeight: FontWeight.w700)),
             trailing: const Icon(Icons.chevron_right_rounded,
-                color: Color(0xFFB8A99B)),
+                color: Color(0xFF806A60)),
             onTap: onTap,
           ),
         ),
