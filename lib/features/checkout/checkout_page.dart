@@ -391,10 +391,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.storefront_outlined,
-                        color: Color(0xFFD58A3A)),
+                        color: Color(0xFFC85A4A)),
                     title: Text(data.businessName,
                         style: const TextStyle(
-                            color: Color(0xFF4A2B20),
+                            color: Color(0xFF3A251F),
                             fontWeight: FontWeight.w800)),
                     subtitle: const Text('Tek işletmeden sipariş'),
                   ),
@@ -402,7 +402,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const SizedBox(height: 14),
                 const Text('Teslim alma yöntemi',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
@@ -425,7 +425,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const SizedBox(height: 18),
                 const Text('İletişim bilgileri',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 9),
                 TextFormField(
@@ -457,7 +457,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   const SizedBox(height: 18),
                   const Text('Teslimat adresi',
                       style: TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFF3A251F),
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 9),
                   if (data.addresses.isNotEmpty) ...[
@@ -532,7 +532,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const SizedBox(height: 18),
                 const Text('Kupon kodun var mı?',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 Row(
@@ -578,7 +578,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         color: _validatedCouponCode ==
                                 _couponCode.text.trim().toUpperCase()
                             ? const Color(0xFF4C956C)
-                            : const Color(0xFFD58A3A),
+                            : const Color(0xFFC85A4A),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -590,12 +590,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   const SizedBox(height: 18),
                   const Text('Wafflecım Club puanlarını kullan',
                       style: TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFF3A251F),
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 5),
                   Text(
                     'Kullanılabilir puanın: ' + data.availablePoints.toString(),
-                    style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12),
+                    style: const TextStyle(color: Color(0xFF806A60), fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -663,7 +663,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           Text(
                             'Minimum sipariş: ${minimum.toStringAsFixed(2)} ₺',
                             style: const TextStyle(
-                                color: Color(0xFF8D7667), fontSize: 11),
+                                color: Color(0xFF806A60), fontSize: 11),
                           ),
                         ],
                       ],
@@ -674,7 +674,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const Card(
                   child: ListTile(
                     leading: Icon(Icons.payments_outlined,
-                        color: Color(0xFFD58A3A)),
+                        color: Color(0xFFC85A4A)),
                     title: Text('Kapıda / teslim alırken nakit ödeme'),
                     subtitle: Text('İlk sürümde yalnızca nakit ödeme kabul edilir.'),
                   ),
@@ -762,14 +762,14 @@ class _PriceRow extends StatelessWidget {
           Text(label,
               style: TextStyle(
                   color: emphasize
-                      ? const Color(0xFF4A2B20)
-                      : const Color(0xFF8D7667),
+                      ? const Color(0xFF3A251F)
+                      : const Color(0xFF806A60),
                   fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
           const Spacer(),
           Text(
             '${value.toStringAsFixed(2)} ₺',
             style: TextStyle(
-                color: const Color(0xFF4A2B20),
+                color: const Color(0xFF3A251F),
                 fontSize: emphasize ? 20 : 14,
                 fontWeight: emphasize ? FontWeight.w900 : FontWeight.w700),
           ),
@@ -799,7 +799,7 @@ class OrderSuccessPage extends StatelessWidget {
                   const SizedBox(height: 18),
                   const Text('Siparişin alındı!',
                       style: TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFF3A251F),
                           fontSize: 25,
                           fontWeight: FontWeight.w900)),
                   const SizedBox(height: 8),
@@ -809,7 +809,7 @@ class OrderSuccessPage extends StatelessWidget {
                         : 'Sipariş numaran: #$orderNumber',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        color: Color(0xFF8D7667), height: 1.5),
+                        color: Color(0xFF806A60), height: 1.5),
                   ),
                   if (couponDiscount > 0) ...[
                     const SizedBox(height: 8),
