@@ -2,20 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wafflecim/main.dart';
 
 void main() {
-  testWidgets('customer app opens on the discover tab', (tester) async {
+  testWidgets('customer navigation exposes the five primary sections',
+      (tester) async {
     await tester.pumpWidget(const WafflecimApp());
 
     expect(find.text('Wafflecım'), findsOneWidget);
     expect(find.text('Ne yemek istersin?'), findsOneWidget);
-    expect(find.text('Siparişlerim'), findsOneWidget);
+    expect(find.text('Ana Sayfa'), findsOneWidget);
+    expect(find.text('Ara'), findsOneWidget);
+    expect(find.text('Sepetim'), findsOneWidget);
+    expect(find.text('Siparişler'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
 
-    await tester.tap(find.text('Wafflecım Club').first);
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Ara').last);
+    await tester.pumpAndSettle();
 
-    expect(find.text('Wafflecım Club'), findsWidgets);
-    expect(
-      find.textContaining('Tamamlanan siparişlerinden puan kazan'),
-      findsOneWidget,
-    );
+    expect(find.text('İşletme ve ürün ara'), findsOneWidget);
+    expect(find.text('Waffle, çikolata, işletme adı...'), findsOneWidget);
   });
 }
