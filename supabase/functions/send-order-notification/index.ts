@@ -75,7 +75,6 @@ const statusText: Record<string, { title: string; body: string }> = {
   accepted: { title: "Siparişin onaylandı", body: "İşletme siparişini kabul etti." },
   rejected: { title: "Siparişin reddedildi", body: "İşletme siparişini kabul edemedi." },
   preparing: { title: "Siparişin hazırlanıyor", body: "Waffle keyfin için hazırlık başladı." },
-  ready_for_pickup: { title: "Siparişin hazır", body: "Gel-al siparişini işletmeden teslim alabilirsin." },
   out_for_delivery: { title: "Siparişin yola çıktı", body: "Siparişin adresine doğru geliyor." },
   completed: { title: "Sipariş tamamlandı", body: "Afiyet olsun! Puanların hesabına işlendi." },
   cancelled: { title: "Sipariş iptal edildi", body: "Siparişin iptal edildi." },
@@ -132,31 +131,22 @@ Deno.serve(async (request: Request) => {
 
     const callerId = userData.user.id;
     const isCustomer = order.customer_id === callerId;
-    const { data: membership } = await admin
-      .from("business_members")
-      .select("user_id")
-      .eq("business_id", order.business_id)
-      .eq("user_id", callerId)
-      .maybeSingle();
-    const isBusinessMember = business.owner_id === callerId || !!membership;
-
     let recipientIds: string[] = [];
     let notification: { title: string; body: string };
 
     if (event === "created") {
       if (!isCustomer || order.status !== "pending") return jsonResponse({ error: "Forbidden" }, 403);
-      const { data: staff } = await admin
-        .from("business_members")
-        .select("user_id")
-        .eq("business_id", order.business_id)
-        .eq("role", "staff");
-      recipientIds = [business.owner_id, ...(staff ?? []).map((row) => row.user_id)];
+      // Wafflecım has only customer and business-owner roles.
+      recipientIds = [business.owner_id];
       notification = {
         title: "Yeni sipariş geldi",
         body: "#" + String(order.order_number) + " numaralı yeni siparişin var.",
       };
     } else {
-      if (!isBusinessMember || event !== order.status) return jsonResponse({ error: "Forbidden" }, 403);
+      // Only the business owner may notify a customer about an order status change.
+      if (business.owner_id !== callerId || event !== order.status) {
+        return jsonResponse({ error: "Forbidden" }, 403);
+      }
       recipientIds = [order.customer_id];
       notification = statusText[event] ?? {
         title: "Siparişin güncellendi",
