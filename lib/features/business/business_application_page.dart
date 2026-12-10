@@ -82,7 +82,7 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
             const Text(
               'Wafflecım’da yerini al',
               style: TextStyle(
-                color: Color(0xFF3A251F),
+                color: Color(0xFF302333),
                 fontSize: 23,
                 fontWeight: FontWeight.w900,
               ),
@@ -90,7 +90,7 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
             const SizedBox(height: 8),
             const Text(
               'Başvurun platform ekibi tarafından incelenir. Onaylandıktan sonra mağazan yayına alınır.',
-              style: TextStyle(color: Color(0xFF806A60), height: 1.5),
+              style: TextStyle(color: Color(0xFF786B79), height: 1.5),
             ),
             const SizedBox(height: 20),
             _field(_name, 'İşletme adı', Icons.storefront_outlined),
