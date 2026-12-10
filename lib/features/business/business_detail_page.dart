@@ -102,6 +102,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
           }
 
           final data = snapshot.data!;
+          final reviewCount = data.rating?['rating_count'] ?? data.reviews.length;
           final products = _categoryId == null
               ? data.products
               : data.products
@@ -229,14 +230,14 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                         children: [
                           Row(children: [
                             const Expanded(child: Text('Müşteri yorumları', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF25213A)))),
-                            Text('${data.rating?['rating_count'] ?? data.reviews.length} değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766F7E))),
+                            Text('$reviewCount değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766F7E))),
                           ]),
                           const SizedBox(height: 9),
                           ...data.reviews.map((review) {
                             final rating = (review['rating'] as num).toInt();
                             final comment = (review['comment'] as String? ?? '').trim();
                             final date = DateTime.tryParse(review['created_at'] as String)?.toLocal();
-                            final dateLabel = date == null ? '' : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+                            final dateLabel = date == null ? '' : '${date.day}.${date.month}.${date.year}';
                             return Container(
                               margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.all(13),
