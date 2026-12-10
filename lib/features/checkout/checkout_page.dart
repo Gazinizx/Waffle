@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
+import '../addresses/address_book_page.dart';
 import '../../core/cart_controller.dart';
 
 class CheckoutPage extends StatefulWidget {
@@ -46,7 +47,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         _phone.text = saved['phone'] as String;
         _address.text = saved['address_line'] as String;
         final savedZoneKey = '${saved['city']}|${saved['district']}';
-        _zoneKey = data.zones.any((zone) => zone.key == savedZoneKey)
+        _zoneKey = data.zones.any((zone) => zone.key == savedZoneKey && zone.allowsNeighborhood(saved['neighborhood'] as String?))
             ? savedZoneKey
             : null;
       }
@@ -88,7 +89,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .single(),
       Backend.client
           .from('delivery_zones')
-          .select('city,district,delivery_fee,minimum_order')
+          .select('city,district,neighborhoods,delivery_fee,minimum_order')
           .eq('business_id', businessId)
           .eq('is_active', true)
           .order('city'),
@@ -105,7 +106,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .maybeSingle(),
       Backend.client
           .from('customer_addresses')
-          .select('id,label,recipient_name,phone,city,district,address_line,is_default')
+          .select('id,label,recipient_name,phone,city,district,neighborhood,address_line,latitude,longitude,is_default')
           .eq('user_id', user.id)
           .order('is_default', ascending: false)
           .order('created_at', ascending: false),
@@ -152,11 +153,45 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  _DeliveryZone? _selectedZone(_CheckoutData data) {
-    for (final zone in data.zones) {
-      if (zone.key == _zoneKey) return zone;
+  Map<String, dynamic>? _selectedAddress(_CheckoutData data) {
+    for (final address in data.addresses) {
+      if (address['id'] == _selectedAddressId) return address;
     }
     return null;
+  }
+
+  _DeliveryZone? _selectedZone(_CheckoutData data) {
+    final address = _selectedAddress(data);
+    if (address == null) return null;
+    for (final zone in data.zones) {
+      if (zone.key == '${address['city']}|${address['district']}' &&
+          zone.allowsNeighborhood(address['neighborhood'] as String?)) return zone;
+    }
+    return null;
+  }
+
+  Future<void> _openAddressBook() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressBookPage()));
+    if (!mounted) return;
+    final fresh = await _loadData();
+    final selected = fresh.addresses.firstWhere(
+      (address) => address['id'] == _selectedAddressId,
+      orElse: () => fresh.addresses.firstWhere(
+        (address) => address['is_default'] == true,
+        orElse: () => fresh.addresses.isEmpty ? <String, dynamic>{} : fresh.addresses.first,
+      ),
+    );
+    setState(() {
+      _dataFuture = Future.value(fresh);
+      _selectedAddressId = selected.isEmpty ? null : selected['id'] as String?;
+      if (selected.isNotEmpty) {
+        _name.text = selected['recipient_name'] as String? ?? '';
+        _phone.text = selected['phone'] as String? ?? '';
+        _address.text = selected['address_line'] as String? ?? '';
+        final key = '${selected['city']}|${selected['district']}';
+        _zoneKey = fresh.zones.any((zone) => zone.key == key && zone.allowsNeighborhood(selected['neighborhood'] as String?)) ? key : null;
+      }
+    });
   }
 
   double _minimumOrder(_CheckoutData data) {
@@ -234,7 +269,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final user = Backend.client.auth.currentUser;
     if (user == null) return;
 
+    final selectedAddress = _fulfillment == 'delivery' ? _selectedAddress(data) : null;
     final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
+    if (_fulfillment == 'delivery' && (selectedAddress == null || selectedAddress['latitude'] == null || selectedAddress['longitude'] == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sipariş vermeden önce harita konumlu kayıtlı bir adres seçmelisin.')),
+      );
+      return;
+    }
     if (_fulfillment == 'delivery' && zone == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Teslimat bölgesi seçmelisin.')),
@@ -273,6 +315,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         'p_delivery_district': zone?.district,
         'p_delivery_address':
             _fulfillment == 'delivery' ? _address.text.trim() : null,
+        'p_address_id': _fulfillment == 'delivery' ? _selectedAddressId : null,
         'p_customer_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
         'p_redeem_points': _effectiveRedeemPoints(data),
         'p_coupon_code': _couponCode.text.trim().isEmpty ? null : _couponCode.text.trim(),
@@ -467,7 +510,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       decoration: const InputDecoration(labelText: 'Kayıtlı adres seç', border: OutlineInputBorder(), prefixIcon: Icon(Icons.bookmark_outline)),
                       items: data.addresses.map((item) => DropdownMenuItem<String>(
                         value: item['id'] as String,
-                        child: Text('${item['label']} · ${item['city']}/${item['district']}', overflow: TextOverflow.ellipsis),
+                        child: Text('${item['label']} · ${item['city']}/${item['district']}/${item['neighborhood']}', overflow: TextOverflow.ellipsis),
                       )).toList(),
                       onChanged: (id) {
                         final selectedRows = data.addresses.where((item) => item['id'] == id);
@@ -479,7 +522,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             _phone.text = selected['phone'] as String;
                             _address.text = selected['address_line'] as String;
                             final selectedZoneKey = '${selected['city']}|${selected['district']}';
-                            _zoneKey = data.zones.any((zone) => zone.key == selectedZoneKey)
+                            _zoneKey = data.zones.any((zone) => zone.key == selectedZoneKey && zone.allowsNeighborhood(selected['neighborhood'] as String?))
                                 ? selectedZoneKey
                                 : null;
                           }
@@ -488,36 +531,35 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  DropdownButtonFormField<String>(
-                    key: ValueKey(_zoneKey),
-                    initialValue: _zoneKey,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'İl / ilçe',
-                        border: OutlineInputBorder()),
-                    items: data.zones
-                        .map((item) => DropdownMenuItem(
-                              value: item.key,
-                              child: Text('${item.city} / ${item.district}'),
-                            ))
-                        .toList(),
-                    onChanged: (value) => setState(() => _zoneKey = value),
-                    validator: (value) =>
-                        value == null ? 'Teslimat bölgesi seç' : null,
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: _address,
-                    maxLines: 3,
-                    decoration: const InputDecoration(
-                        labelText: 'Açık adres',
-                        alignLabelWithHint: true,
+                  if (data.addresses.isEmpty)
+                    const Text('Henüz kayıtlı adresin yok. Sipariş için önce adres eklemelisin.', style: TextStyle(color: Color(0xFFC85A4A)))
+                  else if (_selectedAddress(data) != null) ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _address,
+                      readOnly: true,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Kayıtlı teslimat adresi',
                         border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.location_on_outlined)),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'Açık adres gerekli'
-                            : null,
+                        prefixIcon: Icon(Icons.location_on_outlined),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${_selectedAddress(data)!['city']} / ${_selectedAddress(data)!['district']} / ${_selectedAddress(data)!['neighborhood']}',
+                      style: const TextStyle(color: Color(0xFF806A60), fontSize: 12),
+                    ),
+                    if (_selectedAddress(data)!['latitude'] == null)
+                      const Text('Bu adresin harita konumu eksik. Adreslerini düzenleyip konum seç.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
+                    if (zone == null)
+                      const Text('Bu adres işletmenin açık teslimat bölgelerinde değil.', style: TextStyle(color: Color(0xFFC85A4A), fontSize: 12)),
+                  ],
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _openAddressBook,
+                    icon: const Icon(Icons.edit_location_alt_outlined),
+                    label: Text(data.addresses.isEmpty ? 'Teslimat adresi ekle' : 'Adreslerimi yönet / değiştir'),
                   ),
                 ],
                 const SizedBox(height: 18),
@@ -729,18 +771,22 @@ class _DeliveryZone {
   const _DeliveryZone({
     required this.city,
     required this.district,
+    required this.neighborhoods,
     required this.deliveryFee,
     required this.minimumOrder,
   });
   final String city;
   final String district;
+  final List<String> neighborhoods;
   final double deliveryFee;
   final double minimumOrder;
   String get key => '$city|$district';
+  bool allowsNeighborhood(String? value) => neighborhoods.isEmpty || neighborhoods.any((item) => item.toLowerCase().trim() == (value ?? '').toLowerCase().trim());
 
   factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
         city: json['city'] as String,
         district: json['district'] as String,
+        neighborhoods: (json['neighborhoods'] as List? ?? const []).map((item) => item.toString()).toList(),
         deliveryFee: (json['delivery_fee'] as num).toDouble(),
         minimumOrder: (json['minimum_order'] as num).toDouble(),
       );
