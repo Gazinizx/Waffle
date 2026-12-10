@@ -96,7 +96,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
               )
             : Icon(
                 _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: const Color(0xFF7B3F63),
+                color: const Color(0xFFF05A5F),
               ),
       );
 }
