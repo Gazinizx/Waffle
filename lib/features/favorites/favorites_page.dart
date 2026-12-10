@@ -1,0 +1,242 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/backend.dart';
+import '../business/business_detail_page.dart';
+import '../../data/models/business.dart';
+
+class FavoritesPage extends StatefulWidget {
+  const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  late Future<List<Map<String, dynamic>>> _favoritesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _favoritesFuture = _loadFavorites();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadFavorites() async {
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return [];
+    final saved = await Backend.client
+        .from('customer_favorites')
+        .select('product_id,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false);
+    final ids = saved.map((row) => row['product_id'] as String).toList();
+    if (ids.isEmpty) return [];
+    final products = await Backend.client
+        .from('products')
+        .select('id,name,description,image_url,price,business_id')
+        .inFilter('id', ids)
+        .eq('is_available', true);
+    final businessIds = products.map((row) => row['business_id'] as String).toSet().toList();
+    final businesses = businessIds.isEmpty
+        ? <Map<String, dynamic>>[]
+        : await Backend.client
+            .from('businesses')
+            .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
+            .inFilter('id', businessIds)
+            .eq('status', 'active');
+    final byBusiness = <String, Map<String, dynamic>>{
+      for (final row in businesses) row['id'] as String: Map<String, dynamic>.from(row),
+    };
+    final byProduct = <String, Map<String, dynamic>>{
+      for (final row in products)
+        row['id'] as String: <String, dynamic>{
+          ...Map<String, dynamic>.from(row),
+          'business': byBusiness[row['business_id']],
+        },
+    };
+    return ids.where(byProduct.containsKey).map((id) => byProduct[id]!).toList();
+  }
+
+  Future<void> _remove(String productId) async {
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return;
+    await Backend.client
+        .from('customer_favorites')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('product_id', productId);
+    if (mounted) setState(() => _favoritesFuture = _loadFavorites());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Backend.client.auth.currentUser;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Favorilerim'),
+        actions: [
+          IconButton(
+            tooltip: 'Yenile',
+            onPressed: () => setState(() => _favoritesFuture = _loadFavorites()),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      body: user == null
+          ? const _FavoritesMessage(
+              icon: Icons.favorite_border_rounded,
+              title: 'Favorilerini görmek için giriş yap',
+              message: 'Beğendiğin ürünleri hesabına kaydet, sonra kolayca bul.',
+            )
+          : FutureBuilder<List<Map<String, dynamic>>>(
+              future: _favoritesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return const _FavoritesMessage(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Favoriler yüklenemedi',
+                    message: 'Bağlantını kontrol edip yeniden deneyebilirsin.',
+                  );
+                }
+                final products = snapshot.data ?? const <Map<String, dynamic>>[];
+                if (products.isEmpty) {
+                  return const _FavoritesMessage(
+                    icon: Icons.favorite_border_rounded,
+                    title: 'Henüz favorin yok',
+                    message: 'Ürün kartlarındaki kalp simgesine dokunarak favori listeni oluştur.',
+                  );
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: products.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.70,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = products[index];
+                    final image = item['image_url'] as String?;
+                    final businessData = item['business'] as Map<String, dynamic>?;
+                    return Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                image == null || image.isEmpty
+                                    ? const ColoredBox(
+                                        color: Color(0xFF21130B),
+                                        child: Icon(Icons.icecream_rounded,
+                                            color: Color(0xFFFF9818), size: 42),
+                                      )
+                                    : Image.network(image, fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const ColoredBox(
+                                          color: Color(0xFF21130B),
+                                          child: Icon(Icons.icecream_rounded,
+                                              color: Color(0xFFFF9818), size: 42),
+                                        )),
+                                Positioned(
+                                  top: 7,
+                                  right: 7,
+                                  child: Material(
+                                    color: const Color(0xCC100D0B),
+                                    shape: const CircleBorder(),
+                                    child: IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => _remove(item['id'] as String),
+                                      icon: const Icon(Icons.favorite_rounded,
+                                          color: Color(0xFFFF9818)),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(11),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item['name'] as String,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Color(0xFFFFF4E8),
+                                        fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 3),
+                                Text(businessData?['name'] as String? ?? 'Wafflecım işletmesi',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Color(0xFFB8A99B), fontSize: 11)),
+                                const SizedBox(height: 6),
+                                Text('₺${(item['price'] as num).toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        color: Color(0xFFFF9818),
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 16)),
+                                if (businessData != null)
+                                  TextButton(
+                                    onPressed: () {
+                                      final business = Business.fromJson(businessData);
+                                      Navigator.of(context).push(MaterialPageRoute(
+                                          builder: (_) => BusinessDetailPage(business: business)));
+                                    },
+                                    child: const Text('İşletmeye git'),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+    );
+  }
+}
+
+class _FavoritesMessage extends StatelessWidget {
+  const _FavoritesMessage({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(30),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: const Color(0xFFFF9818), size: 56),
+              const SizedBox(height: 16),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: Color(0xFFFFF4E8),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18)),
+              const SizedBox(height: 8),
+              Text(message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFFB8A99B), height: 1.4)),
+            ],
+          ),
+        ),
+      );
+}
