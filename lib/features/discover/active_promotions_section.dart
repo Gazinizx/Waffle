@@ -62,7 +62,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFF3A251F), Color(0xFF8D5A45)],
+                            colors: [Color(0xFF302333), Color(0xFF9A6B7C)],
                           ),
                         ),
                       ),
@@ -73,7 +73,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            const Color(0xFF2B160F).withValues(alpha: 0.82),
+                            const Color(0xFF302333).withValues(alpha: 0.82),
                           ],
                         ),
                       ),
@@ -86,7 +86,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                         children: [
                           const Text('WAFFLECIM FIRSATI',
                               style: TextStyle(
-                                  color: Color(0xFFEED0B7),
+                                  color: Color(0xFFE9D5E1),
                                   fontSize: 9,
                                   letterSpacing: 1.1,
                                   fontWeight: FontWeight.w900)),
@@ -106,7 +106,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  color: Color(0xFF3A251F), fontSize: 11),
+                                  color: Color(0xFF302333), fontSize: 11),
                             ),
                         ],
                       ),
