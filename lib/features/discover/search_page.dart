@@ -110,7 +110,7 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('İşletme ve ürün ara')),
+    appBar: AppBar(title: const Text('Keşfet')),
     body: Column(
       children: [
         Padding(
@@ -122,7 +122,7 @@ class _SearchPageState extends State<SearchPage> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
-                  hintText: 'Waffle, çikolata, işletme adı...',
+                  hintText: 'Waffle, çikolata veya işletme ara',
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                 ),
@@ -135,6 +135,24 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ]),
         ),
+        if (_results == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: ['Waffle', 'Çikolata', 'Meyveli', 'İçecek']
+                  .map((item) => ActionChip(
+                        avatar: const Icon(Icons.search_rounded, size: 15),
+                        label: Text(item),
+                        onPressed: () {
+                          _query.text = item;
+                          _search();
+                        },
+                      ))
+                  .toList(),
+            ),
+          ),
         Expanded(
           child: _results == null
               ? const Center(child: Text('Aramak istediğin kelimeyi yaz.'))
@@ -165,12 +183,42 @@ class _SearchPageState extends State<SearchPage> {
                             .join(', ');
                         return Card(
                           child: ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: Color(0xFF2A1D14),
-                              child: Icon(Icons.storefront, color: Color(0xFF9A5C2D)),
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: SizedBox(
+                                width: 58,
+                                height: 58,
+                                child: business.logoUrl == null || business.logoUrl!.isEmpty
+                                    ? const ColoredBox(
+                                        color: Color(0xFF2A1D14),
+                                        child: Icon(Icons.storefront_rounded, color: Color(0xFFFFA12B)),
+                                      )
+                                    : Image.network(
+                                        business.logoUrl!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const ColoredBox(
+                                          color: Color(0xFF2A1D14),
+                                          child: Icon(Icons.storefront_rounded, color: Color(0xFFFFA12B)),
+                                        ),
+                                      ),
+                              ),
                             ),
                             title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: Text(location.isEmpty ? 'Waffle işletmesi' : location),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(location.isEmpty ? 'Waffle işletmesi' : location),
+                                const SizedBox(height: 5),
+                                Wrap(
+                                  spacing: 5,
+                                  children: [
+                                    if (business.deliveryEnabled) const Text('• Teslimat'),
+                                    if (business.pickupEnabled) const Text('• Gel-al'),
+                                    Text('• ${business.estimatedPrepMinutes} dk'),
+                                  ],
+                                ),
+                              ],
+                            ),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute(builder: (_) => BusinessDetailPage(business: business)),
