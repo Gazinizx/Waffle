@@ -27,7 +27,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
   String? _couponValidationMessage;
-  String? _validatedCouponCode;\n  String? _selectedAddressId;
+  String? _validatedCouponCode;
+  String? _selectedAddressId;
 
   @override
   void initState() {
@@ -37,6 +38,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (!mounted) return;
       _name.text = data.profileName;
       _phone.text = data.profilePhone;
+      _selectedAddressId = data.defaultAddress?['id'] as String?;
+      if (data.defaultAddress != null) {
+        final saved = data.defaultAddress!;
+        _name.text = saved['recipient_name'] as String;
+        _phone.text = saved['phone'] as String;
+        _address.text = saved['address_line'] as String;
+        final savedZoneKey = '${saved['city']}|${saved['district']}';
+        if (data.zones.any((zone) => zone.key == savedZoneKey)) {
+          _zoneKey = savedZoneKey;
+        }
+      }
       if (!data.pickupEnabled && data.deliveryEnabled) {
         _fulfillment = 'delivery';
       }
@@ -91,6 +103,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .eq('business_id', businessId)
           .eq('customer_id', user.id)
           .maybeSingle(),
+      Backend.client
+          .from('customer_addresses')
+          .select('id,label,recipient_name,phone,city,district,address_line,is_default')
+          .eq('user_id', user.id)
+          .order('is_default', ascending: false)
+          .order('created_at', ascending: false),
     ]);
 
     final profile = results[0] as Map<String, dynamic>?;
@@ -105,6 +123,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final wallet = results[4] == null
         ? <String, dynamic>{}
         : Map<String, dynamic>.from(results[4] as Map);
+    final addresses = (results[5] as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+    final defaultRows = addresses.where((row) => row['is_default'] == true);
+    final defaultAddress = defaultRows.isEmpty ? null : defaultRows.first;
 
     final pickupEnabled = business['pickup_enabled'] as bool;
     final deliveryEnabled = business['delivery_enabled'] as bool;
@@ -123,7 +146,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
       loyaltyEnabled: loyaltySettings['is_enabled'] as bool? ?? false,
       redemptionValue:
           (loyaltySettings['redemption_value'] as num? ?? 0).toDouble(),
-      availablePoints: wallet['points_balance'] as int? ?? 0,\n      addresses: addresses,\n      defaultAddress: defaultAddress,
+      availablePoints: wallet['points_balance'] as int? ?? 0,
+      addresses: addresses,
+      defaultAddress: defaultAddress,\n      addresses: addresses,\n      defaultAddress: defaultAddress,
     );
   }
 
@@ -435,6 +460,34 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           color: Color(0xFF4A2B20),
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 9),
+                  if (data.addresses.isNotEmpty) ...[
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedAddressId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Kayıtlı adres seç', border: OutlineInputBorder(), prefixIcon: Icon(Icons.bookmark_outline)),
+                      items: data.addresses.map((item) => DropdownMenuItem<String>(
+                        value: item['id'] as String,
+                        child: Text('${item['label']} · ${item['city']}/${item['district']}', overflow: TextOverflow.ellipsis),
+                      )).toList(),
+                      onChanged: (id) {
+                        final selectedRows = data.addresses.where((item) => item['id'] == id);
+                        final selected = selectedRows.isEmpty ? null : selectedRows.first;
+                        setState(() {
+                          _selectedAddressId = id;
+                          if (selected != null) {
+                            _name.text = selected['recipient_name'] as String;
+                            _phone.text = selected['phone'] as String;
+                            _address.text = selected['address_line'] as String;
+                            final selectedZoneKey = '${selected['city']}|${selected['district']}';
+                            if (data.zones.any((zone) => zone.key == selectedZoneKey)) {
+                              _zoneKey = selectedZoneKey;
+                            }
+                          }
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   DropdownButtonFormField<String>(
                     initialValue: _zoneKey,
                     isExpanded: true,
@@ -654,6 +707,8 @@ class _CheckoutData {
     required this.loyaltyEnabled,
     required this.redemptionValue,
     required this.availablePoints,
+    required this.addresses,
+    required this.defaultAddress,
   });
   final String businessName;
   final bool pickupEnabled;
@@ -665,6 +720,8 @@ class _CheckoutData {
   final bool loyaltyEnabled;
   final double redemptionValue;
   final int availablePoints;
+  final List<Map<String, dynamic>> addresses;
+  final Map<String, dynamic>? defaultAddress;
 }
 
 class _DeliveryZone {
