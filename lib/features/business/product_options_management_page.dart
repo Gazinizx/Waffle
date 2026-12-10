@@ -417,15 +417,23 @@ class _ProductOptionsManagementPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFFFF8F1),
         appBar: AppBar(
           title: const Text('Ürün seçenekleri'),
           actions: [
             IconButton(
               onPressed: _addGroup,
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               tooltip: 'Grup ekle',
             ),
           ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _addGroup,
+          backgroundColor: const Color(0xFFC85A4A),
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Grup ekle'),
         ),
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _future,
@@ -435,35 +443,26 @@ class _ProductOptionsManagementPageState
             }
             if (snapshot.hasError) {
               return Center(
-                child: TextButton(
-                  onPressed: _reload,
-                  child: const Text('Yeniden dene'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off_outlined,
+                        size: 42, color: Color(0xFFB87961)),
+                    const SizedBox(height: 10),
+                    const Text('Seçenekler yüklenemedi.'),
+                    TextButton(
+                      onPressed: _reload,
+                      child: const Text('Yeniden dene'),
+                    ),
+                  ],
                 ),
               );
             }
             final groups = snapshot.data ?? const <Map<String, dynamic>>[];
-            if (groups.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.tune,
-                          size: 48, color: Color(0xFFC85A4A)),
-                      const SizedBox(height: 12),
-                      const Text('Bu üründe henüz seçenek yok.'),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: _addGroup,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Seçenek grubu oluştur'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
+            final choiceCount = groups.fold<int>(
+              0,
+              (total, group) => total + (group['choices'] as List).length,
+            );
             return RefreshIndicator(
               onRefresh: () async {
                 final future = _load();
@@ -471,119 +470,393 @@ class _ProductOptionsManagementPageState
                 await future;
               },
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
                 children: [
-                  Text(
-                    widget.productName,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF3A251F),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFC85A4A), Color(0xFFE3A04B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.tune_rounded,
+                                color: Colors.white, size: 20),
+                            SizedBox(width: 8),
+                            Text(
+                              'ÜRÜNÜNÜ KİŞİSELLEŞTİR',
+                              style: TextStyle(
+                                color: Color(0xFFFFF2E9),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 10,
+                                letterSpacing: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          widget.productName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 21,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Müşterinin sipariş verirken seçebileceği malzemeleri, sosları ve ekstraları belirle.',
+                          style: TextStyle(
+                            color: Color(0xFFFFF2E9),
+                            fontSize: 12,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            _OptionSummaryPill(
+                              icon: Icons.layers_outlined,
+                              label: '${groups.length} grup',
+                            ),
+                            const SizedBox(width: 8),
+                            _OptionSummaryPill(
+                              icon: Icons.checklist_rounded,
+                              label: '$choiceCount seçenek',
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Müşterinin sipariş sırasında seçebileceği malzeme ve ekstraları yönet.',
-                    style: TextStyle(color: Color(0xFF806A60)),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Seçim grupları',
+                          style: TextStyle(
+                            color: Color(0xFF3A251F),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${groups.length} grup',
+                        style: const TextStyle(
+                          color: Color(0xFF806A60),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  ...groups.map((group) {
-                    final choices =
-                        (group['choices'] as List).cast<Map<String, dynamic>>();
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Padding(
+                  const SizedBox(height: 10),
+                  if (groups.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 28,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFEEDFD4)),
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 62,
+                            height: 62,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8EDE6),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Icon(
+                              Icons.add_shopping_cart_rounded,
+                              size: 30,
+                              color: Color(0xFFC85A4A),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Henüz seçenek grubu yok',
+                            style: TextStyle(
+                              color: Color(0xFF3A251F),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          const Text(
+                            'Örneğin sos, meyve veya ekstra malzeme grubu oluşturarak müşteriye seçim sunabilirsin.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF806A60),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: _addGroup,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('İlk grubu oluştur'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    ...groups.map((group) {
+                      final choices = (group['choices'] as List)
+                          .cast<Map<String, dynamic>>();
+                      final min = group['min_select'] as int;
+                      final max = group['max_select'] as int;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(19),
+                          border: Border.all(color: const Color(0xFFEEDFD4)),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x0A3A251F),
+                              blurRadius: 12,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8EDE6),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.checklist_rounded,
+                                    color: Color(0xFFC85A4A),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(
-                                    group['title'] as String,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      color: Color(0xFF3A251F),
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () => _editGroup(group),
-                                  icon: const Icon(Icons.edit_outlined),
-                                  tooltip: 'Grubu düzenle',
-                                ),
-                                IconButton(
-                                  onPressed: () => _removeGroup(group),
-                                  icon: const Icon(Icons.link_off_outlined),
-                                  tooltip: 'Bu üründen kaldır',
-                                ),
-                              ],
-                            ),
-                            Text(
-                              'En az ${group['min_select']} · En fazla ${group['max_select']} seçim',
-                              style: const TextStyle(
-                                color: Color(0xFF806A60),
-                                fontSize: 12,
-                              ),
-                            ),
-                            const Divider(),
-                            if (choices.isEmpty)
-                              const Text('Henüz seçenek eklenmedi.'),
-                            ...choices.map((choice) => ListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  title: Text(choice['label'] as String),
-                                  subtitle: Text(
-                                    '+${(choice['extra_price'] as num).toStringAsFixed(2)} ₺',
-                                  ),
-                                  leading: Switch(
-                                    value: choice['is_available'] as bool,
-                                    onChanged: (value) =>
-                                        _setChoiceAvailability(choice, value),
-                                  ),
-                                  trailing: PopupMenuButton<String>(
-                                    tooltip: 'Seçenek işlemleri',
-                                    onSelected: (action) {
-                                      if (action == 'edit') {
-                                        _editChoice(choice);
-                                      } else if (action == 'delete') {
-                                        _removeChoice(choice);
-                                      }
-                                    },
-                                    itemBuilder: (context) => const [
-                                      PopupMenuItem(
-                                        value: 'edit',
-                                        child: Text('Düzenle'),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        group['title'] as String,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                          color: Color(0xFF3A251F),
+                                          fontSize: 15,
+                                        ),
                                       ),
-                                      PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text('Sil'),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        min == 0
+                                            ? 'İsteğe bağlı · En fazla $max seçim'
+                                            : 'Zorunlu · $min–$max seçim',
+                                        style: const TextStyle(
+                                          color: Color(0xFF806A60),
+                                          fontSize: 11,
+                                        ),
                                       ),
                                     ],
                                   ),
-                                )),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: () => _addChoice(group),
-                                icon: const Icon(Icons.add),
-                                label: const Text('Seçenek ekle'),
+                                ),
+                                PopupMenuButton<String>(
+                                  tooltip: 'Grup işlemleri',
+                                  onSelected: (action) {
+                                    if (action == 'edit') _editGroup(group);
+                                    if (action == 'remove') _removeGroup(group);
+                                  },
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('Grubu düzenle'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'remove',
+                                      child: Text('Bu üründen kaldır'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF8F1),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.touch_app_outlined,
+                                    size: 16,
+                                    color: Color(0xFFB87961),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Expanded(
+                                    child: Text(
+                                      '${choices.length} seçenek tanımlı',
+                                      style: const TextStyle(
+                                        color: Color(0xFF806A60),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => _addChoice(group),
+                                    icon: const Icon(Icons.add, size: 16),
+                                    label: const Text('Ekle'),
+                                  ),
+                                ],
                               ),
                             ),
+                            if (choices.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 14),
+                                child: Text(
+                                  'Bu gruba henüz seçenek eklenmedi.',
+                                  style: TextStyle(
+                                    color: Color(0xFF806A60),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              )
+                            else
+                              ...choices.map((choice) {
+                                final isAvailable =
+                                    choice['is_available'] as bool? ?? false;
+                                return Container(
+                                  margin: const EdgeInsets.only(top: 8),
+                                  padding: const EdgeInsets.fromLTRB(10, 5, 4, 5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFFDF9),
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: Border.all(
+                                      color: const Color(0xFFF1E5DC),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Switch(
+                                        value: isAvailable,
+                                        activeColor: const Color(0xFFC85A4A),
+                                        onChanged: (value) =>
+                                            _setChoiceAvailability(choice, value),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              choice['label'] as String,
+                                              style: const TextStyle(
+                                                color: Color(0xFF3A251F),
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              (choice['extra_price'] as num) == 0
+                                                  ? 'Ücretsiz'
+                                                  : '+${(choice['extra_price'] as num).toStringAsFixed(2)} ₺',
+                                              style: const TextStyle(
+                                                color: Color(0xFFC85A4A),
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Düzenle',
+                                        onPressed: () => _editChoice(choice),
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          size: 19,
+                                          color: Color(0xFF806A60),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Sil',
+                                        onPressed: () => _removeChoice(choice),
+                                        icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 19,
+                                          color: Color(0xFFC85A4A),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
                           ],
                         ),
-                      ),
-                    );
-                  }),
-                  OutlinedButton.icon(
-                    onPressed: _addGroup,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Yeni seçenek grubu'),
-                  ),
+                      );
+                    }),
                 ],
               ),
             );
           },
+        ),
+      );
+}
+
+class _OptionSummaryPill extends StatelessWidget {
+  const _OptionSummaryPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0x33FFFFFF),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: const Color(0x55FFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: Colors.white),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+              ),
+            ),
+          ],
         ),
       );
 }
