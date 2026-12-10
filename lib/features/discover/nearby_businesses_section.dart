@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/backend.dart';
 import '../../data/models/business.dart';
 import '../business/business_detail_page.dart';
+import '../favorites/favorite_button.dart';
 
 class NearbyBusinessesSection extends StatefulWidget {
   const NearbyBusinessesSection({super.key});
@@ -211,21 +212,39 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: imageUrl == null || imageUrl.isEmpty
-                                  ? const ColoredBox(
-                                      color: Color(0xFF21130B),
-                                      child: Icon(Icons.icecream_rounded,
-                                          color: Color(0xFFFF9818), size: 42))
-                                  : Image.network(imageUrl,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          const ColoredBox(
-                                        color: Color(0xFF21130B),
-                                        child: Icon(Icons.icecream_rounded,
-                                            color: Color(0xFFFF9818), size: 42),
-                                      )),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: imageUrl == null || imageUrl.isEmpty
+                                      ? const ColoredBox(
+                                          color: Color(0xFF21130B),
+                                          child: Icon(Icons.icecream_rounded,
+                                              color: Color(0xFFFF9818), size: 42))
+                                      : Image.network(imageUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              const ColoredBox(
+                                            color: Color(0xFF21130B),
+                                            child: Icon(Icons.icecream_rounded,
+                                                color: Color(0xFFFF9818), size: 42),
+                                          )),
+                                ),
+                                Positioned(
+                                  top: 5,
+                                  right: 5,
+                                  child: DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xCC100D0B),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: FavoriteButton(
+                                      productId: product['id'] as String,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           Padding(
