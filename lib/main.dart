@@ -13,6 +13,7 @@ import 'features/business/business_dashboard_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
+import 'features/cart/cart_page.dart';
 import 'features/discover/active_promotions_section.dart';
 import 'features/auth/password_recovery_page.dart';
 import 'features/business/business_application_page.dart';
@@ -51,16 +52,16 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
-  static const _chocolate = Color(0xFF4A2B20);
-  static const _caramel = Color(0xFFD58A3A);
-  static const _cream = Color(0xFFFFF8ED);
+  static const _chocolate = Color(0xFF090706);
+  static const _caramel = Color(0xFFFF9818);
+  static const _cream = Color(0xFF090706);
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: _caramel,
-      brightness: Brightness.light,
-      surface: _cream,
+      brightness: Brightness.dark,
+      surface: const Color(0xFF171311),
     );
 
     return MaterialApp(
@@ -71,32 +72,34 @@ class WafflecimApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: colorScheme,
         scaffoldBackgroundColor: _cream,
+        dividerColor: const Color(0xFF35251A),
+        textTheme: ThemeData.dark().textTheme.apply(bodyColor: const Color(0xFFF7F0E8), displayColor: const Color(0xFFF7F0E8)),
         appBarTheme: const AppBarTheme(
           backgroundColor: _cream,
-          foregroundColor: _chocolate,
+          foregroundColor: const Color(0xFFF7F0E8),
           elevation: 0,
           centerTitle: false,
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: Colors.white,
-          indicatorColor: _caramel.withValues(alpha: 0.18),
+          backgroundColor: const Color(0xFF100D0B),
+          indicatorColor: _caramel.withValues(alpha: 0.22),
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => TextStyle(
               fontSize: 11,
               fontWeight: states.contains(WidgetState.selected)
                   ? FontWeight.w700
                   : FontWeight.w500,
-              color: _chocolate,
+              color: const Color(0xFFF7F0E8),
             ),
           ),
         ),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: const Color(0xFF191411),
           elevation: 0,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFF0E5D8)),
+            side: const BorderSide(color: Color(0xFF3B281B)),
           ),
         ),
       ),
@@ -119,8 +122,9 @@ class _MainNavigationState extends State<MainNavigation> {
 
   static const _pages = <Widget>[
     DiscoverPage(),
+    SearchPage(),
+    CartPage(),
     OrdersPage(),
-    ClubPage(),
     ProfilePage(),
   ];
 
@@ -169,24 +173,29 @@ class _MainNavigationState extends State<MainNavigation> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Keşfet',
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Ana Sayfa',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.search_rounded),
+            selectedIcon: Icon(Icons.search_rounded),
+            label: 'Ara',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.shopping_bag_outlined),
+            selectedIcon: Icon(Icons.shopping_bag_rounded),
+            label: 'Sepetim',
           ),
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
-            label: 'Siparişlerim',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.stars_outlined),
-            selectedIcon: Icon(Icons.stars),
-            label: 'Wafflecım Club',
+            label: 'Siparişler',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Profilim',
+            label: 'Profil',
           ),
         ],
       ),
