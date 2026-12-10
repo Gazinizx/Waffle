@@ -7,6 +7,7 @@ class CartLine {
     required this.businessName,
     required this.productId,
     required this.productName,
+    this.imageUrl,
     required this.unitPrice,
     required this.quantity,
     required this.selectedOptions,
@@ -18,6 +19,7 @@ class CartLine {
   final String businessName;
   final String productId;
   final String productName;
+  final String? imageUrl;
   final double unitPrice;
   final int quantity;
   final List<String> selectedOptions;
@@ -31,6 +33,7 @@ class CartLine {
         businessName: businessName,
         productId: productId,
         productName: productName,
+        imageUrl: imageUrl,
         unitPrice: unitPrice,
         quantity: quantity ?? this.quantity,
         selectedOptions: selectedOptions,
