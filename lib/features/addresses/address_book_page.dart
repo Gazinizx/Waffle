@@ -156,6 +156,15 @@ class _AddressBookPageState extends State<AddressBookPage> {
     if (confirm != true) return;
     try {
       await Backend.client.from('customer_addresses').delete().eq('id', address['id'] as String);
+      if (address['is_default'] == true) {
+        final user = Backend.client.auth.currentUser!;
+        final remaining = await Backend.client.from('customer_addresses')
+            .select('id').eq('user_id', user.id).order('created_at');
+        if (remaining.isNotEmpty) {
+          await Backend.client.rpc('set_customer_default_address',
+              params: {'p_address_id': remaining.first['id']});
+        }
+      }
       await _refresh();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Adres silindi.')),
