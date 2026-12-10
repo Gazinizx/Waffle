@@ -114,7 +114,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1B100A),
+                        color: const Color(0xFFFFF1E7),
                         border: Border.all(color: const Color(0xFFC85A4A).withValues(alpha: 0.55)),
                         borderRadius: BorderRadius.circular(22),
                       ),
@@ -129,7 +129,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                           if (data.rating != null) ...[
                             const SizedBox(height: 8),
                             Row(children: [
-                              const Icon(Icons.star_rounded, color: Color(0xFFFFC15A), size: 20),
+                              const Icon(Icons.star_rounded, color: Color(0xFFE3A04B), size: 20),
                               const SizedBox(width: 5),
                               Text((data.rating!['average_rating'] as num).toStringAsFixed(1) + ' / 5', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
                               const SizedBox(width: 6),
@@ -346,7 +346,7 @@ class _ProductCard extends StatelessWidget {
                       right: 5,
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          color: Color(0xCC100D0B),
+                          color: Color(0xE6FFFDF9),
                           shape: BoxShape.circle,
                         ),
                         child: FavoriteButton(productId: product.id),
@@ -600,7 +600,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
           expand: false,
           builder: (context, scrollController) => Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF100D0B),
+              color: Color(0xFFFFFDF9),
               borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
             ),
             child: FutureBuilder<List<_OptionGroup>>(
