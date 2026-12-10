@@ -9,6 +9,8 @@ class Business {
     required this.pickupEnabled,
     required this.deliveryEnabled,
     required this.estimatedPrepMinutes,
+    this.averageRating = 0,
+    this.ratingCount = 0,
   });
 
   final String id;
@@ -20,8 +22,17 @@ class Business {
   final bool pickupEnabled;
   final bool deliveryEnabled;
   final int estimatedPrepMinutes;
+  final double averageRating;
+  final int ratingCount;
 
-  factory Business.fromJson(Map<String, dynamic> json) => Business(
+  factory Business.fromJson(Map<String, dynamic> json) {
+    final rawSummary = json['business_rating_summary'];
+    final summary = rawSummary is List
+        ? (rawSummary.isEmpty ? <String, dynamic>{} : Map<String, dynamic>.from(rawSummary.first))
+        : rawSummary is Map
+            ? Map<String, dynamic>.from(rawSummary)
+            : <String, dynamic>{};
+    return Business(
         id: json['id'] as String,
         name: json['name'] as String,
         description: json['description'] as String?,
@@ -31,5 +42,8 @@ class Business {
         pickupEnabled: json['pickup_enabled'] as bool? ?? true,
         deliveryEnabled: json['delivery_enabled'] as bool? ?? false,
         estimatedPrepMinutes: json['estimated_prep_minutes'] as int? ?? 20,
+        averageRating: (summary['average_rating'] as num?)?.toDouble() ?? 0,
+        ratingCount: (summary['rating_count'] as num?)?.toInt() ?? 0,
       );
+  }
 }
