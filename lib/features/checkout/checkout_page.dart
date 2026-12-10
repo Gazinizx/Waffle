@@ -164,7 +164,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final longitude = (address['longitude'] as num?)?.toDouble();
     if (latitude == null || longitude == null) return null;
     for (final zone in data.zones) {
-      if (zone.key != '${address['city']}|${address['district']}' ||
+      final addressKey =
+          '${(address['city'] as String? ?? '').trim().toLowerCase()}|${(address['district'] as String? ?? '').trim().toLowerCase()}';
+      if (zone.key != addressKey ||
           !zone.allowsNeighborhood(address['neighborhood'] as String?)) {
         continue;
       }
@@ -771,8 +773,11 @@ class _DeliveryZone {
   final double deliveryFee;
   final double minimumOrder;
   final double radiusKm;
-  String get key => '$city|$district';
-  bool allowsNeighborhood(String? value) => neighborhoods.isEmpty || neighborhoods.any((item) => item.toLowerCase().trim() == (value ?? '').toLowerCase().trim());
+  String get key => '${city.trim().toLowerCase()}|${district.trim().toLowerCase()}';
+  bool allowsNeighborhood(String? value) =>
+      value != null &&
+      value.trim().isNotEmpty &&
+      neighborhoods.any((item) => item.toLowerCase().trim() == value.toLowerCase().trim());
 
   factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
         city: json['city'] as String,
