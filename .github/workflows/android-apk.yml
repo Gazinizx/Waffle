@@ -64,3 +64,4 @@ jobs:
           make_latest: false
 
 # Rebuild requested after customer home star-ranking update (2026-12-10).
+# Rebuild requested after staff removal, cover image preview and precise delivery-map updates (2026-12-10).
