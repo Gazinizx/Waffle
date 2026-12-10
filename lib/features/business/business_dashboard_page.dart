@@ -549,197 +549,222 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
       brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFFA51F), brightness: Brightness.dark),
-      scaffoldBackgroundColor: const Color(0xFF101014),
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF101014), foregroundColor: Color(0xFFFFF4E7), elevation: 0),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFF9418), brightness: Brightness.dark),
+      scaffoldBackgroundColor: const Color(0xFF090909),
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF090909), foregroundColor: Color(0xFFFFF4E7), elevation: 0),
       navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: Color(0xFF17171D),
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: Color(0xFF3A2B20),
-        elevation: 0,
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(
-          color: Color(0xFFE9D8C8), fontSize: 12, fontWeight: FontWeight.w700,
-        )),
-        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFFBDAA98))),
+        backgroundColor: Color(0xFF111111), surfaceTintColor: Colors.transparent,
+        indicatorColor: Color(0xFF4A2A0B), elevation: 0, height: 70,
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFFFE0B2), fontSize: 11, fontWeight: FontWeight.w700)),
+        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFFB7A18A))),
       ),
-      cardTheme: CardThemeData(color: const Color(0xFF1D1D24), elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF303039)))),
+      cardTheme: CardThemeData(color: const Color(0xFF191919), elevation: 0, margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF30271F)))),
     ),
     child: Scaffold(
-    appBar: AppBar(
-      title: Text(widget.businessName),
-      actions: [
-        IconButton(
-          tooltip: 'Çıkış yap',
-          onPressed: _signOut,
-          icon: const Icon(Icons.logout),
-        ),
-        if (widget.isOwner) IconButton(
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Ayarlar',
-          onPressed: () async { final data = await _future; if (mounted) await _settings(data); },
-        ),
-      ],
-    ),
-    body: FutureBuilder<_DashboardData>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('İşletme paneli yüklenemedi.'),
-          TextButton(onPressed: _reload, child: const Text('Yeniden dene')),
-        ]));
-        final data = snapshot.data!;
-        final pending = data.orders.where((o) => o['status'] == 'pending').length;
-        final revenue = data.orders.where((o) => o['status'] == 'completed')
-            .fold<double>(0, (sum, o) => sum + (o['total'] as num).toDouble());
-        return RefreshIndicator(
-          onRefresh: () async { _reload(); await _future; },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(18),
-            children: [
+      appBar: AppBar(
+        titleSpacing: 18,
+        title: Row(children: [
+          Container(width: 36, height: 36,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(11),
+              gradient: const LinearGradient(colors: [Color(0xFFFFB13B), Color(0xFF9D4D08)])),
+            child: const Icon(Icons.bakery_dining_rounded, color: Color(0xFF17100A), size: 23)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Wafflecım', style: TextStyle(color: Color(0xFFFFB13B), fontWeight: FontWeight.w900, fontSize: 17)),
+            Text(widget.businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFFE9DED2), fontSize: 11)),
+          ])),
+        ]),
+        actions: [
+          IconButton(tooltip: 'Çıkış yap', onPressed: _signOut, icon: const Icon(Icons.logout_rounded)),
+          if (widget.isOwner) IconButton(icon: const Icon(Icons.tune_rounded), tooltip: 'Ayarlar',
+            onPressed: () async { final data = await _future; if (mounted) await _settings(data); }),
+          const SizedBox(width: 6),
+        ],
+      ),
+      body: FutureBuilder<_DashboardData>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFFF9D22)));
+          if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.cloud_off_rounded, color: Color(0xFFFFA52B), size: 42),
+            const SizedBox(height: 12),
+            const Text('İşletme paneli yüklenemedi.', style: TextStyle(color: Color(0xFFFFF1E2))),
+            TextButton(onPressed: _reload, child: const Text('Yeniden dene')),
+          ]));
+          final data = snapshot.data!;
+          final pending = data.orders.where((o) => o['status'] == 'pending').length;
+          final completed = data.orders.where((o) => o['status'] == 'completed').toList();
+          final revenue = completed.fold<double>(0, (sum, o) => sum + (o['total'] as num).toDouble());
+          return RefreshIndicator(
+            color: const Color(0xFFFF9D22), backgroundColor: const Color(0xFF191919),
+            onRefresh: () async { _reload(); await _future; },
+            child: ListView(physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
               if (_selectedTab == 0) ...[
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: const Color(0xFF24242B), borderRadius: BorderRadius.circular(20)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(data.orders.length.toString() + ' sipariş · ' + data.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
-                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 7),
-                    Text('Son 100 siparişte tamamlanan satış: ' + revenue.toStringAsFixed(2) + ' ₺',
-                      style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12)),
-                  ]),
-                ),
+                _buildWelcome(data, pending, revenue),
                 const SizedBox(height: 14),
-                if (widget.isOwner) _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
-                const SizedBox(height: 18),
-                _heading('Son siparişler'),
-                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
-                else ...data.orders.take(4).map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                Row(children: [
+                  Expanded(child: _MetricCard(icon: Icons.receipt_long_rounded, label: 'Toplam sipariş',
+                    value: data.orders.length.toString(), foot: pending.toString() + ' yeni sipariş')),
+                  const SizedBox(width: 10),
+                  Expanded(child: _MetricCard(icon: Icons.star_rounded, label: 'Ortalama puan',
+                    value: data.reviews.isEmpty ? '—' : (data.reviews.fold<int>(0, (s, r) => s + (r['rating'] as int)) / data.reviews.length).toStringAsFixed(1),
+                    foot: data.reviews.length.toString() + ' değerlendirme')),
+                ]),
+                const SizedBox(height: 22),
+                _SectionTitle(title: 'Son siparişler', action: 'Tümünü gör', onAction: () => setState(() => _selectedTab = 1)),
+                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi. Yeni siparişlerin burada görünecek.')
+                else ...data.orders.take(3).map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                if (widget.isOwner) ...[
+                  const SizedBox(height: 18),
+                  const _SectionTitle(title: 'Mağaza performansı'),
+                  _SalesSummaryCard(revenue: revenue, completedCount: completed.length),
+                  const SizedBox(height: 18),
+                  _SectionTitle(title: 'Müşteri değerlendirmeleri', action: 'Tümünü gör',
+                    onAction: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
+                  _BusinessRatingCard(reviews: data.reviews,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
+                  const SizedBox(height: 18),
+                  _SectionTitle(title: 'Menünden öne çıkanlar', action: 'Ürünlere git', onAction: () => setState(() => _selectedTab = 2)),
+                  if (data.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekleyerek mağazanı hazırla.')
+                  else _ProductGrid(products: data.products.take(4).toList(),
+                    onEdit: (p) => _editProduct(product: p), onDelete: _deleteProduct,
+                    onOptions: (p) => _openProductOptions(p)),
+                ],
               ],
               if (_selectedTab == 1) ...[
-                _heading('Tüm siparişler'),
-                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
+                const _SectionTitle(title: 'Sipariş yönetimi'),
+                _OrderFilterSummary(total: data.orders.length, pending: pending),
+                const SizedBox(height: 12),
+                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş yok. Sipariş geldiğinde buradan yönetebilirsin.')
                 else ...data.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
               ],
               if (_selectedTab == 2 && widget.isOwner) ...[
-                Row(children: [
-                  Expanded(child: _heading('Ürünlerin')),
-                  TextButton.icon(onPressed: () => _editProduct(), icon: const Icon(Icons.add), label: const Text('Ürün ekle')),
-                ]),
-                if (data.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle.')
-                else ...data.products.map((p) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: p['image_url'] == null || (p['image_url'] as String).isEmpty
-                        ? const Icon(Icons.icecream_outlined, color: Color(0xFFD58A3A))
-                        : CircleAvatar(backgroundImage: NetworkImage(p['image_url'] as String)),
-                    title: Text(p['name'] as String),
-                    subtitle: Text((p['price'] as num).toStringAsFixed(2) + ' ₺ · ' +
-                      ((p['is_available'] as bool) ? 'Satışta' : 'Kapalı') + ' · Stok: ' +
-                      (p['stock_quantity'] == null ? 'Sınırsız' : p['stock_quantity'].toString())),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (v) {
-                        if (v == 'edit') _editProduct(product: p);
-                        if (v == 'delete') _deleteProduct(p);
-                        if (v == 'options') {
-                          Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => ProductOptionsManagementPage(
-                              businessId: widget.businessId,
-                              productId: p['id'] as String,
-                              productName: p['name'] as String,
-                            ),
-                          )).then((_) => _reload());
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Düzenle')),
-                        PopupMenuItem(value: 'options', child: Text('Seçenekleri yönet')),
-                        PopupMenuItem(value: 'delete', child: Text('Menüden kaldır')),
-                      ],
-                    ),
-                  ),
-                )),
+                _SectionTitle(title: 'Ürünlerin', action: '+ Ürün ekle', onAction: _editProduct),
+                const SizedBox(height: 8),
+                if (data.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle. Ürün fotoğrafı ekleyerek vitrini güzelleştirebilirsin.')
+                else _ProductGrid(products: data.products, onEdit: (p) => _editProduct(product: p),
+                  onDelete: _deleteProduct, onOptions: (p) => _openProductOptions(p)),
               ],
               if (_selectedTab == 3 && widget.isOwner) ...[
-                Row(children: [
-                  Expanded(child: _heading('Çalışanlar')),
-                  TextButton.icon(onPressed: _addStaff, icon: const Icon(Icons.person_add_alt_1), label: const Text('Çalışan ekle')),
-                ]),
+                const _SectionTitle(title: 'Mağaza yönetimi'),
+                _ManagementTile(icon: Icons.people_alt_rounded, title: 'Çalışanlar',
+                  subtitle: data.staff.length.toString() + ' kayıtlı çalışan', action: _addStaff),
                 if (data.staff.isEmpty) const _EmptyPanel('Henüz çalışan eklenmedi.')
-                else ...data.staff.map((staff) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: const Icon(Icons.badge_outlined),
-                    title: Text(staff['full_name'] as String? ?? 'Çalışan'),
-                    subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString())),
-                    trailing: IconButton(icon: const Icon(Icons.person_remove_outlined), onPressed: () => _removeStaff(staff)),
-                  ),
-                )),
+                else ...data.staff.map((staff) => Card(margin: const EdgeInsets.only(top: 8), child: ListTile(
+                  leading: const CircleAvatar(backgroundColor: Color(0xFF332313), child: Icon(Icons.person_rounded, color: Color(0xFFFFA52B))),
+                  title: Text(staff['full_name'] as String? ?? 'Çalışan', style: const TextStyle(color: Color(0xFFFFF1E2), fontWeight: FontWeight.w700)),
+                  subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString()),
+                    style: const TextStyle(color: Color(0xFFB7A18A))),
+                  trailing: IconButton(icon: const Icon(Icons.person_remove_outlined, color: Color(0xFFE77B63)), onPressed: () => _removeStaff(staff)),
+                ))),
                 const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(child: _heading('Teslimat bölgeleri')),
-                  TextButton.icon(onPressed: _addZone, icon: const Icon(Icons.add), label: const Text('Bölge ekle')),
-                ]),
+                _SectionTitle(title: 'Teslimat bölgeleri', action: '+ Bölge ekle', onAction: _addZone),
                 if (data.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
-                else ...data.zones.map((z) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text((z['city'] as String) + ' / ' + (z['district'] as String)),
-                    subtitle: Text('Ücret: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺'),
-                    trailing: Switch(value: z['is_active'] as bool, onChanged: (v) async {
-                      await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String);
-                      _reload();
-                    }),
-                  ),
-                )),
+                else ...data.zones.map((z) => Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
+                  activeColor: const Color(0xFFFF9D22),
+                  title: Text((z['city'] as String) + ' / ' + (z['district'] as String), style: const TextStyle(color: Color(0xFFFFF1E2))),
+                  subtitle: Text('Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
+                    style: const TextStyle(color: Color(0xFFB7A18A))),
+                  value: z['is_active'] as bool,
+                  onChanged: (v) async { await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String); _reload(); },
+                ))),
                 const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(child: _heading('Kuponlar')),
-                  TextButton.icon(onPressed: _addCoupon, icon: const Icon(Icons.add), label: const Text('Kupon oluştur')),
-                ]),
-                if (data.coupons.isEmpty) const _EmptyPanel('Henüz kupon oluşturmadın.')
+                _SectionTitle(title: 'Kampanyalar', action: '+ Kupon oluştur', onAction: _addCoupon),
+                if (data.coupons.isEmpty) const _EmptyPanel('Henüz kampanya veya kupon oluşturmadın.')
                 else ...data.coupons.map((coupon) {
                   final label = coupon['discount_type'] == 'percentage'
-                      ? (coupon['discount_value'] as num).toString() + '% indirim'
-                      : (coupon['discount_value'] as num).toStringAsFixed(2) + ' ₺ indirim';
+                    ? coupon['discount_value'].toString() + '% indirim'
+                    : (coupon['discount_value'] as num).toStringAsFixed(2) + ' ₺ indirim';
                   final limit = coupon['usage_limit'];
-                  final usage = coupon['usage_count'].toString() +
-                      (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: const Icon(Icons.confirmation_number_outlined, color: Color(0xFFD58A3A)),
-                      title: Text(coupon['code'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text(label + ' · ' + usage),
-                      trailing: Switch(value: coupon['is_active'] as bool, onChanged: (v) async {
-                        await Backend.client.from('coupons').update({'is_active': v}).eq('id', coupon['id'] as String);
-                        _reload();
-                      }),
-                    ),
-                  );
+                  final usage = coupon['usage_count'].toString() + (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
+                  return Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
+                    activeColor: const Color(0xFFFF9D22),
+                    secondary: const Icon(Icons.local_offer_rounded, color: Color(0xFFFFA52B)),
+                    title: Text(coupon['code'] as String, style: const TextStyle(color: Color(0xFFFFF1E2), fontWeight: FontWeight.w800)),
+                    subtitle: Text(label + ' · ' + usage, style: const TextStyle(color: Color(0xFFB7A18A))),
+                    value: coupon['is_active'] as bool,
+                    onChanged: (v) async { await Backend.client.from('coupons').update({'is_active': v}).eq('id', coupon['id'] as String); _reload(); },
+                  ));
                 }),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(onPressed: () => _settings(data), icon: const Icon(Icons.tune), label: const Text('İşletme ayarları')),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))), icon: const Icon(Icons.star_outline), label: const Text('Müşteri değerlendirmeleri')),
+                const SizedBox(height: 18),
+                const _SectionTitle(title: 'Diğer ayarlar'),
+                _ManagementTile(icon: Icons.storefront_rounded, title: 'İşletme bilgileri', subtitle: 'Mağaza adı, iletişim ve adres', action: () => _settings(data)),
+                _ManagementTile(icon: Icons.star_rounded, title: 'Değerlendirmeler', subtitle: 'Müşteri yorumlarını görüntüle',
+                  action: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
               ],
-            ],
-          ),
-        );
-      },
+            ]),
+          );
+        },
+      ),
+      bottomNavigationBar: widget.isOwner ? NavigationBar(
+        selectedIndex: _selectedTab, onDestinationSelected: (index) => setState(() => _selectedTab = index),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Ana Sayfa'),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Siparişler'),
+          NavigationDestination(icon: Icon(Icons.grid_view_rounded), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Ürünler'),
+          NavigationDestination(icon: Icon(Icons.more_horiz_rounded), selectedIcon: Icon(Icons.more_horiz_rounded), label: 'Daha Fazla'),
+        ],
+      ) : null,
     ),
-    bottomNavigationBar: widget.isOwner ? NavigationBar(
-      selectedIndex: _selectedTab,
-      onDestinationSelected: (index) => setState(() => _selectedTab = index),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Özet'),
-        NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Siparişler'),
-        NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2), label: 'Ürünler'),
-        NavigationDestination(icon: Icon(Icons.more_horiz), selectedIcon: Icon(Icons.more_horiz), label: 'Daha fazla'),
-      ],
-    ) : null,
-  ));
+  );
+
+  Widget _buildWelcome(_DashboardData data, int pending, double revenue) {
+    final logo = data.business['logo_url'] as String?;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(23),
+        border: Border.all(color: const Color(0xFF9A541B), width: 1.1),
+        gradient: const LinearGradient(colors: [Color(0xFF2A160A), Color(0xFF17110D), Color(0xFF0E0D0C)],
+          begin: Alignment.topLeft, end: Alignment.bottomRight),
+        boxShadow: const [BoxShadow(color: Color(0x332A160A), blurRadius: 22, offset: Offset(0, 9))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(width: 58, height: 58,
+            child: logo == null || logo.isEmpty
+              ? const ColoredBox(color: Color(0xFF3A2415), child: Icon(Icons.storefront_rounded, color: Color(0xFFFFB13B), size: 30))
+              : Image.network(logo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF3A2415),
+                  child: Icon(Icons.storefront_rounded, color: Color(0xFFFFB13B), size: 30))))),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFFFFF3E5), fontSize: 18, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            const Row(children: [Icon(Icons.verified_rounded, color: Color(0xFFFFA52B), size: 14), SizedBox(width: 4),
+              Text('İşletme paneli', style: TextStyle(color: Color(0xFFD8B99A), fontSize: 11))]),
+          ])),
+          if (pending > 0) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(color: const Color(0xFFFF9D22), borderRadius: BorderRadius.circular(30)),
+            child: Text(pending.toString() + ' yeni', style: const TextStyle(color: Color(0xFF1A1008), fontWeight: FontWeight.w900, fontSize: 11))),
+        ]),
+        const SizedBox(height: 20),
+        const Text('TAMAMLANAN SATIŞ · SON 100 SİPARİŞ',
+          style: TextStyle(color: Color(0xFFD2B49A), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 5),
+        Text(revenue.toStringAsFixed(2) + ' ₺',
+          style: const TextStyle(color: Color(0xFFFFB13B), fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+        const SizedBox(height: 12),
+        Row(children: [
+          const Icon(Icons.inventory_2_outlined, color: Color(0xFFFFB13B), size: 16), const SizedBox(width: 6),
+          Text(data.products.length.toString() + ' ürün', style: const TextStyle(color: Color(0xFFE7D4C1), fontSize: 12)),
+          const SizedBox(width: 16),
+          const Icon(Icons.shopping_bag_outlined, color: Color(0xFFFFB13B), size: 16), const SizedBox(width: 6),
+          Text(data.orders.length.toString() + ' sipariş', style: const TextStyle(color: Color(0xFFE7D4C1), fontSize: 12)),
+        ]),
+      ]),
+    );
+  }
+
+  void _openProductOptions(Map<String, dynamic> product) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductOptionsManagementPage(
+      businessId: widget.businessId, productId: product['id'] as String, productName: product['name'] as String,
+    ))).then((_) => _reload());
+  }
+
 }
 
 class _DashboardData {
