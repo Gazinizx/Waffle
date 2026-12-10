@@ -75,15 +75,20 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
-  static const _caramel = Color(0xFFFF9818);
-  static const _cream = Color(0xFF090706);
+  static const _strawberry = Color(0xFFC85A4A);
+  static const _caramel = Color(0xFFE3A04B);
+  static const _cream = Color(0xFFFFF8F1);
+  static const _cocoa = Color(0xFF3A251F);
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: _caramel,
-      brightness: Brightness.dark,
-      surface: const Color(0xFF171311),
+      seedColor: _strawberry,
+      brightness: Brightness.light,
+      surface: const Color(0xFFFFFDF9),
+      primary: _strawberry,
+      secondary: _caramel,
+      tertiary: const Color(0xFF8D5A45),
     );
 
     return MaterialApp(
@@ -94,34 +99,64 @@ class WafflecimApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: colorScheme,
         scaffoldBackgroundColor: _cream,
-        dividerColor: const Color(0xFF35251A),
-        textTheme: ThemeData.dark().textTheme.apply(bodyColor: const Color(0xFFF7F0E8), displayColor: const Color(0xFFF7F0E8)),
+        dividerColor: const Color(0xFFEADBD0),
+        textTheme: ThemeData.light().textTheme.apply(
+          bodyColor: _cocoa,
+          displayColor: _cocoa,
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: _cream,
-          foregroundColor: const Color(0xFFF7F0E8),
+          foregroundColor: _cocoa,
           elevation: 0,
           centerTitle: false,
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: const Color(0xFF100D0B),
-          indicatorColor: _caramel.withValues(alpha: 0.22),
+          backgroundColor: const Color(0xFFFFFDF9),
+          indicatorColor: _strawberry.withValues(alpha: 0.14),
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => TextStyle(
               fontSize: 11,
               fontWeight: states.contains(WidgetState.selected)
                   ? FontWeight.w700
                   : FontWeight.w500,
-              color: const Color(0xFFF7F0E8),
+              color: states.contains(WidgetState.selected)
+                  ? _strawberry
+                  : const Color(0xFF806A60),
+            ),
+          ),
+          iconTheme: WidgetStateProperty.resolveWith(
+            (states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? _strawberry
+                  : const Color(0xFF806A60),
             ),
           ),
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFF191411),
+          color: const Color(0xFFFFFDF9),
           elevation: 0,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFF3B281B)),
+            side: const BorderSide(color: Color(0xFFEEDFD4)),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFFFFDF9),
+          labelStyle: const TextStyle(color: Color(0xFF806A60)),
+          hintStyle: const TextStyle(color: Color(0xFFAA958A)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFEADBD0)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFEADBD0)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: _strawberry, width: 1.6),
           ),
         ),
       ),
