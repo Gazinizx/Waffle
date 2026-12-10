@@ -625,7 +625,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               decoration: const InputDecoration(
                 labelText: 'Hizmet verilen mahalleler',
                 hintText: 'Örn. Hunat, Gülük, Sahabiye',
-                helperText: 'Mahalleleri virgülle ayır. Boş bırakılamaz.',
+                helperText: 'Mahalleleri virgülle ayır. Boş bırakırsan seçili ilçenin tamamına teslimat yapılır.',
               ),
             ),
             TextField(
@@ -669,8 +669,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           .toList();
       if (city.text.trim().isNotEmpty &&
           district.text.trim().isNotEmpty &&
-          neighborhoodList.isNotEmpty &&
-          radiusValue != null && radiusValue >= 0.5 && radiusValue <= 50 &&
+          radiusValue != null && radiusValue >= 0.5 && radiusValue <= 200 &&
           etaValue != null && etaValue >= 5 && etaValue <= 180 &&
           f != null && f >= 0 && m != null && m >= 0) {
         try {
@@ -702,7 +701,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('İl, ilçe, mahalle, 0,5–50 km sınırı ve ücret bilgilerini kontrol et.')),
+          const SnackBar(content: Text('İl, ilçe, mahalle, 0,5–200 km sınırı ve ücret bilgilerini kontrol et.')),
         );
       }
     }
