@@ -487,12 +487,13 @@ class DiscoverPage extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4A2B20),
+                    color: const Color(0xFF21130B),
+                    border: Border.all(color: const Color(0xFFFF9818), width: 1.2),
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: const Icon(
                     Icons.icecream_rounded,
-                    color: Color(0xFFFFD69B),
+                    color: Color(0xFFFF9818),
                     size: 26,
                   ),
                 ),
@@ -504,7 +505,7 @@ class DiscoverPage extends StatelessWidget {
                       Text(
                         'Wafflecım',
                         style: TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFFFFF4E8),
                           fontSize: 23,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.8,
@@ -537,6 +538,7 @@ class DiscoverPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFFFF9818).withValues(alpha: 0.55)),
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(
                   colors: [Color(0xFF2A1307), Color(0xFF090706), Color(0xFF4A2109)],
@@ -571,11 +573,7 @@ class DiscoverPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 8),
-                  Icon(
-                    Icons.icecream_rounded,
-                    color: Color(0xFFFF9818),
-                    size: 76,
-                  ),
+                  Icon(Icons.local_cafe_rounded, color: Color(0xFFFF9818), size: 76),
                 ],
               ),
             ),
@@ -630,11 +628,11 @@ class DiscoverPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   decoration: BoxDecoration(
                     color: index == 0
-                        ? const Color(0xFF4A2B20)
-                        : Colors.white,
+                        ? const Color(0xFFFF9818)
+                        : const Color(0xFF191411),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFF0E5D8),
+                      color: const Color(0xFF3B281B),
                     ),
                   ),
                   child: Row(
@@ -642,17 +640,13 @@ class DiscoverPage extends StatelessWidget {
                       Icon(
                         category.$2,
                         size: 18,
-                        color: index == 0
-                            ? Colors.white
-                            : const Color(0xFF805B45),
+                        color: const Color(0xFFFFF4E8),
                       ),
                       const SizedBox(width: 7),
                       Text(
                         category.$1,
                         style: TextStyle(
-                          color: index == 0
-                              ? Colors.white
-                              : const Color(0xFF4A2B20),
+                          color: const Color(0xFFFFF4E8),
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                         ),
