@@ -20,12 +20,26 @@ import 'features/business/business_application_page.dart';
 
 final _appNavigatorKey = GlobalKey<NavigatorState>();
 
+void _openOrderNotification(RemoteMessage message) {
+  final orderId = message.data['order_id'];
+  final navigator = _appNavigatorKey.currentState;
+  if (orderId is String && orderId.isNotEmpty && navigator != null) {
+    navigator.push(
+      MaterialPageRoute(builder: (_) => OrderDetailPage(orderId: orderId)),
+    );
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CartController.initialize();
   await Backend.initialize();
   await NotificationService.initialize();
+  final initialNotification = NotificationService.isAvailable
+      ? await NotificationService.getInitialMessage()
+      : null;
   if (NotificationService.isAvailable) {
+    NotificationService.openedMessages.listen(_openOrderNotification);
     NotificationService.foregroundMessages.listen((message) {
     final context = _appNavigatorKey.currentContext;
     final title = message.notification?.title ?? 'Wafflecım';
@@ -48,6 +62,11 @@ Future<void> main() async {
     }
   });
   runApp(const WafflecimApp());
+  if (initialNotification != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openOrderNotification(initialNotification);
+    });
+  }
 }
 
 class WafflecimApp extends StatelessWidget {
