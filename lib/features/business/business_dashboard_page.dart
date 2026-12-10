@@ -601,17 +601,19 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     }
   }
 
-  Future<void> _addZone() async {
-    final city = TextEditingController();
-    final district = TextEditingController();
-    final neighborhoods = TextEditingController();
-    final radius = TextEditingController(text: '5');
-    final fee = TextEditingController(text: '0');
-    final minimum = TextEditingController(text: '0');
+  Future<void> _addZone([Map<String, dynamic>? existing]) async {
+    final city = TextEditingController(text: existing?['city'] as String? ?? '');
+    final district = TextEditingController(text: existing?['district'] as String? ?? '');
+    final neighborhoods = TextEditingController(
+      text: (existing?['neighborhoods'] as List? ?? const []).join(', '),
+    );
+    final radius = TextEditingController(text: (existing?['radius_km'] ?? 5).toString());
+    final fee = TextEditingController(text: (existing?['delivery_fee'] ?? 0).toString());
+    final minimum = TextEditingController(text: (existing?['minimum_order'] ?? 0).toString());
     final saved = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Teslimat bölgesi ekle'),
+        title: Text(existing == null ? 'Teslimat bölgesi ekle' : 'Teslimat bölgesini düzenle'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
@@ -644,7 +646,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ekle')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(existing == null ? 'Ekle' : 'Kaydet')),
         ],
       ),
     );
@@ -664,7 +666,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           radiusValue != null && radiusValue >= 0.5 && radiusValue <= 50 &&
           f != null && f >= 0 && m != null && m >= 0) {
         try {
-          await Backend.client.from('delivery_zones').insert({
+          final payload = {
             'business_id': widget.businessId,
             'city': city.text.trim(),
             'district': district.text.trim(),
@@ -672,7 +674,15 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             'radius_km': radiusValue,
             'delivery_fee': f,
             'minimum_order': m,
-          });
+          };
+          if (existing == null) {
+            await Backend.client.from('delivery_zones').insert(payload);
+          } else {
+            await Backend.client.from('delivery_zones')
+                .update(payload)
+                .eq('id', existing['id'] as String)
+                .eq('business_id', widget.businessId);
+          }
           _reload();
         } catch (e) {
           if (mounted) {
@@ -1029,6 +1039,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 if (data.zones.isEmpty) const _EmptyPanel('Adrese teslim için bölge ekle.')
                 else ...data.zones.map((z) => Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
                   activeColor: const Color(0xFFC85A4A),
+                  secondary: IconButton(
+                    tooltip: 'Bölgeyi düzenle',
+                    icon: const Icon(Icons.edit_outlined, color: Color(0xFFC85A4A)),
+                    onPressed: () => _addZone(Map<String, dynamic>.from(z)),
+                  ),
                   title: Text((z['city'] as String) + ' / ' + (z['district'] as String), style: const TextStyle(color: Color(0xFF3A251F))),
                   subtitle: Text(
                   (z['neighborhoods'] as List).join(', ') +
