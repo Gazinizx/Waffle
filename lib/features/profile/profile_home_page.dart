@@ -11,10 +11,11 @@ import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
 import '../favorites/favorites_page.dart';
 import '../more/more_page.dart';
-import '../orders/orders_home_page.dart';
 
 class ProfileHomePage extends StatefulWidget {
-  const ProfileHomePage({super.key});
+  const ProfileHomePage({required this.onOrdersTap, super.key});
+
+  final VoidCallback onOrdersTap;
 
   @override
   State<ProfileHomePage> createState() => _ProfileHomePageState();
@@ -413,7 +414,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           icon: Icons.receipt_long_rounded,
           title: 'Siparişlerim',
           subtitle: 'Aktif siparişler ve geçmişin',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersHomePage())),
+          onTap: widget.onOrdersTap,
         ),
         _ProfileMenuTile(
           icon: Icons.location_on_rounded,
