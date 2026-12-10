@@ -353,7 +353,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
               children: [
                 CircleAvatar(
                   radius: 27,
-                  backgroundColor: const Color(0xFF2A1D14),
+                  backgroundColor: const Color(0xFF21130B),
                   backgroundImage: avatarUrl == null || avatarUrl.isEmpty
                       ? null
                       : NetworkImage(avatarUrl),
@@ -488,8 +488,6 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             onTap: _openBusinessApplication,
           ),
         ),
-        const SizedBox(height: 14),
-        const SizedBox(height: 14),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _signOut,
