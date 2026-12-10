@@ -7,6 +7,7 @@ import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import '../auth/auth_page.dart';
 import '../addresses/address_book_page.dart';
+import '../addresses/address_book_page.dart';
 import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
 import '../favorites/favorites_page.dart';
@@ -448,6 +449,13 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           title: 'Siparişlerim',
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const OrdersHomePage()),
+          ),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.location_on_outlined,
+          title: 'Adreslerim',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AddressBookPage()),
           ),
         ),
         _ProfileMenuTile(
