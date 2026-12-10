@@ -166,7 +166,7 @@ class _SearchPageState extends State<SearchPage> {
                         return Card(
                           child: ListTile(
                             leading: const CircleAvatar(
-                              backgroundColor: Color(0xFFFFE8C8),
+                              backgroundColor: Color(0xFF2A1D14),
                               child: Icon(Icons.storefront, color: Color(0xFF9A5C2D)),
                             ),
                             title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w800)),
