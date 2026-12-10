@@ -12,7 +12,6 @@ import 'features/profile/profile_home_page.dart';
 import 'features/admin/business_admin_page.dart';
 import 'features/business/business_dashboard_page.dart';
 import 'features/orders/orders_home_page.dart';
-import 'features/club/club_home_page.dart';
 import 'features/discover/search_page.dart';
 import 'features/cart/cart_page.dart';
 import 'features/discover/active_promotions_section.dart';
@@ -751,13 +750,6 @@ class OrdersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const OrdersHomePage();
-}
-
-class ClubPage extends StatelessWidget {
-  const ClubPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ClubHomePage();
 }
 
 class ProfilePage extends StatelessWidget {
