@@ -528,8 +528,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           'stock_quantity': stockValue,
           'is_available': available && (stockValue == null || stockValue > 0),
         };
+        String? createdProductId;
         if (product == null) {
-          await Backend.client.from('products').insert(payload);
+          final created = await Backend.client
+              .from('products')
+              .insert(payload)
+              .select('id')
+              .single();
+          createdProductId = created['id'] as String;
         } else {
           await Backend.client
               .from('products')
@@ -542,6 +548,18 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           ScaffoldMessenger.of(this.context).showSnackBar(
             SnackBar(content: Text(product == null ? 'Ürün menüne eklendi.' : 'Ürün güncellendi.')),
           );
+          if (createdProductId != null) {
+            await Navigator.of(this.context).push(
+              MaterialPageRoute(
+                builder: (_) => ProductOptionsManagementPage(
+                  businessId: widget.businessId,
+                  productId: createdProductId!,
+                  productName: name.text.trim(),
+                ),
+              ),
+            );
+            _reload();
+          }
         }
       }
     } catch (error) {
