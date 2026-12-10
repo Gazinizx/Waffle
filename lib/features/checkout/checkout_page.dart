@@ -38,6 +38,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (!mounted) return;
       _name.text = data.profileName;
       _phone.text = data.profilePhone;
+      _zoneKey = data.zones.isEmpty ? null : data.zones.first.key;
       _selectedAddressId = data.defaultAddress?['id'] as String?;
       if (data.defaultAddress != null) {
         final saved = data.defaultAddress!;
@@ -52,7 +53,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
       if (!data.pickupEnabled && data.deliveryEnabled) {
         _fulfillment = 'delivery';
       }
-      _zoneKey = data.zones.isEmpty ? null : data.zones.first.key;
       setState(() {});
     });
   }
@@ -148,7 +148,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           (loyaltySettings['redemption_value'] as num? ?? 0).toDouble(),
       availablePoints: wallet['points_balance'] as int? ?? 0,
       addresses: addresses,
-      defaultAddress: defaultAddress,\n      addresses: addresses,\n      defaultAddress: defaultAddress,
+      defaultAddress: defaultAddress,
     );
   }
 
