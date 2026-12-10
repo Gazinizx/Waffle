@@ -522,14 +522,6 @@ class _AccountAccessPage extends StatelessWidget {
 class DiscoverPage extends StatelessWidget {
   const DiscoverPage({super.key});
 
-  static const _categories = [
-    ('Hepsi', Icons.grid_view_rounded),
-    ('Klasik', Icons.cookie_outlined),
-    ('Meyveli', Icons.local_florist_outlined),
-    ('Çikolatalı', Icons.bakery_dining_outlined),
-    ('İçecek', Icons.local_cafe_outlined),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -674,66 +666,6 @@ class DiscoverPage extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: ActivePromotionsSection()),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 5),
-          sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                const Expanded(child: Text('Ne canın çekti?', style: TextStyle(
-                  color: Color(0xFF3A251F), fontSize: 18, fontWeight: FontWeight.w900,
-                ))),
-                TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SearchPage()),
-                  ),
-                  child: const Text('Tümünü gör'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 94,
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
-              scrollDirection: Axis.horizontal,
-              itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final category = _categories[index];
-                final selected = index == 0;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(17),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => SearchPage(
-                      initialQuery: selected ? '' : category.$1,
-                    )),
-                  ),
-                  child: Container(
-                    width: 78,
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 7),
-                    decoration: BoxDecoration(
-                      color: selected ? const Color(0xFFEEDFD4) : const Color(0xFFFFFDF9),
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: selected ? const Color(0xFFC85A4A) : const Color(0xFFEEDFD4)),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(category.$2, color: const Color(0xFFE3A04B), size: 23),
-                        const SizedBox(height: 6),
-                        Text(category.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF3A251F), fontSize: 10, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: FeaturedProductsSection()),
         const SliverToBoxAdapter(child: NearbyBusinessesSection()),
         const SliverToBoxAdapter(child: SizedBox(height: 18)),
       ],
