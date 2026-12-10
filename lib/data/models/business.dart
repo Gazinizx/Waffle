@@ -42,7 +42,7 @@ class Business {
         coverUrl: json['cover_url'] as String?,
         city: json['city'] as String?,
         district: json['district'] as String?,
-        pickupEnabled: json['pickup_enabled'] as bool? ?? true,
+        pickupEnabled: false,
         deliveryEnabled: json['delivery_enabled'] as bool? ?? false,
         estimatedPrepMinutes: json['estimated_prep_minutes'] as int? ?? 20,
         averageRating: (summary['average_rating'] as num?)?.toDouble() ?? 0,
