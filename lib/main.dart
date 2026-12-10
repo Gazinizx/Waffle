@@ -717,7 +717,7 @@ class _DessertCategoryCard extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SearchPage(initialQuery: title),
+        builder: (_) => SearchPage(initialQuery: title, categorySearch: true),
       )),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
