@@ -23,7 +23,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _couponCode = TextEditingController();
 
   late Future<_CheckoutData> _dataFuture;
-  String _fulfillment = 'delivery';
+  final String _fulfillment = 'delivery';
   bool _saving = false;
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
