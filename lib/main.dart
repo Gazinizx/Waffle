@@ -658,6 +658,7 @@ class DiscoverPage extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: FeaturedProductsSection()),
         const SliverToBoxAdapter(child: NearbyBusinessesSection()),
 
       ],
