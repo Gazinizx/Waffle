@@ -7,7 +7,8 @@ void main() {
     await tester.pumpWidget(const WafflecimApp());
 
     expect(find.text('Wafflecım'), findsOneWidget);
-    expect(find.text('Ne yemek istersin?'), findsOneWidget);
+    expect(find.text('Bugün kendini tatlıyla şımart.'), findsOneWidget);
+    expect(find.text('Mutluluk\nbir waffle uzağında.'), findsOneWidget);
     expect(find.text('Ana Sayfa'), findsOneWidget);
     expect(find.text('Ara'), findsOneWidget);
     expect(find.text('Sepetim'), findsOneWidget);
@@ -17,7 +18,8 @@ void main() {
     await tester.tap(find.text('Ara').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('İşletme ve ürün ara'), findsOneWidget);
-    expect(find.text('Waffle, çikolata, işletme adı...'), findsOneWidget);
+    expect(find.text('Keşfet'), findsOneWidget);
+    expect(find.text('Waffle, çikolata veya işletme ara'), findsOneWidget);
+    expect(find.text('Popüler aramalar'), findsNothing);
   });
 }
