@@ -571,6 +571,40 @@ class DiscoverPage extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: DeliveryAddressBanner()),
         SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Canın ne çekti?', style: TextStyle(
+                  color: Color(0xFF3A251F), fontSize: 21,
+                  fontWeight: FontWeight.w900, letterSpacing: -.45,
+                )),
+                const SizedBox(height: 4),
+                const Text('Favori tatlı kategorini seç, sana hazırlayan işletmeleri keşfet.',
+                  style: TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+                const SizedBox(height: 13),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 9,
+                  crossAxisSpacing: 9,
+                  childAspectRatio: 2.65,
+                  children: const [
+                    _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded, color: Color(0xFFC85A4A)),
+                    _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded, color: Color(0xFF8D5A45)),
+                    _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded, color: Color(0xFFE3A04B)),
+                    _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded, color: Color(0xFFB56C55)),
+                    _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded, color: Color(0xFF765044)),
+                    _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded, color: Color(0xFFD18472)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
           sliver: SliverToBoxAdapter(
             child: Material(
@@ -662,6 +696,54 @@ class DiscoverPage extends StatelessWidget {
       ],
     );
   }
+}
+
+
+class _DessertCategoryCard extends StatelessWidget {
+  const _DessertCategoryCard({
+    required this.title,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFFFFDF9),
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SearchPage(initialQuery: title),
+      )),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFEEDFD4)),
+          boxShadow: const [BoxShadow(color: Color(0x0D8D5A45), blurRadius: 9, offset: Offset(0, 3))],
+        ),
+        child: Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 21),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Color(0xFF3A251F), fontSize: 12, fontWeight: FontWeight.w800))),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFFAA958A), size: 18),
+        ]),
+      ),
+    ),
+  );
 }
 
 class OrdersPage extends StatelessWidget {
