@@ -44,21 +44,21 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
       data: Theme.of(context).copyWith(
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFFFA51F),
+          seedColor: const Color(0xFFFF9418),
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF101014),
+        scaffoldBackgroundColor: const Color(0xFF090909),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF101014),
+          backgroundColor: Color(0xFF090909),
           foregroundColor: Color(0xFFFFF4E7),
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFF1D1D24),
+          color: const Color(0xFF191919),
           elevation: 0,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFF303039)),
+            side: const BorderSide(color: Color(0xFF30271F)),
           ),
         ),
       ),
@@ -110,7 +110,8 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                           Text(
                             average.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: 42,
+                              color: Color(0xFFFFF1E2),
+                              fontSize: 46,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -122,7 +123,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                 index < average.round()
                                     ? Icons.star_rounded
                                     : Icons.star_outline_rounded,
-                                color: const Color(0xFFFFC15A),
+                                color: const Color(0xFFFFB13B),
                                 size: 25,
                               ),
                             ),
@@ -147,7 +148,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                           : count / reviews.length,
                                       minHeight: 8,
                                       color: const Color(0xFFFFB84D),
-                                      backgroundColor: const Color(0xFF37343B),
+                                      backgroundColor: const Color(0xFF39312A),
                                     ),
                                   ),
                                   SizedBox(
@@ -211,7 +212,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                       ),
                                     ),
                                   ),
-                                  Text(date, style: const TextStyle(fontSize: 11)),
+                                  Text(date, style: const TextStyle(color: Color(0xFFB7A18A), fontSize: 11)),
                                 ],
                               ),
                               Row(
@@ -221,14 +222,14 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                     index < (review['rating'] as int)
                                         ? Icons.star_rounded
                                         : Icons.star_outline_rounded,
-                                    color: const Color(0xFFFFC15A),
+                                    color: const Color(0xFFFFB13B),
                                     size: 18,
                                   ),
                                 ),
                               ),
                               if (comment.isNotEmpty) ...[
                                 const SizedBox(height: 6),
-                                Text(comment),
+                                Text(comment, style: const TextStyle(color: Color(0xFFE8D8C9), height: 1.4)),
                               ],
                               const SizedBox(height: 6),
                               Text(
