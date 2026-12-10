@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
 import '../auth/auth_page.dart';
@@ -12,11 +13,34 @@ class OrdersHomePage extends StatefulWidget {
 
 class _OrdersHomePageState extends State<OrdersHomePage> {
   late Future<List<Map<String, dynamic>>> _ordersFuture;
+  RealtimeChannel? _ordersChannel;
 
   @override
   void initState() {
     super.initState();
     _ordersFuture = _loadOrders();
+    _subscribeToOrders();
+  }
+
+  void _subscribeToOrders() {
+    final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
+    if (user == null) return;
+    _ordersChannel = Backend.client
+        .channel('customer-orders-${user.id}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'orders',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'customer_id',
+            value: user.id,
+          ),
+          callback: (payload) {
+            if (mounted) setState(() => _ordersFuture = _loadOrders());
+          },
+        )
+        .subscribe();
   }
 
   Future<List<Map<String, dynamic>>> _loadOrders() async {
@@ -36,7 +60,17 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const AuthPage()),
     );
-    if (mounted) setState(() => _ordersFuture = _loadOrders());
+    if (mounted) {
+      setState(() => _ordersFuture = _loadOrders());
+      _subscribeToOrders();
+    }
+  }
+
+  @override
+  void dispose() {
+    final channel = _ordersChannel;
+    if (channel != null) Backend.client.removeChannel(channel);
+    super.dispose();
   }
 
   @override
@@ -259,11 +293,28 @@ class OrderDetailPage extends StatefulWidget {
 
 class _OrderDetailPageState extends State<OrderDetailPage> {
   late Future<_OrderDetailData> _detailFuture;
+  RealtimeChannel? _detailChannel;
 
   @override
   void initState() {
     super.initState();
     _detailFuture = _loadDetail();
+    _detailChannel = Backend.client
+        .channel('order-detail-${widget.orderId}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'orders',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'id',
+            value: widget.orderId,
+          ),
+          callback: (payload) {
+            if (mounted) setState(() => _detailFuture = _loadDetail());
+          },
+        )
+        .subscribe();
   }
 
   Future<_OrderDetailData> _loadDetail() async {
