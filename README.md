@@ -6,8 +6,8 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 
 - Marketplace: multiple independent waffle businesses can join.
 - Business onboarding: applications require platform-admin approval.
-- Orders: pickup and business-managed delivery.
-- Payment in the first release: cash at pickup or delivery; no online payments.
+- Orders: business-managed delivery only; pickup is temporarily disabled.
+- Payment in the first release: cash on delivery; no online payments.
 - Platform commission: 0% in the first release.
 - Delivery fees: each business configures its own delivery fees and zones.
 - Loyalty: each business defines its own points and rewards; points are isolated per business.
@@ -21,15 +21,15 @@ A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
 - Email/password registration and login, plus password-recovery flow.
 - Business application submission and platform-admin approval/suspension.
 - Active-business discovery, business/product/category search, and store catalog.
-- Product option selection, single-business cart, and cash checkout for pickup or business-managed delivery.
+- Product option selection, single-business cart, and delivery-only cash checkout.
 - Customer order history and order details.
 - Business-specific loyalty wallets, earning/redemption, and coupon codes with discount and usage rules.
-- Business owner tools for orders, products, stock, editable option groups and choices, delivery zones, coupons, business profile, sales summary, and loyalty settings.
+- Business owner tools for orders, products, stock, editable option groups and choices, neighborhood-based delivery zones with kilometre limits, delivery-center map pin, coupons, business profile, sales summary, and loyalty settings.
 - Only customer and business accounts are available; staff accounts and staff management are excluded.
 - Platform tools for business applications, business status, promotions, and support tickets.
 - Profile, product, business-logo, and cover-image uploads to the Supabase Storage bucket `wafflecim-images`, with file-size/type checks and owner-scoped policies.
 - Firebase Messaging token registration and a secured `send-order-notification` Edge Function for new orders and order-status updates.
-- Database-side order validation, status transitions, loyalty handling, and row-level security.
+- Database-side order validation, delivery-only enforcement, neighbourhood/radius coverage checks, status transitions, loyalty handling, and row-level security.
 
 ## Still required before release verification
 
