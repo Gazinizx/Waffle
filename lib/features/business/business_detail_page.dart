@@ -115,7 +115,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1B100A),
-                        border: Border.all(color: const Color(0xFFFF9818).withValues(alpha: 0.55)),
+                        border: Border.all(color: const Color(0xFFC85A4A).withValues(alpha: 0.55)),
                         borderRadius: BorderRadius.circular(22),
                       ),
                       child: Column(
@@ -133,14 +133,14 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                               const SizedBox(width: 5),
                               Text((data.rating!['average_rating'] as num).toStringAsFixed(1) + ' / 5', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
                               const SizedBox(width: 6),
-                              Text('(' + data.rating!['rating_count'].toString() + ' değerlendirme)', style: const TextStyle(color: Color(0xFFB8A99B), fontSize: 12)),
+                              Text('(' + data.rating!['rating_count'].toString() + ' değerlendirme)', style: const TextStyle(color: Color(0xFF806A60), fontSize: 12)),
                             ]),
                           ],
                           if (business.description?.isNotEmpty == true) ...[
                             const SizedBox(height: 7),
                             Text(business.description!,
                                 style: const TextStyle(
-                                    color: Color(0xFFB8A99B), height: 1.4)),
+                                    color: Color(0xFF806A60), height: 1.4)),
                           ],
                           const SizedBox(height: 12),
                           Wrap(
@@ -327,17 +327,17 @@ class _ProductCard extends StatelessWidget {
                       width: double.infinity,
                       child: product.imageUrl == null || product.imageUrl!.isEmpty
                           ? const ColoredBox(
-                              color: Color(0xFF21130B),
+                              color: Color(0xFFFFF1E7),
                               child: Icon(Icons.icecream_rounded,
-                                  color: Color(0xFFFF9818), size: 42),
+                                  color: Color(0xFFC85A4A), size: 42),
                             )
                           : Image.network(
                               product.imageUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => const ColoredBox(
-                                color: Color(0xFF21130B),
+                                color: Color(0xFFFFF1E7),
                                 child: Icon(Icons.icecream_rounded,
-                                    color: Color(0xFFFF9818), size: 42),
+                                    color: Color(0xFFC85A4A), size: 42),
                               ),
                             ),
                     ),
@@ -364,7 +364,7 @@ class _ProductCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: Color(0xFFFFF4E8),
+                            color: Color(0xFF3A251F),
                             fontWeight: FontWeight.w800,
                             fontSize: 13)),
                     if (product.description?.isNotEmpty == true) ...[
@@ -373,7 +373,7 @@ class _ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: Color(0xFFB8A99B), fontSize: 10)),
+                              color: Color(0xFF806A60), fontSize: 10)),
                     ],
                     const SizedBox(height: 7),
                     Row(
@@ -382,13 +382,13 @@ class _ProductCard extends StatelessWidget {
                           child: Text(
                             '₺${product.price.toStringAsFixed(0)}',
                             style: const TextStyle(
-                                color: Color(0xFFFF9818),
+                                color: Color(0xFFC85A4A),
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16),
                           ),
                         ),
                         const Icon(Icons.add_circle_rounded,
-                            color: Color(0xFFFF9818), size: 25),
+                            color: Color(0xFFC85A4A), size: 25),
                       ],
                     ),
                   ],
@@ -413,11 +413,11 @@ class _StoreNotice extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Icons.storefront_outlined,
-                    color: Color(0xFFFF9818)),
+                    color: Color(0xFFC85A4A)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(message,
-                        style: const TextStyle(color: Color(0xFFB8A99B)))),
+                        style: const TextStyle(color: Color(0xFF806A60)))),
                 if (action != null) action!,
               ],
             ),
@@ -623,7 +623,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                         children: [
                           Text(widget.product.name,
                               style: const TextStyle(
-                                  color: Color(0xFFFFF4E8),
+                                  color: Color(0xFF3A251F),
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900)),
                           if (widget.product.description?.isNotEmpty == true)
@@ -631,7 +631,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                               padding: const EdgeInsets.only(top: 6),
                               child: Text(widget.product.description!,
                                   style: const TextStyle(
-                                      color: Color(0xFF8D7667))),
+                                      color: Color(0xFF806A60))),
                             ),
                           const SizedBox(height: 12),
                           ...groups.map(_groupWidget),
@@ -647,7 +647,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             child: Text(
                               '${_price(groups).toStringAsFixed(2)} ₺',
                               style: const TextStyle(
-                                  color: Color(0xFF4A2B20),
+                                  color: Color(0xFF3A251F),
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900),
                             ),
@@ -677,7 +677,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
           children: [
             Text(group.title,
                 style: const TextStyle(
-                    color: Color(0xFF4A2B20),
+                    color: Color(0xFF3A251F),
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
@@ -685,7 +685,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                   ? 'İsteğe bağlı · En fazla ${group.maxSelect} seçim'
                   : 'En az ${group.minSelect}, en fazla ${group.maxSelect} seçim',
               style: const TextStyle(
-                  color: Color(0xFF8D7667), fontSize: 11),
+                  color: Color(0xFF806A60), fontSize: 11),
             ),
             ...group.choices.map((choice) {
               final checked = selected.contains(choice.id);
@@ -703,7 +703,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             : (checked
                                 ? Icons.check_box
                                 : Icons.check_box_outline_blank),
-                        color: const Color(0xFFD58A3A),
+                        color: const Color(0xFFC85A4A),
                       ),
                       const SizedBox(width: 9),
                       Expanded(child: Text(choice.label)),
@@ -712,7 +712,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             ? 'Dahil'
                             : '+${choice.extraPrice.toStringAsFixed(2)} ₺',
                         style: const TextStyle(
-                            color: Color(0xFF80502F),
+                            color: Color(0xFF8D5A45),
                             fontWeight: FontWeight.w700,
                             fontSize: 12),
                       ),
