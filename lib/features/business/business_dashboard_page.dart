@@ -10,6 +10,7 @@ import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import 'product_options_management_page.dart';
 import 'business_reviews_page.dart';
+import 'business_categories_management_page.dart';
 import '../addresses/map_location_picker.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
@@ -1183,6 +1184,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               ],
               if (_selectedTab == 2 && widget.isOwner) ...[
                 _SectionTitle(title: 'Ürünlerin', action: '+ Ürün ekle', onAction: _editProduct),
+                _ManagementTile(
+                  icon: Icons.dashboard_customize_rounded,
+                  title: 'Mağaza vitrini ve kategoriler',
+                  subtitle: 'Öne çıkanlar, 2 kişilik ve 3-4 kişilik menü bölümlerini yönet',
+                  action: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => BusinessCategoriesManagementPage(businessId: widget.businessId),
+                  )).then((_) => _reload()),
+                ),
                 const SizedBox(height: 8),
                 if (data.products.isEmpty) const _EmptyPanel('Menüne ilk ürününü ekle. Ürün fotoğrafı ekleyerek vitrini güzelleştirebilirsin.')
                 else _ProductGrid(products: data.products, onEdit: (p) => _editProduct(product: p),
