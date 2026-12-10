@@ -1,15 +1,7 @@
 name: Android APK build
 
+# APK creation is intentionally manual; never build a package on a source push.
 on:
-  push:
-    branches: [main, complete-release]
-    paths:
-      - 'lib/**'
-      - 'assets/**'
-      - 'android/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 permissions:
