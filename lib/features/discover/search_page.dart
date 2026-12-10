@@ -123,52 +123,119 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Keşfet')),
+    appBar: AppBar(
+      title: const Text('Ara', style: TextStyle(fontWeight: FontWeight.w900)),
+      actions: [
+        IconButton(
+          tooltip: 'Aramayı temizle',
+          onPressed: () {
+            _query.clear();
+            setState(() => _results = null);
+          },
+          icon: const Icon(Icons.close_rounded),
+        ),
+      ],
+    ),
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-          child: Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _query,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _search(),
-                decoration: InputDecoration(
-                  hintText: 'Waffle, çikolata veya işletme ara',
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.fromLTRB(16, 5, 16, 13),
+          child: Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFDF9),
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: const Color(0xFFEEDFD4)),
+              boxShadow: const [BoxShadow(color: Color(0x0D8D5A45), blurRadius: 14, offset: Offset(0, 4))],
+            ),
+            child: Row(children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 10, right: 7),
+                child: Icon(Icons.search_rounded, color: Color(0xFFC85A4A), size: 23),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _query,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _search(),
+                  decoration: const InputDecoration(
+                    hintText: 'Tatlı, ürün veya işletme ara',
+                    border: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(vertical: 13),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: _search,
-              child: const Icon(Icons.arrow_forward),
-            ),
-          ]),
+              const SizedBox(width: 4),
+              FilledButton(
+                onPressed: _search,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFC85A4A),
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 46),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                child: const Icon(Icons.arrow_forward_rounded),
+              ),
+            ]),
+          ),
         ),
         if (_results == null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: ['Waffle', 'Çikolata', 'Meyveli', 'İçecek']
-                  .map((item) => ActionChip(
-                        avatar: const Icon(Icons.search_rounded, size: 15),
-                        label: Text(item),
-                        onPressed: () {
-                          _query.text = item;
-                          _search();
-                        },
-                      ))
-                  .toList(),
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Row(children: [
+                Icon(Icons.auto_awesome_rounded, color: Color(0xFFE3A04B), size: 17),
+                SizedBox(width: 6),
+                Text('Popüler aramalar', style: TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w900, fontSize: 13)),
+              ]),
+              const SizedBox(height: 9),
+              Wrap(
+                spacing: 8,
+                runSpacing: 7,
+                children: ['Waffle', 'Dondurma', 'Ekler', 'Çikolata', 'Pancake', 'Brownie']
+                    .map((item) => ActionChip(
+                      avatar: const Icon(Icons.search_rounded, size: 15, color: Color(0xFFC85A4A)),
+                      label: Text(item),
+                      backgroundColor: const Color(0xFFFFF1E7),
+                      side: const BorderSide(color: Color(0xFFEEDFD4)),
+                      onPressed: () {
+                        _query.text = item;
+                        _search();
+                      },
+                    )).toList(),
+              ),
+            ]),
           ),
         Expanded(
           child: _results == null
-              ? const Center(child: Text('Aramak istediğin kelimeyi yaz.'))
+              ? ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFFFF1E7), Color(0xFFFFFDF9)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(color: const Color(0xFFEEDFD4)),
+                      ),
+                      child: const Row(children: [
+                        Icon(Icons.local_fire_department_rounded, color: Color(0xFFC85A4A), size: 34),
+                        SizedBox(width: 12),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Tatlı keşfi burada başlar', style: TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w900, fontSize: 15)),
+                          SizedBox(height: 4),
+                          Text('Aradığın lezzeti yaz; sana teslimat yapabilen işletmeleri bulalım.', style: TextStyle(color: Color(0xFF806A60), fontSize: 11, height: 1.4)),
+                        ])),
+                      ]),
+                    ),
+                  ],
+                )
               : FutureBuilder<List<Business>>(
                   future: _results,
                   builder: (context, snapshot) {
@@ -177,63 +244,97 @@ class _SearchPageState extends State<SearchPage> {
                     }
                     if (snapshot.hasError) {
                       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Text('Arama yapılamadı.'),
+                        const Icon(Icons.wifi_off_rounded, color: Color(0xFFC85A4A), size: 38),
+                        const SizedBox(height: 8),
+                        const Text('Arama şu anda tamamlanamadı.'),
                         TextButton(onPressed: _search, child: const Text('Yeniden dene')),
                       ]));
                     }
                     final businesses = snapshot.data ?? const <Business>[];
                     if (businesses.isEmpty) {
-                      return const Center(child: Text('Eşleşen işletme veya ürün bulunamadı.'));
+                      return Center(child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.search_off_rounded, color: Color(0xFFE3A04B), size: 52),
+                          const SizedBox(height: 12),
+                          const Text('Bu lezzeti bulamadık', style: TextStyle(color: Color(0xFF3A251F), fontSize: 17, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 5),
+                          const Text('Farklı bir kelime deneyebilir veya başka bir kategori seçebilirsin.',
+                            textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF806A60), fontSize: 12)),
+                        ]),
+                      ));
                     }
                     return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
-                      itemCount: businesses.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 9),
+                      padding: const EdgeInsets.fromLTRB(16, 5, 16, 24),
+                      itemCount: businesses.length + 1,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
-                        final business = businesses[index];
+                        if (index == 0) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text('${businesses.length} işletme bulundu',
+                              style: const TextStyle(color: Color(0xFF806A60), fontSize: 12, fontWeight: FontWeight.w700)),
+                          );
+                        }
+                        final business = businesses[index - 1];
                         final location = [business.district, business.city]
-                            .where((part) => part != null && part.isNotEmpty)
-                            .join(', ');
-                        return Card(
-                          child: ListTile(
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: SizedBox(
-                                width: 58,
-                                height: 58,
-                                child: business.logoUrl == null || business.logoUrl!.isEmpty
-                                    ? const ColoredBox(
-                                        color: Color(0xFFFFF1E7),
-                                        child: Icon(Icons.storefront_rounded, color: Color(0xFFE3A04B)),
-                                      )
-                                    : Image.network(
-                                        business.logoUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const ColoredBox(
-                                          color: Color(0xFFFFF1E7),
-                                          child: Icon(Icons.storefront_rounded, color: Color(0xFFE3A04B)),
-                                        ),
-                                      ),
+                            .where((part) => part != null && part.isNotEmpty).join(', ');
+                        return Material(
+                          color: const Color(0xFFFFFDF9),
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => BusinessDetailPage(business: business),
+                            )),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xFFEEDFD4)),
+                                boxShadow: const [BoxShadow(color: Color(0x0A8D5A45), blurRadius: 12, offset: Offset(0, 4))],
                               ),
-                            ),
-                            title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(location.isEmpty ? 'Waffle işletmesi' : location),
-                                const SizedBox(height: 5),
-                                Wrap(
-                                  spacing: 5,
-                                  children: [
-                                    if (business.deliveryEnabled) const Text('• Teslimat'),
-                                    Text('• ${business.estimatedPrepMinutes} dk'),
-                                  ],
+                              child: Row(children: [
+                                Container(
+                                  width: 76, height: 76, clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(15)),
+                                  child: business.logoUrl?.isNotEmpty == true
+                                    ? Image.network(business.logoUrl!, fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 30))
+                                    : const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 30),
                                 ),
-                              ],
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => BusinessDetailPage(business: business)),
+                                const SizedBox(width: 12),
+                                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(business.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Color(0xFF3A251F), fontSize: 14, fontWeight: FontWeight.w900)),
+                                  if (location.isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    Row(children: [
+                                      const Icon(Icons.location_on_outlined, color: Color(0xFFAA958A), size: 14),
+                                      const SizedBox(width: 3),
+                                      Expanded(child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Color(0xFF806A60), fontSize: 10))),
+                                    ]),
+                                  ],
+                                  const SizedBox(height: 7),
+                                  Wrap(spacing: 10, runSpacing: 5, children: [
+                                    if (business.averageRating > 0)
+                                      Row(mainAxisSize: MainAxisSize.min, children: [
+                                        const Icon(Icons.star_rounded, color: Color(0xFFE3A04B), size: 15),
+                                        const SizedBox(width: 3),
+                                        Text(business.averageRating.toStringAsFixed(1),
+                                          style: const TextStyle(color: Color(0xFF3A251F), fontSize: 10, fontWeight: FontWeight.w900)),
+                                        Text(' (${business.ratingCount})', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+                                      ]),
+                                    Row(mainAxisSize: MainAxisSize.min, children: [
+                                      const Icon(Icons.schedule_rounded, color: Color(0xFF8D5A45), size: 14),
+                                      const SizedBox(width: 3),
+                                      Text('${business.estimatedPrepMinutes} dk', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+                                    ]),
+                                  ]),
+                                ])),
+                                const Icon(Icons.chevron_right_rounded, color: Color(0xFFC85A4A), size: 23),
+                              ]),
                             ),
                           ),
                         );
@@ -245,4 +346,5 @@ class _SearchPageState extends State<SearchPage> {
       ],
     ),
   );
+
 }
