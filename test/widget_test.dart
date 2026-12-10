@@ -10,7 +10,7 @@ void main() {
     expect(find.text('Bugün kendini tatlıyla şımart.'), findsOneWidget);
     expect(find.text('Canın ne çekti?'), findsOneWidget);
     expect(find.text('Ana Sayfa'), findsOneWidget);
-    expect(find.text('Ara'), findsNWidgets(2));
+    expect(find.text('Ara'), findsOneWidget);
     expect(find.text('Sepetim'), findsOneWidget);
     expect(find.text('Siparişler'), findsOneWidget);
     expect(find.text('Profil'), findsOneWidget);
