@@ -621,18 +621,38 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                         controller: scrollController,
                         padding: const EdgeInsets.all(20),
                         children: [
+                          Container(
+                            height: 164,
+                            width: double.infinity,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF1E7),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: widget.product.imageUrl == null || widget.product.imageUrl!.isEmpty
+                                ? const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFFC85A4A))
+                                : Image.network(widget.product.imageUrl!, fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFFC85A4A))),
+                          ),
+                          const SizedBox(height: 14),
                           Text(widget.product.name,
-                              style: const TextStyle(
-                                  color: Color(0xFF3A251F),
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900)),
+                              style: const TextStyle(color: Color(0xFF3A251F), fontSize: 22, fontWeight: FontWeight.w900)),
                           if (widget.product.description?.isNotEmpty == true)
                             Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Text(widget.product.description!,
-                                  style: const TextStyle(
-                                      color: Color(0xFF806A60))),
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Text(widget.product.description!, style: const TextStyle(color: Color(0xFF806A60), height: 1.35)),
                             ),
+                          const SizedBox(height: 8),
+                          Text('Baz fiyat · ${widget.product.price.toStringAsFixed(2)} ₺',
+                            style: const TextStyle(color: Color(0xFFC85A4A), fontWeight: FontWeight.w900, fontSize: 13)),
+                          if (groups.isNotEmpty) ...[
+                            const SizedBox(height: 18),
+                            const Text('Nasıl hazırlayalım?',
+                              style: TextStyle(color: Color(0xFF3A251F), fontSize: 18, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 4),
+                            const Text('Dilediğin sosları ve lezzetleri seç; fiyat anında güncellensin.',
+                              style: TextStyle(color: Color(0xFF806A60), fontSize: 12)),
+                          ],
                           const SizedBox(height: 12),
                           ...groups.map(_groupWidget),
                         ],
@@ -669,60 +689,97 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
 
   Widget _groupWidget(_OptionGroup group) {
     final selected = _selected[group.id] ?? <String>{};
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(group.title,
-                style: const TextStyle(
-                    color: Color(0xFF3A251F),
-                    fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(
-              group.minSelect == 0
-                  ? 'İsteğe bağlı · En fazla ${group.maxSelect} seçim'
-                  : 'En az ${group.minSelect}, en fazla ${group.maxSelect} seçim',
-              style: const TextStyle(
-                  color: Color(0xFF806A60), fontSize: 11),
-            ),
-            ...group.choices.map((choice) {
-              final checked = selected.contains(choice.id);
-              return InkWell(
-                onTap: () => _toggle(group, choice),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        group.maxSelect == 1
-                            ? (checked
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_off)
-                            : (checked
-                                ? Icons.check_box
-                                : Icons.check_box_outline_blank),
-                        color: const Color(0xFFC85A4A),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 13),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: const Color(0xFFEEDFD4)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0A3A251F), blurRadius: 10, offset: Offset(0, 3)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(group.title, style: const TextStyle(
+                  color: Color(0xFF3A251F), fontWeight: FontWeight.w900, fontSize: 15,
+                )),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: selected.isEmpty ? const Color(0xFFF8EDE6) : const Color(0xFFFFE7DE),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text('${selected.length}/${group.maxSelect}',
+                  style: const TextStyle(color: Color(0xFFC85A4A), fontWeight: FontWeight.w900, fontSize: 11)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            group.minSelect == 0
+                ? 'İsteğe bağlı · En fazla ${group.maxSelect} seçim yapabilirsin'
+                : 'Zorunlu · En az ${group.minSelect}, en fazla ${group.maxSelect} seçim',
+            style: const TextStyle(color: Color(0xFF806A60), fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          ...group.choices.map((choice) {
+            final checked = selected.contains(choice.id);
+            return Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Material(
+                color: checked ? const Color(0xFFFFF0E9) : const Color(0xFFFFFDF9),
+                borderRadius: BorderRadius.circular(13),
+                child: InkWell(
+                  onTap: () => _toggle(group, choice),
+                  borderRadius: BorderRadius.circular(13),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: checked ? const Color(0xFFC85A4A) : const Color(0xFFF1E5DC),
                       ),
-                      const SizedBox(width: 9),
-                      Expanded(child: Text(choice.label)),
-                      Text(
-                        choice.extraPrice == 0
-                            ? 'Dahil'
-                            : '+${choice.extraPrice.toStringAsFixed(2)} ₺',
-                        style: const TextStyle(
-                            color: Color(0xFF8D5A45),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12),
-                      ),
-                    ],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          group.maxSelect == 1
+                              ? (checked ? Icons.radio_button_checked : Icons.radio_button_off)
+                              : (checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded),
+                          color: checked ? const Color(0xFFC85A4A) : const Color(0xFFB9A69B),
+                          size: 21,
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(choice.label, style: TextStyle(
+                            color: const Color(0xFF3A251F),
+                            fontWeight: checked ? FontWeight.w900 : FontWeight.w600,
+                            fontSize: 13,
+                          )),
+                        ),
+                        Text(
+                          choice.extraPrice == 0 ? 'Dahil' : '+${choice.extraPrice.toStringAsFixed(2)} ₺',
+                          style: TextStyle(
+                            color: choice.extraPrice == 0 ? const Color(0xFF806A60) : const Color(0xFFC85A4A),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              );
-            }),
-          ],
-        ),
+              ),
+            );
+          }),
+        ],
       ),
     );
   }
