@@ -6,6 +6,7 @@ import '../../core/backend.dart';
 import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import '../auth/auth_page.dart';
+import '../addresses/address_book_page.dart';
 import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
 import '../favorites/favorites_page.dart';
