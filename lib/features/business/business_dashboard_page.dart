@@ -12,6 +12,7 @@ import 'product_options_management_page.dart';
 import 'business_reviews_page.dart';
 import 'business_categories_management_page.dart';
 import '../addresses/map_location_picker.dart';
+import 'order_receipt_printer.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
   const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
@@ -69,7 +70,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
-        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,customer_note,order_items(*)')
+        .select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,delivery_location_token,customer_note,order_items(*)')
         .eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100);
 
     if (!widget.isOwner) {
@@ -1157,7 +1158,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const SizedBox(height: 22),
                 _SectionTitle(title: 'Son siparişler', action: 'Tümünü gör', onAction: () => setState(() => _selectedTab = 1)),
                 if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi. Yeni siparişlerin burada görünecek.')
-                else ...data.orders.take(3).map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                else ...data.orders.take(3).map((o) => _OrderCard(order: o, businessName: widget.businessName, busy: _busy, onStatus: (s) => _setStatus(o, s))),
                 if (widget.isOwner) ...[
                   const SizedBox(height: 18),
                   const _SectionTitle(title: 'Mağaza performansı'),
@@ -1180,7 +1181,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 _OrderFilterSummary(total: data.orders.length, pending: pending),
                 const SizedBox(height: 12),
                 if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş yok. Sipariş geldiğinde buradan yönetebilirsin.')
-                else ...data.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                else ...data.orders.map((o) => _OrderCard(order: o, businessName: widget.businessName, busy: _busy, onStatus: (s) => _setStatus(o, s))),
               ],
               if (_selectedTab == 2 && widget.isOwner) ...[
                 _SectionTitle(title: 'Ürünlerin', action: '+ Ürün ekle', onAction: _editProduct),
@@ -1755,8 +1756,9 @@ class _EmptyPanel extends StatelessWidget {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.busy, required this.onStatus});
+  const _OrderCard({required this.order, required this.businessName, required this.busy, required this.onStatus});
   final Map<String, dynamic> order;
+  final String businessName;
   final bool busy;
   final ValueChanged<String> onStatus;
 
@@ -1917,22 +1919,72 @@ class _OrderCard extends StatelessWidget {
           Text((order['total'] as num).toStringAsFixed(2) + ' ₺',
             style: const TextStyle(color: Color(0xFFFFB547), fontSize: 17, fontWeight: FontWeight.w900)),
         ]),
-        if (order['customer_phone_snapshot'] != null || order['delivery_address_snapshot'] != null) ...[
+        if (order['customer_phone_snapshot'] != null) ...[
           const SizedBox(height: 7),
-          if (order['customer_phone_snapshot'] != null)
-            Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
+          Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
+        ],
+        if (order['fulfillment_type'] == 'delivery' && status != 'completed') ...[
           if (order['delivery_address_snapshot'] != null)
-            Text('Adres: ' + order['delivery_address_snapshot'].toString(), style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
-          if (order['delivery_latitude'] is num && order['delivery_longitude'] is num)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => _showDeliveryLocation(context),
-                icon: const Icon(Icons.map_outlined, size: 17),
-                label: const Text('Teslimat konumunu haritada gör'),
+            Padding(
+              padding: const EdgeInsets.only(top: 7),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4EA),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: const Color(0xFFF1DFD5)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Row(children: [
+                    Icon(Icons.location_on_rounded, color: Color(0xFFD94C68), size: 17),
+                    SizedBox(width: 5),
+                    Text('Teslimat adresi', style: TextStyle(color: Color(0xFF25213A), fontSize: 11, fontWeight: FontWeight.w900)),
+                  ]),
+                  const SizedBox(height: 5),
+                  Text(order['delivery_address_snapshot'].toString(),
+                    style: const TextStyle(color: Color(0xFF51485A), fontSize: 11, height: 1.35)),
+                  if (order['delivery_latitude'] is num && order['delivery_longitude'] is num)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => _showDeliveryLocation(context),
+                        icon: const Icon(Icons.map_outlined, size: 17),
+                        label: const Text('Haritada aç'),
+                      ),
+                    ),
+                ]),
               ),
             ),
+        ] else if (order['fulfillment_type'] == 'delivery' && status == 'completed') ...[
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Row(children: [
+              Icon(Icons.lock_outline_rounded, size: 15, color: Color(0xFF438B70)),
+              SizedBox(width: 5),
+              Text('Teslim edildi · adres gizlendi', style: TextStyle(color: Color(0xFF438B70), fontSize: 10, fontWeight: FontWeight.w800)),
+            ]),
+          ),
         ],
+        const SizedBox(height: 9),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              try {
+                await OrderReceiptPrinter.printOrder(order: order, businessName: businessName);
+              } catch (error) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Fiş yazdırılamadı: $error')),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.print_outlined, size: 18),
+            label: const Text('Siparişi yazdır'),
+          ),
+        ),
         if (nextStatuses.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 7, runSpacing: 7, children: nextStatuses.map((s) => FilledButton.tonal(
