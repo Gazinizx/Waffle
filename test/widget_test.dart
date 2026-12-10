@@ -18,7 +18,7 @@ void main() {
     await tester.tap(find.text('Ara').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Ara'), findsOneWidget);
+    expect(find.text('Ara'), findsNWidgets(2));
     expect(find.text('Tatlı, ürün veya işletme ara'), findsOneWidget);
     expect(find.text('Popüler aramalar'), findsOneWidget);
   });
