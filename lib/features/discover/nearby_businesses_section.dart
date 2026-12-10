@@ -230,7 +230,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                       onTap: () async {
                         final businessRows = await Backend.client
                             .from('businesses')
-                            .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
+                            .select('id,name,description,logo_url,cover_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
                             .eq('id', product['business_id'] as String)
                             .limit(1);
                         if (businessRows.isEmpty || !context.mounted) return;
