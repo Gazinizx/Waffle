@@ -21,6 +21,7 @@ class BusinessDashboardPage extends StatefulWidget {
 class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   late Future<_DashboardData> _future;
   bool _busy = false;
+  int _selectedTab = 0;
 
   Future<void> _signOut() async {
     await NotificationService.unregisterCurrentDevice();
@@ -587,44 +588,31 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(18),
             children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(color: const Color(0xFF24242B), borderRadius: BorderRadius.circular(20)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.isOwner
-                      ? data.orders.length.toString() + ' sipariş · ' + data.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş'
-                      : pending.toString() + ' yeni sipariş',
-                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                  if (widget.isOwner) ...[
+              if (_selectedTab == 0) ...[
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(color: const Color(0xFF24242B), borderRadius: BorderRadius.circular(20)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(data.orders.length.toString() + ' sipariş · ' + data.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş',
+                      style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 7),
                     Text('Son 100 siparişte tamamlanan satış: ' + revenue.toStringAsFixed(2) + ' ₺',
                       style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12)),
-                  ],
-                ]),
-              ),
-              const SizedBox(height: 14),
-              _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
-              const SizedBox(height: 18),
-              _heading('Siparişler'),
-              if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
-              else ...data.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
-              if (widget.isOwner) ...[
+                  ]),
+                ),
+                const SizedBox(height: 14),
+                _BusinessRatingCard(reviews: data.reviews, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
                 const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(child: _heading('Çalışanlar')),
-                  TextButton.icon(onPressed: _addStaff, icon: const Icon(Icons.person_add_alt_1), label: const Text('Çalışan ekle')),
-                ]),
-                if (data.staff.isEmpty) const _EmptyPanel('Henüz çalışan eklenmedi.')
-                else ...data.staff.map((staff) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: const Icon(Icons.badge_outlined),
-                    title: Text(staff['full_name'] as String? ?? 'Çalışan'),
-                    subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString())),
-                    trailing: IconButton(icon: const Icon(Icons.person_remove_outlined), onPressed: () => _removeStaff(staff)),
-                  ),
-                )),
-                const SizedBox(height: 18),
+                _heading('Son siparişler'),
+                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
+                else ...data.orders.take(4).map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+              ],
+              if (_selectedTab == 1) ...[
+                _heading('Tüm siparişler'),
+                if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi.')
+                else ...data.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+              ],
+              if (_selectedTab == 2 && widget.isOwner) ...[
                 Row(children: [
                   Expanded(child: _heading('Ürünlerin')),
                   TextButton.icon(onPressed: () => _editProduct(), icon: const Icon(Icons.add), label: const Text('Ürün ekle')),
@@ -660,6 +648,22 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                         PopupMenuItem(value: 'delete', child: Text('Menüden kaldır')),
                       ],
                     ),
+                  ),
+                )),
+              ],
+              if (_selectedTab == 3 && widget.isOwner) ...[
+                Row(children: [
+                  Expanded(child: _heading('Çalışanlar')),
+                  TextButton.icon(onPressed: _addStaff, icon: const Icon(Icons.person_add_alt_1), label: const Text('Çalışan ekle')),
+                ]),
+                if (data.staff.isEmpty) const _EmptyPanel('Henüz çalışan eklenmedi.')
+                else ...data.staff.map((staff) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: const Icon(Icons.badge_outlined),
+                    title: Text(staff['full_name'] as String? ?? 'Çalışan'),
+                    subtitle: Text((staff['email'] as String? ?? '') + (staff['phone'] == null ? '' : ' · ' + staff['phone'].toString())),
+                    trailing: IconButton(icon: const Icon(Icons.person_remove_outlined), onPressed: () => _removeStaff(staff)),
                   ),
                 )),
                 const SizedBox(height: 18),
@@ -707,12 +711,24 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 }),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(onPressed: () => _settings(data), icon: const Icon(Icons.tune), label: const Text('İşletme ayarları')),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))), icon: const Icon(Icons.star_outline), label: const Text('Müşteri değerlendirmeleri')),
               ],
             ],
           ),
         );
       },
     ),
+    bottomNavigationBar: widget.isOwner ? NavigationBar(
+      selectedIndex: _selectedTab,
+      onDestinationSelected: (index) => setState(() => _selectedTab = index),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Özet'),
+        NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Siparişler'),
+        NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2), label: 'Ürünler'),
+        NavigationDestination(icon: Icon(Icons.more_horiz), selectedIcon: Icon(Icons.more_horiz), label: 'Daha fazla'),
+      ],
+    ) : null,
   ));
 }
 
