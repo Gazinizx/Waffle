@@ -26,14 +26,22 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
     final rows = await Backend.client
         .from('businesses')
         .select(
-          'id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes',
+          'id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes,business_rating_summary(average_rating,rating_count)',
         )
         .eq('status', 'active')
         .order('created_at');
 
-    return rows
+    final businesses = rows
         .map((row) => Business.fromJson(Map<String, dynamic>.from(row)))
         .toList();
+    businesses.sort((a, b) {
+      final ratingOrder = b.averageRating.compareTo(a.averageRating);
+      if (ratingOrder != 0) return ratingOrder;
+      final countOrder = b.ratingCount.compareTo(a.ratingCount);
+      if (countOrder != 0) return countOrder;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    return businesses;
   }
 
   @override
@@ -44,7 +52,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'İşletmeleri keşfet',
+            'Popüler işletmeler',
             style: TextStyle(
               color: Color(0xFF3A251F),
               fontSize: 18,
@@ -121,29 +129,58 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
 
   Future<List<Map<String, dynamic>>> _loadProducts() async {
     if (!Backend.isInitialized) return [];
+    final businesses = await Backend.client
+        .from('businesses')
+        .select(
+          'id,name,business_rating_summary(average_rating,rating_count)',
+        )
+        .eq('status', 'active');
+
+    final businessById = <String, Map<String, dynamic>>{};
+    for (final row in businesses) {
+      final business = Map<String, dynamic>.from(row);
+      final rawSummary = business['business_rating_summary'];
+      final summary = rawSummary is List
+          ? (rawSummary.isEmpty ? <String, dynamic>{} : Map<String, dynamic>.from(rawSummary.first))
+          : rawSummary is Map
+              ? Map<String, dynamic>.from(rawSummary)
+              : <String, dynamic>{};
+      businessById[business['id'] as String] = {
+        'name': business['name'] as String? ?? 'İşletme',
+        'average_rating': (summary['average_rating'] as num?)?.toDouble() ?? 0.0,
+        'rating_count': (summary['rating_count'] as num?)?.toInt() ?? 0,
+      };
+    }
+    if (businessById.isEmpty) return [];
+
     final rows = await Backend.client
         .from('products')
         .select('id,name,description,image_url,price,business_id')
         .eq('is_available', true)
-        .order('created_at', ascending: false)
-        .limit(8);
-    if (rows.isEmpty) return [];
-    final ids = rows.map((row) => row['business_id'] as String).toSet().toList();
-    final businesses = await Backend.client
-        .from('businesses')
-        .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
-        .eq('status', 'active')
-        .inFilter('id', ids);
-    final names = <String, String>{
-      for (final row in businesses) row['id'] as String: row['name'] as String,
-    };
-    return rows
-        .where((row) => names.containsKey(row['business_id']))
-        .map((row) => <String, dynamic>{
-              ...Map<String, dynamic>.from(row),
-              'business_name': names[row['business_id']],
-            })
+        .inFilter('business_id', businessById.keys.toList());
+
+    final products = rows
+        .where((row) => businessById.containsKey(row['business_id']))
+        .map((row) {
+          final business = businessById[row['business_id']]!;
+          return <String, dynamic>{
+            ...Map<String, dynamic>.from(row),
+            'business_name': business['name'],
+            'business_rating': business['average_rating'],
+            'business_rating_count': business['rating_count'],
+          };
+        })
         .toList();
+    products.sort((a, b) {
+      final ratingOrder = (b['business_rating'] as double)
+          .compareTo(a['business_rating'] as double);
+      if (ratingOrder != 0) return ratingOrder;
+      final countOrder = (b['business_rating_count'] as int)
+          .compareTo(a['business_rating_count'] as int);
+      if (countOrder != 0) return countOrder;
+      return (b['id'] as String).compareTo(a['id'] as String);
+    });
+    return products.take(8).toList();
   }
 
   @override
@@ -153,7 +190,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Popüler ürünler',
+          const Text('Öne çıkan lezzetler',
               style: TextStyle(
                   color: Color(0xFF3A251F),
                   fontSize: 18,
@@ -259,6 +296,24 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         color: Color(0xFF806A60), fontSize: 10)),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.star_rounded,
+                                        color: Color(0xFFE3A04B), size: 14),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      (product['business_rating_count'] as int) == 0
+                                          ? 'Yeni işletme'
+                                          : (product['business_rating'] as double).toStringAsFixed(1),
+                                      style: const TextStyle(
+                                        color: Color(0xFF8D5A45),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                                 const SizedBox(height: 5),
                                 Text('₺${(product['price'] as num).toStringAsFixed(0)}',
                                     style: const TextStyle(
@@ -353,6 +408,23 @@ class _BusinessCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFE3A04B)),
+                      const SizedBox(width: 3),
+                      Text(
+                        business.ratingCount == 0
+                            ? 'Yeni işletme'
+                            : '${business.averageRating.toStringAsFixed(1)} · ${business.ratingCount} değerlendirme',
+                        style: const TextStyle(
+                          color: Color(0xFF8D5A45),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 7),
                   Wrap(
                     spacing: 10,
