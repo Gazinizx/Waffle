@@ -344,6 +344,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
 
+  @override
+  void dispose() {
+    final channel = _detailChannel;
+    if (channel != null) Backend.client.removeChannel(channel);
+    super.dispose();
+  }
+
  Future<void> rateBusiness(_OrderDetailData data) async {
   var rating=data.review?['rating'] as int? ?? 5;
   final comment=TextEditingController(text:data.review?['comment'] as String? ?? '');
