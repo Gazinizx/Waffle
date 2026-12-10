@@ -224,9 +224,16 @@ class _AddressBookPageState extends State<AddressBookPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Adreslerim')),
+    appBar: AppBar(
+      title: const Text('Adreslerim'),
+      actions: [
+        IconButton(tooltip: 'Yenile', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
+      ],
+    ),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => _editAddress(),
+      backgroundColor: const Color(0xFFD94C68),
+      foregroundColor: Colors.white,
       icon: const Icon(Icons.add_location_alt_outlined),
       label: const Text('Adres ekle'),
     ),
@@ -238,7 +245,9 @@ class _AddressBookPageState extends State<AddressBookPage> {
         }
         if (snapshot.hasError) {
           return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Adresler yüklenemedi.'),
+            const Icon(Icons.cloud_off_rounded, color: Color(0xFFD94C68), size: 42),
+            const SizedBox(height: 10),
+            const Text('Adresler yüklenemedi.', style: TextStyle(fontWeight: FontWeight.w800)),
             TextButton(onPressed: _refresh, child: const Text('Yeniden dene')),
           ]));
         }
@@ -247,62 +256,116 @@ class _AddressBookPageState extends State<AddressBookPage> {
           return Center(child: Padding(
             padding: const EdgeInsets.all(28),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.location_on_outlined, size: 58, color: Color(0xFFF05A5F)),
-              const SizedBox(height: 14),
-              const Text('Henüz kayıtlı adresin yok', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              const Text('Sipariş verebilmek için önce adresini haritada işaretleyip kaydetmelisin.', textAlign: TextAlign.center),
-              const SizedBox(height: 14),
-              FilledButton.icon(onPressed: () => _editAddress(), icon: const Icon(Icons.add), label: const Text('İlk adresimi ekle')),
+              Container(width: 92, height: 92,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFFFFE5D8), Color(0xFFFFF3E9)]),
+                  borderRadius: BorderRadius.circular(30)),
+                child: const Icon(Icons.location_on_rounded, size: 48, color: Color(0xFFD94C68))),
+              const SizedBox(height: 18),
+              const Text('Teslimat adresin henüz yok', textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF25213A), fontSize: 19, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 7),
+              const Text('İlk adresini ekle, haritada konumunu işaretle ve siparişlerini kolayca teslim al.',
+                textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF766F7E), height: 1.45)),
+              const SizedBox(height: 18),
+              FilledButton.icon(onPressed: () => _editAddress(), icon: const Icon(Icons.add_location_alt_rounded),
+                label: const Text('İlk adresimi ekle')),
             ]),
           ));
         }
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
           children: [
-            const Text('Kayıtlı adreslerinden sipariş sırasında seçim yapabilirsin.', style: TextStyle(color: Color(0xFF766F7E))),
-            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(colors: [Color(0xFF3A2947), Color(0xFFD94C68)],
+                  begin: Alignment.topLeft, end: Alignment.bottomRight),
+              ),
+              child: Row(children: [
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('TESLİMAT NOKTALARIN', style: TextStyle(color: Color(0xFFFFD8A8),
+                    fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 6),
+                  Text('Adreslerin tek yerde,\nsiparişin bir dokunuş uzağında.',
+                    style: TextStyle(color: Colors.white, fontSize: 16, height: 1.2, fontWeight: FontWeight.w900)),
+                ])),
+                Container(width: 54, height: 54, decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .15), shape: BoxShape.circle),
+                  child: const Icon(Icons.map_rounded, color: Colors.white, size: 28)),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            Row(children: [
+              const Expanded(child: Text('Kayıtlı adreslerin', style: TextStyle(
+                color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900))),
+              Text('${addresses.length} adres', style: const TextStyle(
+                color: Color(0xFFD94C68), fontSize: 11, fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 10),
             for (final address in addresses)
-              Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      const Icon(Icons.location_on_outlined, color: Color(0xFFF05A5F)),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(address['label'] as String, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
-                      if (address['is_default'] == true)
-                        const Chip(label: Text('Varsayılan'), visualDensity: VisualDensity.compact),
-                    ]),
-                    const SizedBox(height: 7),
-                    Text(address['recipient_name'] as String, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(address['phone'] as String),
-                    Text('${address['city']} / ${address['district']} / ${address['neighborhood']}'),
-                    const SizedBox(height: 4),
-                    Text(address['address_line'] as String),
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      Icon(
-                        address['latitude'] == null ? Icons.location_off_outlined : Icons.gps_fixed,
-                        size: 16,
-                        color: address['latitude'] == null ? const Color(0xFFF05A5F) : const Color(0xFF438B70),
-                      ),
-                      const SizedBox(width: 5),
-                      Expanded(child: Text(
-                        address['latitude'] == null ? 'Harita konumu eksik · düzenleyip seç' : 'Harita konumu kayıtlı',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF766F7E)),
-                      )),
-                    ]),
-                    const Divider(height: 20),
-                    Wrap(spacing: 8, children: [
-                      TextButton.icon(onPressed: () => _editAddress(address), icon: const Icon(Icons.edit_outlined), label: const Text('Düzenle')),
-                      if (address['is_default'] != true)
-                        TextButton.icon(onPressed: () => _makeDefault(address['id'] as String), icon: const Icon(Icons.check_circle_outline), label: const Text('Varsayılan yap')),
-                      TextButton.icon(onPressed: () => _deleteAddress(address), icon: const Icon(Icons.delete_outline), label: const Text('Sil')),
-                    ]),
-                  ]),
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.white, borderRadius: BorderRadius.circular(21),
+                  border: Border.all(color: address['is_default'] == true
+                    ? const Color(0xFFE7A1A5) : const Color(0xFFF1DFD5)),
+                  boxShadow: const [BoxShadow(color: Color(0x0C3A2947), blurRadius: 13, offset: Offset(0, 4))],
                 ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Container(width: 42, height: 42, decoration: BoxDecoration(
+                      color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(14)),
+                      child: Icon(
+                        (address['label'] as String).toLowerCase().contains('iş')
+                          ? Icons.work_rounded : Icons.home_rounded,
+                        color: const Color(0xFFD94C68), size: 21)),
+                    const SizedBox(width: 11),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(address['label'] as String, style: const TextStyle(
+                        color: Color(0xFF25213A), fontSize: 15, fontWeight: FontWeight.w900)),
+                      Text(address['recipient_name'] as String, style: const TextStyle(
+                        color: Color(0xFF766F7E), fontSize: 11)),
+                    ])),
+                    if (address['is_default'] == true)
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                        decoration: BoxDecoration(color: const Color(0xFFEAF5EF), borderRadius: BorderRadius.circular(20)),
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF438B70)),
+                          SizedBox(width: 4),
+                          Text('Varsayılan', style: TextStyle(color: Color(0xFF438B70), fontSize: 10, fontWeight: FontWeight.w800)),
+                        ])),
+                  ]),
+                  const SizedBox(height: 13),
+                  Text('${address['city']} · ${address['district']} · ${address['neighborhood']}',
+                    style: const TextStyle(color: Color(0xFF51485A), fontSize: 11, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(address['address_line'] as String,
+                    style: const TextStyle(color: Color(0xFF766F7E), fontSize: 12, height: 1.35)),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Icon(address['latitude'] == null ? Icons.location_off_outlined : Icons.gps_fixed_rounded,
+                      size: 15, color: address['latitude'] == null ? const Color(0xFFD94C68) : const Color(0xFF438B70)),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(
+                      address['latitude'] == null ? 'Harita konumu eksik · düzenleyip seç' : 'Harita konumu kayıtlı',
+                      style: const TextStyle(fontSize: 10, color: Color(0xFF766F7E), fontWeight: FontWeight.w600))),
+                  ]),
+                  const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1, color: Color(0xFFF1DFD5))),
+                  Wrap(spacing: 4, runSpacing: 4, children: [
+                    TextButton.icon(onPressed: () => _editAddress(address),
+                      icon: const Icon(Icons.edit_outlined, size: 17), label: const Text('Düzenle')),
+                    if (address['is_default'] != true)
+                      TextButton.icon(onPressed: () => _makeDefault(address['id'] as String),
+                        icon: const Icon(Icons.check_circle_outline_rounded, size: 17), label: const Text('Varsayılan yap')),
+                    TextButton.icon(onPressed: () => _deleteAddress(address),
+                      style: TextButton.styleFrom(foregroundColor: const Color(0xFFD94C68)),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 17), label: const Text('Sil')),
+                  ]),
+                ]),
               ),
           ],
         );
