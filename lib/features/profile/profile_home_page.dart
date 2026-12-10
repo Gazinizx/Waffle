@@ -317,7 +317,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                   const Text(
                     'Wafflecım’a hoş geldin',
                     style: TextStyle(
-                      color: Color(0xFFF7F0E8),
+                      color: Color(0xFF3A251F),
                       fontSize: 21,
                       fontWeight: FontWeight.w900,
                     ),
@@ -359,7 +359,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       ? null
                       : NetworkImage(avatarUrl),
                   child: avatarUrl == null || avatarUrl.isEmpty
-                      ? const Icon(Icons.person, color: Color(0xFFFFA12B), size: 28)
+                      ? const Icon(Icons.person, color: Color(0xFFE3A04B), size: 28)
                       : null,
                 ),
                 const SizedBox(width: 13),
@@ -370,7 +370,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       Text(
                         user.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi',
                         style: const TextStyle(
-                          color: Color(0xFFF7F0E8),
+                          color: Color(0xFF3A251F),
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
