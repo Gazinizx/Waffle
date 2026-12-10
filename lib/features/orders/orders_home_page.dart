@@ -86,7 +86,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.receipt_long_outlined,
-                      size: 54, color: Color(0xFFD58A3A)),
+                      size: 54, color: Color(0xFFC85A4A)),
                   const SizedBox(height: 12),
                   const Text(
                     'Siparişlerini burada takip et',
@@ -100,7 +100,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   const Text(
                     'Sipariş geçmişini görmek için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFB8A99B)),
+                    style: TextStyle(color: Color(0xFF806A60)),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -145,7 +145,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.receipt_long_outlined,
-                      size: 58, color: Color(0xFFD58A3A)),
+                      size: 58, color: Color(0xFFC85A4A)),
                   SizedBox(height: 14),
                   Text(
                     'Henüz siparişin yok',
@@ -158,7 +158,7 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
                   Text(
                     'İlk waffle siparişini verdiğinde burada görebileceksin.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFB8A99B)),
+                    style: TextStyle(color: Color(0xFF806A60)),
                   ),
                 ],
               ),
@@ -252,19 +252,19 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 7),
               Text('Sipariş #$number · $dateLabel',
                   style: const TextStyle(
-                      color: Color(0xFFB8A99B), fontSize: 11)),
+                      color: Color(0xFF806A60), fontSize: 11)),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Icon(
                     delivery ? Icons.delivery_dining : Icons.shopping_bag_outlined,
-                    color: const Color(0xFFD58A3A),
+                    color: const Color(0xFFC85A4A),
                     size: 18,
                   ),
                   const SizedBox(width: 6),
                   Text(delivery ? 'Adrese teslim' : 'Gel-al',
                       style: const TextStyle(
-                          color: Color(0xFFB8A99B), fontSize: 12)),
+                          color: Color(0xFF806A60), fontSize: 12)),
                   const Spacer(),
                   Text('$total ₺',
                       style: const TextStyle(
@@ -356,7 +356,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   final comment=TextEditingController(text:data.review?['comment'] as String? ?? '');
   final chosen=await showDialog<int>(context:context,builder:(d)=>StatefulBuilder(builder:(context,setD)=>AlertDialog(
    title:const Text('İşletmeyi değerlendir'),
-   content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFD58A3A),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
+   content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFC85A4A),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
    actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Vazgeç')),FilledButton(onPressed:()=>Navigator.pop(d,rating),child:const Text('Gönder'))]
   )));
   if(chosen!=null){try{final user=Backend.client.auth.currentUser;if(user==null)throw Exception('Giriş yapmalısın.');await Backend.client.from('business_reviews').upsert({'business_id':data.order['business_id'],'order_id':widget.orderId,'customer_id':user.id,'rating':chosen,'comment':comment.text.trim().isEmpty?null:comment.text.trim()},onConflict:'order_id');if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Değerlendirmen kaydedildi.')));setState(()=>_detailFuture=_loadDetail());}}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Değerlendirme kaydedilemedi: $e')));}}
@@ -411,7 +411,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       const SizedBox(height: 7),
                       Text('Sipariş #$number',
                           style: const TextStyle(
-                              color: Color(0xFFB8A99B), fontSize: 12)),
+                              color: Color(0xFF806A60), fontSize: 12)),
                       const SizedBox(height: 10),
                       _OrderStatus(status: order['status'] as String),
                       const SizedBox(height: 16),
@@ -419,7 +419,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                       const SizedBox(height: 12),
                       Text(dateLabel,
                           style: const TextStyle(
-                              color: Color(0xFFB8A99B), fontSize: 12)),
+                              color: Color(0xFF806A60), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -461,14 +461,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                               ),
                               Text('×$quantity',
                                   style: const TextStyle(
-                                      color: Color(0xFFB8A99B))),
+                                      color: Color(0xFF806A60))),
                             ],
                           ),
                           if (optionLabels.isNotEmpty) ...[
                             const SizedBox(height: 5),
                             Text(optionLabels,
                                 style: const TextStyle(
-                                    color: Color(0xFFB8A99B), fontSize: 11)),
+                                    color: Color(0xFF806A60), fontSize: 11)),
                           ],
                           const SizedBox(height: 8),
                           Align(
@@ -510,7 +510,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.payments_outlined,
-                          color: Color(0xFFD58A3A)),
+                          color: Color(0xFFC85A4A)),
                       title: const Text('Ödeme'),
                       subtitle: Text(
                           order['payment_method'] == 'cash' ? 'Nakit' : '—'),
@@ -518,7 +518,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     if (order['delivery_address_snapshot'] != null)
                       ListTile(
                         leading: const Icon(Icons.location_on_outlined,
-                            color: Color(0xFFD58A3A)),
+                            color: Color(0xFFC85A4A)),
                         title: const Text('Teslimat adresi'),
                         subtitle: Text(
                             order['delivery_address_snapshot'] as String),
@@ -526,7 +526,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     if (order['customer_note'] != null)
                       ListTile(
                         leading: const Icon(Icons.notes_outlined,
-                            color: Color(0xFFD58A3A)),
+                            color: Color(0xFFC85A4A)),
                         title: const Text('Sipariş notu'),
                         subtitle: Text(order['customer_note'] as String),
                       ),
@@ -601,8 +601,8 @@ class _OrderProgress extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: done
-                          ? const Color(0xFFFF9818)
-                          : const Color(0xFF35251A),
+                          ? const Color(0xFFC85A4A)
+                          : const Color(0xFFEADBD0),
                     ),
                     child: Icon(
                       index < activeIndex ? Icons.check : Icons.circle,
@@ -615,8 +615,8 @@ class _OrderProgress extends StatelessWidget {
                       child: Container(
                         height: 2,
                         color: index < activeIndex
-                            ? const Color(0xFFFF9818)
-                            : const Color(0xFF35251A),
+                            ? const Color(0xFFC85A4A)
+                            : const Color(0xFFEADBD0),
                       ),
                     ),
                 ],
@@ -673,7 +673,7 @@ class _OrderStatus extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A1D14),
+          color: const Color(0xFFFFF1E7),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -703,7 +703,7 @@ class _DetailPriceRow extends StatelessWidget {
               style: TextStyle(
                   color: emphasize
                       ? const Color(0xFFF7F0E8)
-                      : const Color(0xFFB8A99B),
+                      : const Color(0xFF806A60),
                   fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
           const Spacer(),
           Text(
