@@ -68,7 +68,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                   ].where((value) => value is String && value.trim().isNotEmpty).join(', ')
                 : 'Sana hizmet veren işletmeleri görmek için adresini belirle.';
             return Material(
-              color: const Color(0xFFFFF1E7),
+              color: const Color(0xFFF4EAF2),
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 onTap: snapshot.connectionState == ConnectionState.waiting
@@ -80,7 +80,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                   child: Row(
                     children: [
                       const Icon(Icons.location_on_rounded,
-                          color: Color(0xFFC85A4A), size: 24),
+                          color: Color(0xFF7B3F63), size: 24),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -88,7 +88,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                           children: [
                             Text(title,
                                 style: const TextStyle(
-                                  color: Color(0xFF3A251F),
+                                  color: Color(0xFF302333),
                                   fontWeight: FontWeight.w900,
                                   fontSize: 12,
                                 )),
@@ -97,7 +97,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: Color(0xFF806A60),
+                                  color: Color(0xFF786B79),
                                   fontSize: 11,
                                 )),
                           ],
@@ -105,7 +105,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                       ),
                       const SizedBox(width: 8),
                       const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFF8D5A45)),
+                          color: Color(0xFF9A6B7C)),
                     ],
                   ),
                 ),
