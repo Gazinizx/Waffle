@@ -161,6 +161,10 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                           initialZoom: 16,
                           minZoom: 3,
                           maxZoom: 19,
+                          onTap: (_, point) {
+                            setState(() => _point = point);
+                            _mapController.move(point, _mapController.camera.zoom);
+                          },
                           onPositionChanged: (camera, hasGesture) {
                             if (hasGesture && mounted) {
                               setState(() => _point = camera.center);
