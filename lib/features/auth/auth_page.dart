@@ -18,6 +18,7 @@ class _AuthPageState extends State<AuthPage> {
   final _passwordController = TextEditingController();
 
   bool _isRegister = false;
+  String _accountType = 'customer';
   bool _busy = false;
   bool _obscurePassword = true;
 
@@ -42,14 +43,18 @@ class _AuthPageState extends State<AuthPage> {
           data: {
             'full_name': _nameController.text.trim(),
             'phone': _phoneController.text.trim(),
+            // UI onboarding preference only; authorization always comes from database membership.
+            'account_type': _accountType,
           },
         );
 
         if (!mounted) return;
         if (response.session == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Hesabını doğrulamak için e-postanı kontrol et.'),
+            SnackBar(
+              content: Text(_accountType == 'business'
+                  ? 'E-postanı doğrula. Giriş yaptığında işletme başvurunu tamamlayabileceksin.'
+                  : 'Hesabını doğrulamak için e-postanı kontrol et.'),
             ),
           );
           setState(() => _isRegister = false);
@@ -91,7 +96,10 @@ class _AuthPageState extends State<AuthPage> {
 
     setState(() => _busy = true);
     try {
-      await Backend.client.auth.resetPasswordForEmail(email);
+      await Backend.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'com.gazinizx.wafflecim://auth-callback',
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -145,6 +153,42 @@ class _AuthPageState extends State<AuthPage> {
                   ),
                   const SizedBox(height: 24),
                   if (_isRegister) ...[
+                    const Text(
+                      'Nasıl kayıt olmak istiyorsun?',
+                      style: TextStyle(
+                        color: Color(0xFF4A2B20),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      children: [
+                        ChoiceChip(
+                          avatar: const Icon(Icons.shopping_bag_outlined, size: 18),
+                          label: const Text('Müşteri'),
+                          selected: _accountType == 'customer',
+                          onSelected: (selected) {
+                            if (selected) setState(() => _accountType = 'customer');
+                          },
+                        ),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.storefront_outlined, size: 18),
+                          label: const Text('İşletme'),
+                          selected: _accountType == 'business',
+                          onSelected: (selected) {
+                            if (selected) setState(() => _accountType = 'business');
+                          },
+                        ),
+                      ],
+                    ),
+                    Text(
+                      _accountType == 'business'
+                          ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
+                          : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
+                      style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12, height: 1.4),
+                    ),
+                    const SizedBox(height: 14),
                     TextFormField(
                       controller: _nameController,
                       textCapitalization: TextCapitalization.words,

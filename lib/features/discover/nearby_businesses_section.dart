@@ -4,10 +4,24 @@ import '../../core/backend.dart';
 import '../../data/models/business.dart';
 import '../business/business_detail_page.dart';
 
-class NearbyBusinessesSection extends StatelessWidget {
+class NearbyBusinessesSection extends StatefulWidget {
   const NearbyBusinessesSection({super.key});
 
+  @override
+  State<NearbyBusinessesSection> createState() => _NearbyBusinessesSectionState();
+}
+
+class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
+  late Future<List<Business>> _businessesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _businessesFuture = _loadBusinesses();
+  }
+
   Future<List<Business>> _loadBusinesses() async {
+    if (!Backend.isInitialized) return [];
     final rows = await Backend.client
         .from('businesses')
         .select(
@@ -38,7 +52,7 @@ class NearbyBusinessesSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           FutureBuilder<List<Business>>(
-            future: _loadBusinesses(),
+            future: _businessesFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Padding(
@@ -51,7 +65,7 @@ class NearbyBusinessesSection extends StatelessWidget {
                   icon: Icons.wifi_off_rounded,
                   message: 'İşletmeler şu anda yüklenemedi. Tekrar deneyebilirsin.',
                   action: TextButton(
-                    onPressed: () => (context as Element).markNeedsBuild(),
+                    onPressed: () => setState(() => _businessesFuture = _loadBusinesses()),
                     child: const Text('Yenile'),
                   ),
                 );

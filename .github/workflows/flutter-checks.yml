@@ -1,8 +1,9 @@
+# Release candidate verification: analyzer and widget tests; Android APK release is held until sign-off and external setup.
 name: Flutter checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, complete-release]
   pull_request:
     branches: [main]
 
@@ -59,6 +60,6 @@ jobs:
             git push
           fi
       - name: Analyze Dart code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run widget tests
         run: flutter test

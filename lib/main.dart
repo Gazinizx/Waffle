@@ -1,14 +1,50 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/backend.dart';
+import 'core/cart_controller.dart';
+import 'core/user_access.dart';
+import 'core/notification_service.dart';
 import 'features/discover/nearby_businesses_section.dart';
 import 'features/profile/profile_home_page.dart';
+import 'features/admin/business_admin_page.dart';
+import 'features/business/business_dashboard_page.dart';
 import 'features/orders/orders_home_page.dart';
 import 'features/club/club_home_page.dart';
+import 'features/discover/search_page.dart';
+import 'features/discover/active_promotions_section.dart';
+import 'features/auth/password_recovery_page.dart';
+import 'features/business/business_application_page.dart';
+
+final _appNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Backend.initialize();
+  await NotificationService.initialize();
+  if (NotificationService.isAvailable) {
+    NotificationService.foregroundMessages.listen((message) {
+    final context = _appNavigatorKey.currentContext;
+    final title = message.notification?.title ?? 'Wafflecım';
+    final body = message.notification?.body ?? 'Sipariş durumunda güncelleme var.';
+    if (context != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$title · $body')),
+      );
+    }
+    });
+  }
+  Backend.client.auth.onAuthStateChange.listen((state) {
+    if (state.event == AuthChangeEvent.signedIn || state.event == AuthChangeEvent.tokenRefreshed) {
+      unawaited(NotificationService.registerCurrentDevice());
+    }
+    if (state.event == AuthChangeEvent.passwordRecovery) {
+      _appNavigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const PasswordRecoveryPage()),
+      );
+    }
+  });
   runApp(const WafflecimApp());
 }
 
@@ -28,6 +64,7 @@ class WafflecimApp extends StatelessWidget {
     );
 
     return MaterialApp(
+      navigatorKey: _appNavigatorKey,
       title: 'Wafflecım',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -77,6 +114,8 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
+  late Future<UserAccess> _accessFuture;
+  StreamSubscription<AuthState>? _authSubscription;
 
   static const _pages = <Widget>[
     DiscoverPage(),
@@ -86,7 +125,41 @@ class _MainNavigationState extends State<MainNavigation> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    _accessFuture = Backend.isInitialized
+        ? UserAccess.resolve()
+        : Future.value(const UserAccess.customer());
+
+    if (Backend.isInitialized) {
+      _authSubscription = Backend.client.auth.onAuthStateChange.listen((state) {
+        if (state.event == AuthChangeEvent.signedOut) {
+          CartController.clear();
+          _refreshAccess();
+        } else if (state.event == AuthChangeEvent.initialSession ||
+            state.event == AuthChangeEvent.signedIn ||
+            state.event == AuthChangeEvent.userUpdated) {
+          _refreshAccess();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _refreshAccess() {
+    if (!mounted) return;
+    setState(() {
+      _selectedIndex = 0;
+      _accessFuture = UserAccess.resolve();
+    });
+  }
+
+  Widget _customerNavigation() {
     return Scaffold(
       body: SafeArea(child: _pages[_selectedIndex]),
       bottomNavigationBar: NavigationBar(
@@ -116,6 +189,264 @@ class _MainNavigationState extends State<MainNavigation> {
             label: 'Profilim',
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _openBusinessApplication() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const BusinessApplicationPage()),
+    );
+    _refreshAccess();
+  }
+
+  Widget _accessDestination(UserAccess access) {
+    switch (access.role) {
+      case AppRole.platformAdmin:
+        return const BusinessAdminPage();
+      case AppRole.businessOwner:
+        if (access.businesses.length > 1) {
+          return _BusinessSelectionPage(
+            businesses: access.businesses,
+            isOwner: true,
+          );
+        }
+        return BusinessDashboardPage(
+          businessId: access.businessId!,
+          businessName: access.businessName ?? 'İşletmem',
+          isOwner: true,
+        );
+      case AppRole.staff:
+        if (access.businesses.length > 1) {
+          return _BusinessSelectionPage(
+            businesses: access.businesses,
+            isOwner: false,
+          );
+        }
+        return BusinessDashboardPage(
+          businessId: access.businessId!,
+          businessName: access.businessName ?? 'İşletme',
+          isOwner: false,
+        );
+      case AppRole.pendingBusiness:
+        return _AccountAccessPage(
+          onRefresh: _refreshAccess,
+          onApply: access.needsBusinessApplication ? _openBusinessApplication : null,
+          title: access.needsBusinessApplication
+              ? 'İşletme kaydını tamamla'
+              : 'İşletme başvurun inceleniyor',
+          message: access.needsBusinessApplication
+              ? 'İşletme bilgilerini gönder. Mağazan ana yönetici onayından sonra açılır.'
+              : '${access.businessName ?? 'İşletmen'} başvurusu onaylandığında işletme panelin açılacak.',
+        );
+      case AppRole.suspendedBusiness:
+        return _AccountAccessPage(
+          onRefresh: _refreshAccess,
+          title: 'İşletme hesabına erişilemiyor',
+          message: '${access.businessName ?? 'İşletmen'} şu anda askıya alınmış. Ayrıntı için platform yönetimiyle iletişime geç.',
+        );
+      case AppRole.customer:
+        return _customerNavigation();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Backend.isInitialized) return _customerNavigation();
+
+    return FutureBuilder<UserAccess>(
+      future: _accessFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Hesap bilgileri')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Hesap rolün doğrulanamadı. Güvenliğin için yanlış panele yönlendirilmedin.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _refreshAccess,
+                      child: const Text('Yeniden dene'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        return _accessDestination(
+          snapshot.data ?? const UserAccess.customer(),
+        );
+      },
+    );
+  }
+}
+
+class _BusinessSelectionPage extends StatelessWidget {
+  const _BusinessSelectionPage({
+    required this.businesses,
+    required this.isOwner,
+  });
+
+  final List<UserBusiness> businesses;
+  final bool isOwner;
+
+  Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
+    await Backend.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('İşletmeni seç'),
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış yap',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text(
+            'Yönetmek istediğin işletmeyi seç.',
+            style: TextStyle(color: Color(0xFF8D7667)),
+          ),
+          const SizedBox(height: 12),
+          ...businesses.map(
+            (business) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFFFE8C8),
+                  child: Icon(Icons.storefront, color: Color(0xFF80502F)),
+                ),
+                title: Text(
+                  business.name,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BusinessDashboardPage(
+                      businessId: business.id,
+                      businessName: business.name,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountAccessPage extends StatelessWidget {
+  const _AccountAccessPage({
+    required this.title,
+    required this.message,
+    required this.onRefresh,
+    this.onApply,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback onRefresh;
+  final VoidCallback? onApply;
+
+  Future<void> _signOut() async {
+    await NotificationService.unregisterCurrentDevice();
+    await Backend.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Wafflecım'),
+        actions: [
+          IconButton(
+            tooltip: 'Çıkış yap',
+            onPressed: _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.storefront_outlined,
+                size: 58,
+                color: Color(0xFFD58A3A),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF4A2B20),
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF8D7667),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (onApply != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onApply,
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: const Text('İşletme başvurusu yap'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              FilledButton.icon(
+                onPressed: onRefresh,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Durumu yenile'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _signOut,
+                icon: const Icon(Icons.logout),
+                label: const Text('Çıkış yap'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -181,7 +512,9 @@ class DiscoverPage extends StatelessWidget {
                   ),
                 ),
                 IconButton.filledTonal(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchPage()),
+                  ),
                   icon: const Icon(Icons.search_rounded),
                   tooltip: 'İşletme veya ürün ara',
                 ),
@@ -239,6 +572,7 @@ class DiscoverPage extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: ActivePromotionsSection()),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverToBoxAdapter(
@@ -255,7 +589,9 @@ class DiscoverPage extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchPage()),
+                  ),
                   child: const Text('Tümünü gör'),
                 ),
               ],
@@ -272,7 +608,16 @@ class DiscoverPage extends StatelessWidget {
               separatorBuilder: (_, __) => const SizedBox(width: 9),
               itemBuilder: (context, index) {
                 final category = _categories[index];
-                return Container(
+                return InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SearchPage(
+                        initialQuery: category.$1 == 'Hepsi' ? '' : category.$1,
+                      ),
+                    ),
+                  ),
+                  child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   decoration: BoxDecoration(
                     color: index == 0
@@ -305,6 +650,7 @@ class DiscoverPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
                 );
               },
             ),
