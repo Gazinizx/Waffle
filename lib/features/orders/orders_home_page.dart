@@ -14,6 +14,7 @@ class OrdersHomePage extends StatefulWidget {
 class _OrdersHomePageState extends State<OrdersHomePage> {
   late Future<List<Map<String, dynamic>>> _ordersFuture;
   RealtimeChannel? _ordersChannel;
+  int _selectedFilter = 0;
 
   @override
   void initState() {
@@ -166,41 +167,94 @@ class _OrdersHomePageState extends State<OrdersHomePage> {
           );
         }
 
+        final activeStatuses = ['pending', 'accepted', 'preparing', 'out_for_delivery', 'ready_for_pickup'];
+        final visibleOrders = orders.where((order) {
+          final active = activeStatuses.contains(order['status'] as String);
+          return _selectedFilter == 0 ? active : !active;
+        }).toList();
+
         return RefreshIndicator(
+          color: const Color(0xFFC85A4A),
           onRefresh: () async {
             setState(() => _ordersFuture = _loadOrders());
             await _ordersFuture;
           },
           child: ListView(
-            padding: const EdgeInsets.all(18),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 26),
             children: [
-              const Text(
-                'Sipariş geçmişin',
-                style: TextStyle(
-                    color: Color(0xFF3A251F),
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 12),
-              ...orders.map((order) {
-                final business = order['businesses'];
-                final businessName = business is Map
-                    ? business['name'] as String? ?? 'Waffle işletmesi'
-                    : 'Waffle işletmesi';
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _OrderCard(
-                    order: order,
-                    businessName: businessName,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            OrderDetailPage(orderId: order['id'] as String),
-                      ),
-                    ),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(23),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF8D5A45), Color(0xFFC85A4A)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                );
-              }),
+                  boxShadow: const [BoxShadow(color: Color(0x248D5A45), blurRadius: 18, offset: Offset(0, 7))],
+                ),
+                child: Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Lezzet yolculuğun', style: TextStyle(color: Color(0xFFFFE3CF), fontSize: 11, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 5),
+                    const Text('Siparişlerim', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 5),
+                    Text('${orders.length} sipariş kaydı', style: const TextStyle(color: Color(0xFFFFE9DF), fontSize: 11)),
+                  ])),
+                  Container(
+                    width: 58, height: 58,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), borderRadius: BorderRadius.circular(18)),
+                    child: const Icon(Icons.receipt_long_rounded, color: Colors.white, size: 31),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 17),
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(color: const Color(0xFFF3E7DE), borderRadius: BorderRadius.circular(16)),
+                child: Row(children: [
+                  Expanded(child: _OrderFilterChip(label: 'Aktif', count: orders.where((o) => activeStatuses.contains(o['status'])).length,
+                    selected: _selectedFilter == 0, onTap: () => setState(() => _selectedFilter = 0))),
+                  const SizedBox(width: 5),
+                  Expanded(child: _OrderFilterChip(label: 'Geçmiş', count: orders.where((o) => !activeStatuses.contains(o['status'])).length,
+                    selected: _selectedFilter == 1, onTap: () => setState(() => _selectedFilter = 1))),
+                ]),
+              ),
+              const SizedBox(height: 13),
+              if (visibleOrders.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 32),
+                  decoration: BoxDecoration(color: const Color(0xFFFFFDF9), borderRadius: BorderRadius.circular(21),
+                    border: Border.all(color: const Color(0xFFEEDFD4))),
+                  child: Column(children: [
+                    Icon(_selectedFilter == 0 ? Icons.delivery_dining_rounded : Icons.history_rounded,
+                      color: const Color(0xFFE3A04B), size: 43),
+                    const SizedBox(height: 10),
+                    Text(_selectedFilter == 0 ? 'Aktif siparişin yok' : 'Sipariş geçmişin boş',
+                      style: const TextStyle(color: Color(0xFF3A251F), fontSize: 16, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 5),
+                    Text(_selectedFilter == 0 ? 'Yeni sipariş verdiğinde durumunu burada takip edebilirsin.' : 'Tamamlanan siparişlerin burada listelenecek.',
+                      textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF806A60), fontSize: 11, height: 1.4)),
+                  ]),
+                )
+              else
+                ...visibleOrders.map((order) {
+                  final business = order['businesses'];
+                  final businessName = business is Map
+                      ? business['name'] as String? ?? 'Waffle işletmesi'
+                      : 'Waffle işletmesi';
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _OrderCard(
+                      order: order,
+                      businessName: businessName,
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => OrderDetailPage(orderId: order['id'] as String),
+                      )),
+                    ),
+                  );
+                }),
             ],
           ),
         );
@@ -228,59 +282,87 @@ class _OrderCard extends StatelessWidget {
     final dateLabel = _formatOrderDate(order['created_at'] as String);
     final delivery = order['fulfillment_type'] == 'delivery';
 
-    return Card(
+    return Material(
+      color: const Color(0xFFFFFDF9),
+      borderRadius: BorderRadius.circular(21),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(businessName,
-                        style: const TextStyle(
-                            color: Color(0xFF3A251F),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15)),
-                  ),
-                  _OrderStatus(status: status),
-                ],
-              ),
-              const SizedBox(height: 7),
-              Text('Sipariş #$number · $dateLabel',
-                  style: const TextStyle(
-                      color: Color(0xFF806A60), fontSize: 11)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    delivery ? Icons.delivery_dining : Icons.shopping_bag_outlined,
-                    color: const Color(0xFFC85A4A),
-                    size: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(delivery ? 'Adrese teslim' : 'Gel-al',
-                      style: const TextStyle(
-                          color: Color(0xFF806A60), fontSize: 12)),
-                  const Spacer(),
-                  Text('$total ₺',
-                      style: const TextStyle(
-                          color: Color(0xFF3A251F),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900)),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right, color: Color(0xFF806A60)),
-                ],
-              ),
-            ],
+        borderRadius: BorderRadius.circular(21),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(21),
+            border: Border.all(color: const Color(0xFFEEDFD4)),
+            boxShadow: const [BoxShadow(color: Color(0x0A8D5A45), blurRadius: 12, offset: Offset(0, 4))],
           ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 45, height: 45,
+                decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 23),
+              ),
+              const SizedBox(width: 11),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w900, fontSize: 14)),
+                const SizedBox(height: 3),
+                Text('Sipariş #$number', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+              ])),
+              _OrderStatus(status: status),
+            ]),
+            const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, color: Color(0xFFEEDFD4))),
+            Row(children: [
+              const Icon(Icons.calendar_today_rounded, color: Color(0xFFAA958A), size: 14),
+              const SizedBox(width: 5),
+              Expanded(child: Text(dateLabel, style: const TextStyle(color: Color(0xFF806A60), fontSize: 10))),
+              Icon(delivery ? Icons.delivery_dining_rounded : Icons.shopping_bag_outlined, color: const Color(0xFF8D5A45), size: 16),
+              const SizedBox(width: 4),
+              Text(delivery ? 'Paket servis' : 'Gel-al', style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+            ]),
+            const SizedBox(height: 11),
+            Row(children: [
+              const Text('Toplam tutar', style: TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+              const Spacer(),
+              Text('$total ₺', style: const TextStyle(color: Color(0xFFC85A4A), fontSize: 18, fontWeight: FontWeight.w900)),
+              const SizedBox(width: 3),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFFC85A4A), size: 21),
+            ]),
+          ]),
         ),
       ),
     );
   }
+}
+
+class _OrderFilterChip extends StatelessWidget {
+  const _OrderFilterChip({required this.label, required this.count, required this.selected, required this.onTap});
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFC85A4A) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(label, style: TextStyle(color: selected ? Colors.white : const Color(0xFF806A60), fontWeight: FontWeight.w900, fontSize: 12)),
+        const SizedBox(width: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: selected ? Colors.white.withValues(alpha: .2) : const Color(0xFFE8D9CF), borderRadius: BorderRadius.circular(20)),
+          child: Text(count.toString(), style: TextStyle(color: selected ? Colors.white : const Color(0xFF806A60), fontSize: 10, fontWeight: FontWeight.w800)),
+        ),
+      ]),
+    ),
+  );
 }
 
 class OrderDetailPage extends StatefulWidget {
