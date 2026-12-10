@@ -20,6 +20,7 @@ class BusinessDashboardPage extends StatefulWidget {
 
 class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   late Future<_DashboardData> _future;
+  RealtimeChannel? _ordersChannel;
   bool _busy = false;
   int _selectedTab = 0;
 
@@ -35,6 +36,27 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   void initState() {
     super.initState();
     _future = _load();
+    _ordersChannel = Backend.client
+        .channel('business-orders-${widget.businessId}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'orders',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'business_id',
+            value: widget.businessId,
+          ),
+          callback: (payload) => _reload(),
+        )
+        .subscribe();
+  }
+
+  @override
+  void dispose() {
+    final channel = _ordersChannel;
+    if (channel != null) Backend.client.removeChannel(channel);
+    super.dispose();
   }
 
   Future<_DashboardData> _load() async {
