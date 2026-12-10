@@ -246,7 +246,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                   const Text(
                     'Wafflecım’a hoş geldin',
                     style: TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFFF7F0E8),
                       fontSize: 21,
                       fontWeight: FontWeight.w900,
                     ),
@@ -255,7 +255,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                   const Text(
                     'Siparişlerini takip etmek ve puan kazanmak için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF8D7667), height: 1.4),
+                    style: TextStyle(color: Color(0xFFB8A99B), height: 1.4),
                   ),
                   const SizedBox(height: 18),
                   SizedBox(
@@ -283,12 +283,12 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
               children: [
                 CircleAvatar(
                   radius: 27,
-                  backgroundColor: const Color(0xFFFFE8C8),
+                  backgroundColor: const Color(0xFF2A1D14),
                   backgroundImage: avatarUrl == null || avatarUrl.isEmpty
                       ? null
                       : NetworkImage(avatarUrl),
                   child: avatarUrl == null || avatarUrl.isEmpty
-                      ? const Icon(Icons.person, color: Color(0xFF80502F), size: 28)
+                      ? const Icon(Icons.person, color: Color(0xFFFFA12B), size: 28)
                       : null,
                 ),
                 const SizedBox(width: 13),
@@ -299,7 +299,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       Text(
                         user.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi',
                         style: const TextStyle(
-                          color: Color(0xFF4A2B20),
+                          color: Color(0xFFF7F0E8),
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -308,7 +308,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                       Text(
                         user.email ?? '',
                         style: const TextStyle(
-                          color: Color(0xFF8D7667),
+                          color: Color(0xFFB8A99B),
                           fontSize: 12,
                         ),
                       ),
