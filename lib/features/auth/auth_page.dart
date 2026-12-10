@@ -138,7 +138,7 @@ class _AuthPageState extends State<AuthPage> {
                 children: [
                   const Icon(
                     Icons.icecream_rounded,
-                    color: Color(0xFFD58A3A),
+                    color: Color(0xFFC85A4A),
                     size: 58,
                   ),
                   const SizedBox(height: 12),
@@ -146,7 +146,7 @@ class _AuthPageState extends State<AuthPage> {
                     _isRegister ? 'Wafflecım’a katıl' : 'Tekrar hoş geldin',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFF3A251F),
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                     ),
@@ -156,7 +156,7 @@ class _AuthPageState extends State<AuthPage> {
                     const Text(
                       'Nasıl kayıt olmak istiyorsun?',
                       style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -186,7 +186,7 @@ class _AuthPageState extends State<AuthPage> {
                       _accountType == 'business'
                           ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
                           : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
-                      style: const TextStyle(color: Color(0xFF8D7667), fontSize: 12, height: 1.4),
+                      style: const TextStyle(color: Color(0xFF806A60), fontSize: 12, height: 1.4),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
