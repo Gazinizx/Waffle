@@ -26,7 +26,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
     final rows = await Backend.client
         .from('businesses')
         .select(
-          'id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes,business_rating_summary(average_rating,rating_count)',
+          'id,name,description,logo_url,cover_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes,business_rating_summary(average_rating,rating_count)',
         )
         .eq('status', 'active')
         .order('created_at');
