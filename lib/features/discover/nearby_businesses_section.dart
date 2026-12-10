@@ -43,7 +43,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Waffle noktaları',
+            'Yakınındaki işletmeler',
             style: TextStyle(
               color: Color(0xFFF7F0E8),
               fontSize: 18,
@@ -78,20 +78,27 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
                       'Henüz yayında işletme yok. Yeni waffle noktaları eklendikçe burada görünecek.',
                 );
               }
-              return Column(
-                children: businesses
-                    .map((business) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _BusinessCard(
-                            business: business,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => BusinessDetailPage(business: business),
-                              ),
-                            ),
+              return SizedBox(
+                height: 132,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: businesses.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final business = businesses[index];
+                    return SizedBox(
+                      width: 292,
+                      child: _BusinessCard(
+                        business: business,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => BusinessDetailPage(business: business),
                           ),
-                        ))
-                    .toList(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               );
             },
           ),
@@ -128,10 +135,10 @@ class _BusinessCard extends StatelessWidget {
                 height: 76,
                 child: business.logoUrl == null || business.logoUrl!.isEmpty
                     ? const ColoredBox(
-                        color: Color(0xFF2A1D14),
+                        color: Color(0xFF21130B),
                         child: Icon(
                           Icons.storefront_rounded,
-                          color: Color(0xFF9A5C2D),
+                          color: Color(0xFFFF9818),
                           size: 34,
                         ),
                       )
@@ -197,7 +204,7 @@ class _BusinessCard extends StatelessWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF9A806D),
+              color: Color(0xFFFF9818),
             ),
           ],
         ),
