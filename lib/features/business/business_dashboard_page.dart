@@ -1,4 +1,5 @@
-import 'dart:convert';\nimport 'package:material_ui/material_ui.dart';
+import 'dart:convert';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
