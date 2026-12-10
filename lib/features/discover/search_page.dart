@@ -6,8 +6,9 @@ import '../../data/models/business.dart';
 import '../business/business_detail_page.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({this.initialQuery = '', super.key});
+  const SearchPage({this.initialQuery = '', this.categorySearch = false, super.key});
   final String initialQuery;
+  final bool categorySearch;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -54,6 +55,37 @@ class _SearchPageState extends State<SearchPage> {
     }
 
     final pattern = '%' + query + '%';
+    if (widget.categorySearch) {
+      final productMatches = await Future.wait([
+        Backend.client.from('products').select('business_id')
+            .eq('is_available', true).ilike('name', pattern),
+        Backend.client.from('products').select('business_id')
+            .eq('is_available', true).ilike('description', pattern),
+        Backend.client.from('business_categories').select('id')
+            .eq('is_active', true).ilike('name', pattern),
+      ]);
+      final matchingBusinessIds = <String>{
+        ...(productMatches[0] as List).map((row) => row['business_id'] as String),
+        ...(productMatches[1] as List).map((row) => row['business_id'] as String),
+      };
+      final matchingCategoryIds = (productMatches[2] as List)
+          .map((row) => row['id'] as String).toList();
+      if (matchingCategoryIds.isNotEmpty) {
+        final categoryProducts = await Backend.client.from('products')
+            .select('business_id').eq('is_available', true)
+            .inFilter('category_id', matchingCategoryIds);
+        matchingBusinessIds.addAll(categoryProducts.map((row) => row['business_id'] as String));
+      }
+      matchingBusinessIds.retainAll(availableIds);
+      if (matchingBusinessIds.isEmpty) return [];
+      final matchingBusinesses = await Backend.client.from('businesses')
+          .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
+          .eq('status', 'active').inFilter('id', matchingBusinessIds.toList());
+      return matchingBusinesses
+          .map((row) => Business.fromJson(Map<String, dynamic>.from(row)))
+          .toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
     final results = await Future.wait([
       Backend.client.from('businesses')
           .select('id,name,description,logo_url,city,district,pickup_enabled,delivery_enabled,estimated_prep_minutes')
