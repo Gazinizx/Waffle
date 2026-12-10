@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
+import '../../core/delivery_availability.dart';
 import 'map_location_picker.dart';
 
 class AddressBookPage extends StatefulWidget {
@@ -154,6 +155,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
               .update(payload).eq('id', address['id'] as String);
         }
         await _refresh();
+      DeliveryAvailability.notifyAddressChanged();
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Adres ve harita konumu kaydedildi.')),
         );
@@ -176,6 +178,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
     try {
       await Backend.client.rpc('set_customer_default_address', params: {'p_address_id': id});
       await _refresh();
+      DeliveryAvailability.notifyAddressChanged();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Varsayılan adres değiştirilemedi: $error')),
@@ -208,6 +211,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
         }
       }
       await _refresh();
+      DeliveryAvailability.notifyAddressChanged();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Adres silindi.')),
       );
