@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/backend.dart';
 import '../../core/image_storage.dart';
@@ -65,7 +67,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
-        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(*)')
+        .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,customer_note,order_items(*)')
         .eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100);
 
     if (!widget.isOwner) {
@@ -745,7 +747,33 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 label: const Text('Logo seç'),
               ),
             ),
-            TextField(controller: cover, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Kapak görseli URL')),
+            TextField(controller: cover, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Kapak görseli bağlantısı (isteğe bağlı)')),
+            if (cover.text.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 116,
+                  child: Image.network(
+                    cover.text.trim(),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const ColoredBox(
+                      color: Color(0xFFFFF1E7),
+                      child: Center(child: Text('Kapak görseli önizlenemedi')),
+                    ),
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => setDialogState(cover.clear),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Kapak görselini kaldır'),
+                ),
+              ),
+            ],
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -760,7 +788,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   }
                 },
                 icon: const Icon(Icons.image_outlined),
-                label: const Text('Kapak görseli seç'),
+                label: const Text('Galeriden kapak görseli yükle'),
               ),
             ),
             TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
@@ -1489,6 +1517,60 @@ class _OrderCard extends StatelessWidget {
     _ => const Color(0xFF806A60),
   };
 
+  void _showDeliveryLocation(BuildContext context) {
+    final latitude = (order['delivery_latitude'] as num).toDouble();
+    final longitude = (order['delivery_longitude'] as num).toDouble();
+    final point = LatLng(latitude, longitude);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Teslimat konumu'),
+        content: SizedBox(
+          width: 520,
+          height: 360,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: FlutterMap(
+                    options: MapOptions(initialCenter: point, initialZoom: 16),
+                    children: [
+                      TileLayer(
+                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.gazinizx.wafflecim',
+                      ),
+                      MarkerLayer(markers: [
+                        Marker(
+                          point: point,
+                          width: 44,
+                          height: 52,
+                          child: const Icon(Icons.location_pin, color: Color(0xFFC85A4A), size: 44),
+                        ),
+                      ]),
+                      const RichAttributionWidget(
+                        attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF806A60)),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = order['status'] as String;
@@ -1582,6 +1664,15 @@ class _OrderCard extends StatelessWidget {
             Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFF806A60), fontSize: 11)),
           if (order['delivery_address_snapshot'] != null)
             Text('Adres: ' + order['delivery_address_snapshot'].toString(), style: const TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+          if (order['delivery_latitude'] is num && order['delivery_longitude'] is num)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _showDeliveryLocation(context),
+                icon: const Icon(Icons.map_outlined, size: 17),
+                label: const Text('Teslimat konumunu haritada gör'),
+              ),
+            ),
         ],
         if (nextStatuses.isNotEmpty) ...[
           const SizedBox(height: 12),
