@@ -545,7 +545,15 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context).copyWith(
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFFA51F), brightness: Brightness.dark),
+      scaffoldBackgroundColor: const Color(0xFF101014),
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF101014), foregroundColor: Color(0xFFFFF4E7), elevation: 0),
+      cardTheme: CardThemeData(color: const Color(0xFF1D1D24), elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF303039)))),
+    ),
+    child: Scaffold(
     appBar: AppBar(
       title: Text(widget.businessName),
       actions: [
@@ -581,7 +589,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             children: [
               Container(
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(color: const Color(0xFF4A2B20), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: const Color(0xFF24242B), borderRadius: BorderRadius.circular(20)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(widget.isOwner
                       ? data.orders.length.toString() + ' sipariş · ' + data.products.length.toString() + ' ürün · ' + pending.toString() + ' yeni sipariş'
@@ -705,7 +713,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         );
       },
     ),
-  );
+  ));
 }
 
 class _DashboardData {
@@ -733,7 +741,7 @@ class _EmptyPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(padding: const EdgeInsets.all(16), child: Text(message,
-      style: const TextStyle(color: Color(0xFF8D7667)))),
+      style: const TextStyle(color: Color(0xFFBBAA9A)))),
   );
 }
 
@@ -772,7 +780,7 @@ class _OrderCard extends StatelessWidget {
           Row(children: [
             Expanded(child: Text('#' + order['order_number'].toString() + ' · ' +
               (order['customer_name_snapshot'] as String),
-              style: const TextStyle(color: Color(0xFF4A2B20), fontWeight: FontWeight.w900))),
+              style: const TextStyle(color: Color(0xFFF7EEE4), fontWeight: FontWeight.w900))),
             Text((order['total'] as num).toStringAsFixed(2) + ' ₺',
               style: const TextStyle(color: Color(0xFF9A5C2D), fontWeight: FontWeight.w900)),
           ]),
