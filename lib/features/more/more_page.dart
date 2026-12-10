@@ -38,45 +38,6 @@ class _MorePageState extends State<MorePage> {
     }
   }
 
-  Future<void> _showCampaigns() async {
-    final campaigns = await _campaignsFuture;
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFFFFFFFF),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Kampanyalar',
-                  style: TextStyle(
-                      color: Color(0xFF25213A),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 20)),
-              const SizedBox(height: 14),
-              if (campaigns.isEmpty)
-                const Text('Şu anda aktif kampanya bulunmuyor.',
-                    style: TextStyle(color: Color(0xFF766F7E))),
-              for (final item in campaigns)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.local_offer_rounded,
-                        color: Color(0xFFF05A5F)),
-                    title: Text(item['title'] as String),
-                    subtitle: Text(item['description'] as String? ?? ''),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _showInfo(String title, String body) async {
     await showDialog<void>(
       context: context,
@@ -99,8 +60,13 @@ class _MorePageState extends State<MorePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Daha Fazla')),
-        body: ListView(
+        appBar: AppBar(title: const Text('Kampanyalar')),
+        body: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _campaignsFuture,
+          builder: (context, snapshot) {
+            final campaigns = snapshot.data ?? const <Map<String, dynamic>>[];
+            return ListView(
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             Container(
@@ -137,12 +103,107 @@ class _MorePageState extends State<MorePage> {
               ),
             ),
             const SizedBox(height: 16),
-            _MoreTile(
-              icon: Icons.card_giftcard_rounded,
-              title: 'Kampanyalar',
-              subtitle: 'Aktif fırsatları keşfet',
-              onTap: _showCampaigns,
+            Container(
+              padding: const EdgeInsets.all(19),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(23),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF3A2947), Color(0xFFD94C68), Color(0xFFF08B83)],
+                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                ),
+                boxShadow: const [BoxShadow(color: Color(0x22D94C68), blurRadius: 18, offset: Offset(0, 7))],
+              ),
+              child: Row(children: [
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('WAFFLECIM FIRSATLARI', style: TextStyle(
+                    color: Color(0xFFFFD8A8), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 8),
+                  Text('Tatlı fırsatları\nkaçırma!', style: TextStyle(
+                    color: Colors.white, fontSize: 22, height: 1.08, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 7),
+                  Text('Sana özel fırsatları burada keşfet.', style: TextStyle(color: Color(0xFFFFE9E6), fontSize: 11)),
+                ])),
+                Container(width: 62, height: 62, decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .16), shape: BoxShape.circle),
+                  child: const Icon(Icons.local_offer_rounded, color: Colors.white, size: 30)),
+              ]),
             ),
+            const SizedBox(height: 20),
+            Row(children: [
+              const Expanded(child: Text('Aktif kampanyalar', style: TextStyle(
+                color: Color(0xFF25213A), fontSize: 18, fontWeight: FontWeight.w900))),
+              if (!snapshot.hasError && !snapshot.isLoading)
+                Text('${campaigns.length} fırsat', style: const TextStyle(
+                  color: Color(0xFFD94C68), fontSize: 11, fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 10),
+            if (snapshot.connectionState == ConnectionState.waiting)
+              const Padding(padding: EdgeInsets.all(28), child: Center(child: CircularProgressIndicator()))
+            else if (snapshot.hasError || campaigns.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFF1DFD5))),
+                child: Column(children: [
+                  const Icon(Icons.redeem_rounded, color: Color(0xFFD94C68), size: 38),
+                  const SizedBox(height: 9),
+                  Text(snapshot.hasError ? 'Kampanyalar yüklenemedi' : 'Şu anda aktif kampanya yok',
+                    style: const TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 5),
+                  const Text('Yeni fırsatlar yayınlandığında burada görebileceksin.',
+                    textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
+                  if (snapshot.hasError)
+                    TextButton(onPressed: () => setState(() => _campaignsFuture = _loadCampaigns()),
+                      child: const Text('Yeniden dene')),
+                ]),
+              )
+            else
+              for (final item in campaigns)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(21),
+                    border: Border.all(color: const Color(0xFFF1DFD5)),
+                    boxShadow: const [BoxShadow(color: Color(0x0C3A2947), blurRadius: 12, offset: Offset(0, 4))]),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if ((item['image_url'] as String? ?? '').isNotEmpty)
+                      SizedBox(height: 150, width: double.infinity,
+                        child: Image.network(item['image_url'] as String, fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFFFEDE2),
+                            child: Center(child: Icon(Icons.local_offer_rounded, color: Color(0xFFD94C68), size: 42))))),
+                    Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          decoration: BoxDecoration(color: const Color(0xFFFFE8E6), borderRadius: BorderRadius.circular(12)),
+                          child: const Text('AKTİF FIRSAT', style: TextStyle(color: Color(0xFFD94C68),
+                            fontSize: 9, letterSpacing: .6, fontWeight: FontWeight.w900))),
+                        const Spacer(),
+                        const Icon(Icons.local_offer_rounded, color: Color(0xFFD94C68), size: 18),
+                      ]),
+                      const SizedBox(height: 9),
+                      Text(item['title'] as String, style: const TextStyle(
+                        color: Color(0xFF25213A), fontSize: 16, fontWeight: FontWeight.w900)),
+                      if ((item['description'] as String? ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        Text(item['description'] as String, style: const TextStyle(
+                          color: Color(0xFF766F7E), fontSize: 12, height: 1.4)),
+                      ],
+                      if ((item['ends_at'] as String? ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Row(children: [
+                          const Icon(Icons.schedule_rounded, size: 14, color: Color(0xFF8B8290)),
+                          const SizedBox(width: 5),
+                          Text('Son tarih: ${DateTime.tryParse(item['ends_at'] as String)?.toLocal().toString().substring(0, 16) ?? 'Belirtilmedi'}',
+                            style: const TextStyle(color: Color(0xFF8B8290), fontSize: 10, fontWeight: FontWeight.w600)),
+                        ]),
+                      ],
+                    ])),
+                  ]),
+                ),
+            const SizedBox(height: 18),
+            const Text('Yardım ve bilgi', style: TextStyle(
+              color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 9),
             _MoreTile(
               icon: Icons.help_outline_rounded,
               title: 'Sıkça Sorulan Sorular',
@@ -179,6 +240,8 @@ class _MorePageState extends State<MorePage> {
                   'Wafflecım, farklı işletmelerin lezzetlerini tek uygulamada keşfetmeni ve sipariş vermeni sağlar.'),
             ),
           ],
+            );
+          },
         ),
       );
 }
