@@ -10,6 +10,7 @@ import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import 'product_options_management_page.dart';
 import 'business_reviews_page.dart';
+import '../addresses/map_location_picker.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
   const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
@@ -64,7 +65,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
   Future<_DashboardData> _load() async {
     final businessQuery = Backend.client.from('businesses')
-        .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,minimum_order,estimated_prep_minutes')
+        .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
     final ordersQuery = Backend.client.from('orders')
         .select('id,order_number,status,fulfillment_type,total,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,customer_note,order_items(*)')
@@ -85,7 +86,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           .select('id,name,description,image_url,price,is_available,stock_quantity,category_id')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
       Backend.client.from('delivery_zones')
-          .select('id,city,district,neighborhoods,delivery_fee,minimum_order,is_active')
+          .select('id,city,district,neighborhoods,radius_km,delivery_fee,minimum_order,is_active')
           .eq('business_id', widget.businessId).order('city'),
       Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false) ,
       Backend.client.from('coupons')
@@ -604,20 +605,43 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final city = TextEditingController();
     final district = TextEditingController();
     final neighborhoods = TextEditingController();
+    final radius = TextEditingController(text: '5');
     final fee = TextEditingController(text: '0');
     final minimum = TextEditingController(text: '0');
     final saved = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
         title: const Text('Teslimat bölgesi ekle'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
-          TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
-          TextField(controller: neighborhoods, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Mahalleler (virgülle ayır; boş bırakılırsa tüm ilçe)', hintText: 'Örn. Hunat, Gülük, Sahabiye')),
-          TextField(controller: fee, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Teslimat ücreti (₺)')),
-          TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sipariş (₺)')),
-        ]),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
+            TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
+            TextField(
+              controller: neighborhoods,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Hizmet verilen mahalleler',
+                hintText: 'Örn. Hunat, Gülük, Sahabiye',
+                helperText: 'Mahalleleri virgülle ayır. Boş bırakılamaz.',
+              ),
+            ),
+            TextField(
+              controller: radius,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'İşletmeden azami uzaklık (km)'),
+            ),
+            TextField(
+              controller: fee,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Teslimat ücreti (₺)'),
+            ),
+            TextField(
+              controller: minimum,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Minimum sipariş (₺)'),
+            ),
+          ]),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
           FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ekle')),
@@ -625,25 +649,50 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       ),
     );
     if (saved == true) {
+      final radiusValue = double.tryParse(radius.text.trim().replaceAll(',', '.'));
       final f = double.tryParse(fee.text.trim().replaceAll(',', '.'));
       final m = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
-      if (city.text.trim().isNotEmpty && district.text.trim().isNotEmpty && f != null && f >= 0 && m != null && m >= 0) {
+      final neighborhoodList = neighborhoods.text
+          .split(',')
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .toSet()
+          .toList();
+      if (city.text.trim().isNotEmpty &&
+          district.text.trim().isNotEmpty &&
+          neighborhoodList.isNotEmpty &&
+          radiusValue != null && radiusValue >= 0.5 && radiusValue <= 50 &&
+          f != null && f >= 0 && m != null && m >= 0) {
         try {
           await Backend.client.from('delivery_zones').insert({
-            'business_id': widget.businessId, 'city': city.text.trim(),
+            'business_id': widget.businessId,
+            'city': city.text.trim(),
             'district': district.text.trim(),
-            'neighborhoods': neighborhoods.text.split(',').map((item) => item.trim()).where((item) => item.isNotEmpty).toSet().toList(),
-            'delivery_fee': f, 'minimum_order': m,
+            'neighborhoods': neighborhoodList,
+            'radius_km': radiusValue,
+            'delivery_fee': f,
+            'minimum_order': m,
           });
           _reload();
         } catch (e) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bölge eklenemedi: ' + e.toString())));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Bölge eklenemedi: $e')),
+            );
+          }
         }
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Teslimat bölgesi bilgilerini kontrol et.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('İl, ilçe, mahalle, 0,5–50 km sınırı ve ücret bilgilerini kontrol et.')),
+        );
       }
     }
-    city.dispose(); district.dispose(); neighborhoods.dispose(); fee.dispose(); minimum.dispose();
+    city.dispose();
+    district.dispose();
+    neighborhoods.dispose();
+    radius.dispose();
+    fee.dispose();
+    minimum.dispose();
   }
 
   Future<void> _addCoupon() async {
@@ -719,7 +768,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final address = TextEditingController(text: data.business['address'] as String? ?? '');
     final minimum = TextEditingController(text: (data.business['minimum_order'] as num).toString());
     final prep = TextEditingController(text: data.business['estimated_prep_minutes'].toString());
-    var pickup = data.business['pickup_enabled'] as bool;
+    double? deliveryLatitude = (data.business['delivery_latitude'] as num?)?.toDouble();
+    double? deliveryLongitude = (data.business['delivery_longitude'] as num?)?.toDouble();
     var delivery = data.business['delivery_enabled'] as bool;
     final saved = await showDialog<bool>(
       context: context,
@@ -793,8 +843,36 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             ),
             TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Telefon')),
             TextField(controller: address, maxLines: 2, decoration: const InputDecoration(labelText: 'Adres')),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final point = await MapLocationPicker.pick(
+                    context,
+                    latitude: deliveryLatitude,
+                    longitude: deliveryLongitude,
+                  );
+                  if (point != null) {
+                    setDialogState(() {
+                      deliveryLatitude = point.latitude;
+                      deliveryLongitude = point.longitude;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.map_outlined),
+                label: Text(deliveryLatitude == null
+                    ? 'İşletme teslimat konumunu haritada seç'
+                    : 'Teslimat merkezi konumu seçildi'),
+              ),
+            ),
+            if (deliveryLatitude == null)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Teslimat için işletmenin harita konumu zorunludur.',
+                    style: TextStyle(color: Color(0xFFC85A4A), fontSize: 11)),
+              ),
             const Divider(),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Gel-al'), value: pickup, onChanged: (v) => setDialogState(() => pickup = v)),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Adrese teslim'), value: delivery, onChanged: (v) => setDialogState(() => delivery = v)),
             TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
             TextField(controller: prep, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hazırlık süresi (dk)')),
@@ -810,8 +888,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     if (saved == true) {
       final min = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
       final prepValue = int.tryParse(prep.text.trim());
-      if (businessName.text.trim().isEmpty || (!pickup && !delivery) ||
-          min == null || min < 0 || prepValue == null || prepValue < 0 || prepValue > 360) {
+      if (businessName.text.trim().isEmpty ||
+          min == null || min < 0 || prepValue == null || prepValue < 0 || prepValue > 360 ||
+          (delivery && (deliveryLatitude == null || deliveryLongitude == null))) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
@@ -822,8 +901,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             'cover_url': cover.text.trim().isEmpty ? null : cover.text.trim(),
             'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
             'address': address.text.trim().isEmpty ? null : address.text.trim(),
-            'pickup_enabled': pickup, 'delivery_enabled': delivery,
-            'minimum_order': min, 'estimated_prep_minutes': prepValue,
+            'pickup_enabled': false,
+            'delivery_enabled': delivery,
+            'delivery_latitude': deliveryLatitude,
+            'delivery_longitude': deliveryLongitude,
+            'minimum_order': min,
+            'estimated_prep_minutes': prepValue,
           }).eq('id', widget.businessId);
 
           _reload();
@@ -947,7 +1030,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 else ...data.zones.map((z) => Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
                   activeColor: const Color(0xFFC85A4A),
                   title: Text((z['city'] as String) + ' / ' + (z['district'] as String), style: const TextStyle(color: Color(0xFF3A251F))),
-                  subtitle: Text(((z['neighborhoods'] as List?)?.isEmpty ?? true ? 'Tüm mahalleler' : (z['neighborhoods'] as List).join(', ')) + ' · Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺ · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
+                  subtitle: Text(
+                  (z['neighborhoods'] as List).join(', ') +
+                  ' · ' + (z['radius_km'] as num).toStringAsFixed(1) + ' km' +
+                  ' · Teslimat: ' + (z['delivery_fee'] as num).toStringAsFixed(2) + ' ₺' +
+                  ' · Minimum: ' + (z['minimum_order'] as num).toStringAsFixed(2) + ' ₺',
                     style: const TextStyle(color: Color(0xFF806A60))),
                   value: z['is_active'] as bool,
                   onChanged: (v) async { await Backend.client.from('delivery_zones').update({'is_active': v}).eq('id', z['id'] as String); _reload(); },
