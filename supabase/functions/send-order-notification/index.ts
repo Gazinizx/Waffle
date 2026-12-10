@@ -76,7 +76,7 @@ const statusText: Record<string, { title: string; body: string }> = {
   rejected: { title: "Siparişin reddedildi", body: "İşletme siparişini kabul edemedi." },
   preparing: { title: "Siparişin hazırlanıyor", body: "Waffle keyfin için hazırlık başladı." },
   out_for_delivery: { title: "Siparişin yola çıktı", body: "Siparişin adresine doğru geliyor." },
-  completed: { title: "Sipariş tamamlandı", body: "Afiyet olsun! Puanların hesabına işlendi." },
+  completed: { title: "Sipariş tamamlandı", body: "Afiyet olsun! İşletmeni 5 yıldız üzerinden değerlendirebilirsin." },
   cancelled: { title: "Sipariş iptal edildi", body: "Siparişin iptal edildi." },
 };
 
