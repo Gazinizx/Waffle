@@ -115,65 +115,102 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
                     child: Container(
-                      padding: const EdgeInsets.all(18),
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF1E7),
-                        border: Border.all(color: const Color(0xFFC85A4A).withValues(alpha: 0.55)),
-                        borderRadius: BorderRadius.circular(22),
+                        color: const Color(0xFFFFFDF9),
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: const Color(0xFFEEDFD4)),
+                        boxShadow: const [BoxShadow(color: Color(0x108D5A45), blurRadius: 18, offset: Offset(0, 7))],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (business.coverUrl?.isNotEmpty == true) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: 148,
-                                child: Image.network(
-                                  business.coverUrl!,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const ColoredBox(
-                                    color: Color(0xFFFFE2D1),
-                                    child: Icon(Icons.icecream_rounded, size: 44, color: Color(0xFFC85A4A)),
+                          SizedBox(
+                            height: 178,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (business.coverUrl?.isNotEmpty == true)
+                                  Image.network(business.coverUrl!, fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const _StoreCoverFallback())
+                                else
+                                  const _StoreCoverFallback(),
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [Color(0x08000000), Color(0x99000000)],
+                                    ),
                                   ),
                                 ),
-                              ),
+                                Positioned(
+                                  left: 16, right: 16, bottom: 14,
+                                  child: Row(children: [
+                                    Expanded(child: Text(business.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 23, height: 1.1,
+                                        fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]))),
+                                    if (business.deliveryEnabled)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                        decoration: BoxDecoration(color: const Color(0xFFF8E7D9), borderRadius: BorderRadius.circular(30)),
+                                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                                          Icon(Icons.delivery_dining_rounded, color: Color(0xFF8D5A45), size: 16),
+                                          SizedBox(width: 4),
+                                          Text('Paket servis', style: TextStyle(color: Color(0xFF5A382D), fontSize: 10, fontWeight: FontWeight.w900)),
+                                        ]),
+                                      ),
+                                  ]),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                          ],
-                          Text(business.name,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900)),
-                          if (data.rating != null) ...[
-                            const SizedBox(height: 8),
-                            Row(children: [
-                              const Icon(Icons.star_rounded, color: Color(0xFFE3A04B), size: 20),
-                              const SizedBox(width: 5),
-                              Text((data.rating!['average_rating'] as num).toStringAsFixed(1) + ' / 5', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                              const SizedBox(width: 6),
-                              Text('(' + data.rating!['rating_count'].toString() + ' değerlendirme)', style: const TextStyle(color: Color(0xFF806A60), fontSize: 12)),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Row(children: [
+                                Container(
+                                  width: 58, height: 58, clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(color: const Color(0xFFFFF1E7),
+                                    borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFEEDFD4))),
+                                  child: business.logoUrl?.isNotEmpty == true
+                                    ? Image.network(business.logoUrl!, fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 29))
+                                    : const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 29),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(business.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Color(0xFF3A251F), fontSize: 17, fontWeight: FontWeight.w900)),
+                                  const SizedBox(height: 5),
+                                  if (data.rating != null)
+                                    Row(children: [
+                                      const Icon(Icons.star_rounded, color: Color(0xFFE3A04B), size: 17),
+                                      const SizedBox(width: 4),
+                                      Text((data.rating!['average_rating'] as num).toStringAsFixed(1),
+                                        style: const TextStyle(color: Color(0xFF3A251F), fontSize: 12, fontWeight: FontWeight.w900)),
+                                      const SizedBox(width: 5),
+                                      Text('${data.rating!['rating_count']} değerlendirme',
+                                        style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+                                    ])
+                                  else
+                                    const Text('Yeni lezzetler seni bekliyor', style: TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+                                ])),
+                              ]),
+                              if (business.description?.isNotEmpty == true) ...[
+                                const SizedBox(height: 13),
+                                Text(business.description!, style: const TextStyle(color: Color(0xFF806A60), height: 1.45, fontSize: 12)),
+                              ],
+                              const SizedBox(height: 14),
+                              Wrap(spacing: 7, runSpacing: 7, children: [
+                                if (business.deliveryEnabled) const _ServiceChip(label: 'Adrese teslim'),
+                                _ServiceChip(label: 'Hazırlık ${business.estimatedPrepMinutes} dk'),
+                                if (business.district?.isNotEmpty == true) _ServiceChip(label: business.district!),
+                              ]),
                             ]),
-                          ],
-                          if (business.description?.isNotEmpty == true) ...[
-                            const SizedBox(height: 7),
-                            Text(business.description!,
-                                style: const TextStyle(
-                                    color: Color(0xFF806A60), height: 1.4)),
-                          ],
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              if (business.deliveryEnabled)
-                                const _ServiceChip(label: 'Adrese teslim'),
-                              _ServiceChip(
-                                  label: 'Hazırlık ${business.estimatedPrepMinutes} dk'),
-                            ],
                           ),
                         ],
                       ),
@@ -251,6 +288,22 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
       );
     }
   }
+}
+
+class _StoreCoverFallback extends StatelessWidget {
+  const _StoreCoverFallback();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF8D5A45), Color(0xFFC85A4A), Color(0xFFE3A04B)],
+      ),
+    ),
+    child: Center(child: Icon(Icons.icecream_rounded, color: Color(0xFFFFF1E7), size: 66)),
+  );
 }
 
 class _StoreData {
