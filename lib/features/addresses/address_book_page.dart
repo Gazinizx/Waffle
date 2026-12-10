@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../core/backend.dart';
 import 'map_location_picker.dart';
