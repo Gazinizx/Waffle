@@ -20,18 +20,22 @@ class _MorePageState extends State<MorePage> {
 
   Future<List<Map<String, dynamic>>> _loadCampaigns() async {
     if (!Backend.isInitialized) return [];
-    final rows = await Backend.client
-        .from('platform_promotions')
-        .select('id,title,description,image_url,starts_at,ends_at')
-        .eq('is_active', true)
-        .order('created_at', ascending: false);
-    final now = DateTime.now().toUtc();
-    return rows.map((row) => Map<String, dynamic>.from(row)).where((row) {
-      final start = DateTime.tryParse(row['starts_at'] as String? ?? '');
-      final end = DateTime.tryParse(row['ends_at'] as String? ?? '');
-      return (start == null || !start.isAfter(now)) &&
-          (end == null || end.isAfter(now));
-    }).toList();
+    try {
+      final rows = await Backend.client
+          .from('platform_promotions')
+          .select('id,title,description,image_url,starts_at,ends_at')
+          .eq('is_active', true)
+          .order('created_at', ascending: false);
+      final now = DateTime.now().toUtc();
+      return rows.map((row) => Map<String, dynamic>.from(row)).where((row) {
+        final start = DateTime.tryParse(row['starts_at'] as String? ?? '');
+        final end = DateTime.tryParse(row['ends_at'] as String? ?? '');
+        return (start == null || !start.isAfter(now)) &&
+            (end == null || end.isAfter(now));
+      }).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> _showCampaigns() async {
