@@ -1087,9 +1087,6 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-Widget _heading(String text) => Text(text,
-  style: const TextStyle(color: Color(0xFFFFC078), fontSize: 18, fontWeight: FontWeight.w900));
-
 String _statusLabel(String s) => switch (s) {
   'pending' => 'Onay bekliyor',
   'accepted' => 'Onaylandı',
