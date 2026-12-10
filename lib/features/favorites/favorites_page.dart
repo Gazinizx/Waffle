@@ -147,15 +147,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
                               children: [
                                 image == null || image.isEmpty
                                     ? const ColoredBox(
-                                        color: Color(0xFFF4EAF2),
+                                        color: Color(0xFFFFEDE2),
                                         child: Icon(Icons.icecream_rounded,
-                                            color: Color(0xFF7B3F63), size: 42),
+                                            color: Color(0xFFF05A5F), size: 42),
                                       )
                                     : Image.network(image, fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) => const ColoredBox(
-                                          color: Color(0xFFF4EAF2),
+                                          color: Color(0xFFFFEDE2),
                                           child: Icon(Icons.icecream_rounded,
-                                              color: Color(0xFF7B3F63), size: 42),
+                                              color: Color(0xFFF05A5F), size: 42),
                                         )),
                                 Positioned(
                                   top: 7,
@@ -167,7 +167,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                       visualDensity: VisualDensity.compact,
                                       onPressed: () => _remove(item['id'] as String),
                                       icon: const Icon(Icons.favorite_rounded,
-                                          color: Color(0xFF7B3F63)),
+                                          color: Color(0xFFF05A5F)),
                                     ),
                                   ),
                                 ),
@@ -183,18 +183,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        color: Color(0xFF302333),
+                                        color: Color(0xFF25213A),
                                         fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 3),
                                 Text(businessData?['name'] as String? ?? 'Wafflecım işletmesi',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        color: Color(0xFF786B79), fontSize: 11)),
+                                        color: Color(0xFF766F7E), fontSize: 11)),
                                 const SizedBox(height: 6),
                                 Text('₺${(item['price'] as num).toStringAsFixed(0)}',
                                     style: const TextStyle(
-                                        color: Color(0xFF7B3F63),
+                                        color: Color(0xFFF05A5F),
                                         fontWeight: FontWeight.w900,
                                         fontSize: 16)),
                                 if (businessData != null)
@@ -238,18 +238,18 @@ class _FavoritesMessage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: const Color(0xFF7B3F63), size: 56),
+              Icon(icon, color: const Color(0xFFF05A5F), size: 56),
               const SizedBox(height: 16),
               Text(title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Color(0xFF302333),
+                      color: Color(0xFF25213A),
                       fontWeight: FontWeight.w900,
                       fontSize: 18)),
               const SizedBox(height: 8),
               Text(message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF786B79), height: 1.4)),
+                  style: const TextStyle(color: Color(0xFF766F7E), height: 1.4)),
             ],
           ),
         ),
