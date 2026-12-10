@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -174,11 +176,10 @@ abstract final class OrderReceiptPrinter {
       if (value == null) continue;
       if (value is String) {
         try {
-          value = Uri.decodeComponent(value);
-          value = value.startsWith('[') || value.startsWith('{') ? value : [value];
-          if (value is String) continue;
+          value = jsonDecode(value);
         } catch (_) {
-          return [value];
+          if (value.trim().isNotEmpty) return [value.trim()];
+          continue;
         }
       }
       if (value is List) return value.map((entry) => entry.toString()).where((entry) => entry.isNotEmpty).toList();
