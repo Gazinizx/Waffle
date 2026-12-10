@@ -62,12 +62,12 @@ class _ClubHomePageState extends State<ClubHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.stars_rounded,
-                      size: 58, color: Color(0xFFD58A3A)),
+                      size: 58, color: Color(0xFFC85A4A)),
                   const SizedBox(height: 12),
                   const Text(
                     'Wafflecım Club',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontSize: 22,
                         fontWeight: FontWeight.w900),
                   ),
@@ -75,7 +75,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
                   const Text(
                     'Tamamlanan siparişlerinden puan kazanmak için hesabına giriş yap.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF8D7667), height: 1.4),
+                    style: TextStyle(color: Color(0xFF806A60), height: 1.4),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -119,7 +119,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4A2B20),
+                  color: const Color(0xFF3A251F),
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: Column(
@@ -127,7 +127,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
                   children: [
                     const Text('Wafflecım Club',
                         style: TextStyle(
-                            color: Color(0xFFFFE8C8),
+                            color: Color(0xFFF7E4D2),
                             fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     Text(walletCount.toString(),
@@ -136,20 +136,20 @@ class _ClubHomePageState extends State<ClubHomePage> {
                             fontSize: 34,
                             fontWeight: FontWeight.w900)),
                     const Text('İşletme puan cüzdanın',
-                        style: TextStyle(color: Color(0xFFF4DDC7))),
+                        style: TextStyle(color: Color(0xFF3A251F))),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
               const Text('İşletme puanların',
                   style: TextStyle(
-                      color: Color(0xFF4A2B20),
+                      color: Color(0xFF3A251F),
                       fontSize: 18,
                       fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
               const Text(
                 'Her işletmenin puanı ayrı tutulur; başka işletmede kullanılamaz.',
-                style: TextStyle(color: Color(0xFF8D7667), fontSize: 12),
+                style: TextStyle(color: Color(0xFF806A60), fontSize: 12),
               ),
               const SizedBox(height: 10),
               if (wallets.isEmpty)
@@ -158,7 +158,7 @@ class _ClubHomePageState extends State<ClubHomePage> {
                     padding: EdgeInsets.all(18),
                     child: Text(
                       'Henüz puanın yok. Siparişin tamamlandığında ilgili işletmenin puanları burada görünür.',
-                      style: TextStyle(color: Color(0xFF8D7667), height: 1.4),
+                      style: TextStyle(color: Color(0xFF806A60), height: 1.4),
                     ),
                   ),
                 )
@@ -168,19 +168,19 @@ class _ClubHomePageState extends State<ClubHomePage> {
                       child: Card(
                         child: ListTile(
                           leading: const CircleAvatar(
-                            backgroundColor: Color(0xFFFFE8C8),
+                            backgroundColor: Color(0xFFF7E4D2),
                             child: Icon(Icons.storefront_outlined,
-                                color: Color(0xFF80502F)),
+                                color: Color(0xFF8D5A45)),
                           ),
                           title: Text(wallet.businessName,
                               style: const TextStyle(
-                                  color: Color(0xFF4A2B20),
+                                  color: Color(0xFF3A251F),
                                   fontWeight: FontWeight.w800)),
                           subtitle: const Text('Bu işletmede biriken puanın'),
                           trailing: Text(
                             wallet.points.toString(),
                             style: const TextStyle(
-                                color: Color(0xFF9A5C2D),
+                                color: Color(0xFF8D5A45),
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900),
                           ),
@@ -268,12 +268,12 @@ class _WalletDetailPageState extends State<_WalletDetailPage> {
                     child: Column(
                       children: [
                         const Text('Kullanılabilir puanın',
-                            style: TextStyle(color: Color(0xFF8D7667))),
+                            style: TextStyle(color: Color(0xFF806A60))),
                         const SizedBox(height: 6),
                         Text(
                           widget.wallet.points.toString(),
                           style: const TextStyle(
-                              color: Color(0xFF4A2B20),
+                              color: Color(0xFF3A251F),
                               fontSize: 34,
                               fontWeight: FontWeight.w900),
                         ),
@@ -284,7 +284,7 @@ class _WalletDetailPageState extends State<_WalletDetailPage> {
                 const SizedBox(height: 14),
                 const Text('Puan hareketleri',
                     style: TextStyle(
-                        color: Color(0xFF4A2B20),
+                        color: Color(0xFF3A251F),
                         fontWeight: FontWeight.w900,
                         fontSize: 17)),
                 const SizedBox(height: 8),
@@ -314,19 +314,19 @@ class _WalletDetailPageState extends State<_WalletDetailPage> {
                               : Icons.remove_circle_outline,
                           color: earned
                               ? const Color(0xFF4C956C)
-                              : const Color(0xFF9A5C2D),
+                              : const Color(0xFF8D5A45),
                         ),
                         title: Text(label,
                             style: const TextStyle(
-                                color: Color(0xFF4A2B20),
+                                color: Color(0xFF3A251F),
                                 fontWeight: FontWeight.w700)),
                         subtitle: Text(dateText,
                             style: const TextStyle(
-                                color: Color(0xFF8D7667), fontSize: 11)),
+                                color: Color(0xFF806A60), fontSize: 11)),
                         trailing: Text(
                           pointsDisplay,
                           style: const TextStyle(
-                              color: Color(0xFF80502F),
+                              color: Color(0xFF8D5A45),
                               fontWeight: FontWeight.w900,
                               fontSize: 16),
                         ),
