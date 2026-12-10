@@ -75,6 +75,7 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
+  // Shared dessert palette: strawberry, caramel, vanilla cream and cocoa.
   static const _strawberry = Color(0xFFC85A4A);
   static const _caramel = Color(0xFFE3A04B);
   static const _cream = Color(0xFFFFF8F1);
