@@ -111,6 +111,10 @@ abstract final class OrderReceiptPrinter {
           ],
           pw.SizedBox(height: 12),
           if (locationUrl != null) ...[
+            pw.SizedBox(height: 10),
+            pw.Center(child: pw.Text('Adres konumu icin okutun', style: const pw.TextStyle(fontSize: 8))),
+            pw.Center(child: pw.Text('Teslim edilene kadar gecerlidir', style: const pw.TextStyle(fontSize: 7))),
+            pw.SizedBox(height: 5),
             pw.Center(
               child: pw.BarcodeWidget(
                 barcode: pw.Barcode.qrCode(),
@@ -120,15 +124,10 @@ abstract final class OrderReceiptPrinter {
                 drawText: false,
               ),
             ),
-            pw.SizedBox(height: 5),
-            pw.Center(child: pw.Text('Adres konumu icin okutun', style: const pw.TextStyle(fontSize: 8))),
-            pw.Center(child: pw.Text('Teslim edilene kadar gecerlidir', style: const pw.TextStyle(fontSize: 7))),
           ] else if (isDelivery) ...[
             pw.Center(child: pw.Text('TESLIMAT TAMAMLANDI', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold))),
             pw.Center(child: pw.Text('Adres QR erisimi kapatildi.', style: const pw.TextStyle(fontSize: 8))),
           ],
-          pw.SizedBox(height: 12),
-          pw.Center(child: pw.Text('Wafflecim ile afiyet olsun!', style: const pw.TextStyle(fontSize: 8))),
         ],
       ),
     );
