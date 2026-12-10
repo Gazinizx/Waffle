@@ -121,6 +121,24 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (business.coverUrl?.isNotEmpty == true) ...[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 148,
+                                child: Image.network(
+                                  business.coverUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const ColoredBox(
+                                    color: Color(0xFFFFE2D1),
+                                    child: Icon(Icons.icecream_rounded, size: 44, color: Color(0xFFC85A4A)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                           Text(business.name,
                               style: const TextStyle(
                                   color: Colors.white,
