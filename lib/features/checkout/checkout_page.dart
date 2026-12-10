@@ -27,7 +27,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
   String? _couponValidationMessage;
-  String? _validatedCouponCode;
+  String? _validatedCouponCode;\n  String? _selectedAddressId;
 
   @override
   void initState() {
@@ -123,7 +123,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       loyaltyEnabled: loyaltySettings['is_enabled'] as bool? ?? false,
       redemptionValue:
           (loyaltySettings['redemption_value'] as num? ?? 0).toDouble(),
-      availablePoints: wallet['points_balance'] as int? ?? 0,
+      availablePoints: wallet['points_balance'] as int? ?? 0,\n      addresses: addresses,\n      defaultAddress: defaultAddress,
     );
   }
 
