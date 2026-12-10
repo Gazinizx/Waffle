@@ -519,8 +519,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       final min = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
       final prepValue = int.tryParse(prep.text.trim());
       if (businessName.text.trim().isEmpty || (!pickup && !delivery) ||
-          min == null || min < 0 || prepValue == null || prepValue < 0 || prepValue > 360 ||
-          prepValue > 360) {
+          min == null || min < 0 || prepValue == null || prepValue < 0 || prepValue > 360) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ayar değerlerini kontrol et.')));
       } else {
         try {
