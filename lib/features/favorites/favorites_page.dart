@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
+import '../../core/delivery_availability.dart';
 import '../business/business_detail_page.dart';
 import '../../data/models/business.dart';
 
@@ -17,7 +18,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
   @override
   void initState() {
     super.initState();
+    DeliveryAvailability.revision.addListener(_onAddressChanged);
     _favoritesFuture = _loadFavorites();
+  }
+
+  @override
+  void dispose() {
+    DeliveryAvailability.revision.removeListener(_onAddressChanged);
+    super.dispose();
+  }
+
+  void _onAddressChanged() {
+    if (mounted) setState(() => _favoritesFuture = _loadFavorites());
   }
 
   Future<List<Map<String, dynamic>>> _loadFavorites() async {
@@ -30,10 +42,13 @@ class _FavoritesPageState extends State<FavoritesPage> {
         .order('created_at', ascending: false);
     final ids = saved.map((row) => row['product_id'] as String).toList();
     if (ids.isEmpty) return [];
+    final availableBusinessIds = await DeliveryAvailability.deliverableBusinessIdsForDefaultAddress();
+    if (availableBusinessIds.isEmpty) return [];
     final products = await Backend.client
         .from('products')
         .select('id,name,description,image_url,price,business_id')
         .inFilter('id', ids)
+        .inFilter('business_id', availableBusinessIds.toList())
         .eq('is_available', true);
     final businessIds = products.map((row) => row['business_id'] as String).toSet().toList();
     final businesses = businessIds.isEmpty
