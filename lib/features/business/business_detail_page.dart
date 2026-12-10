@@ -461,26 +461,6 @@ class _ServiceChip extends StatelessWidget {
       );
 }
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          onSelected: (_) => onTap(),
-        ),
-      );
-}
-
 class _ProductCard extends StatelessWidget {
   const _ProductCard({required this.product, required this.onTap});
   final _StoreProduct product;
