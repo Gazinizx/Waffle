@@ -1,0 +1,2 @@
+[functions.order-location]
+verify_jwt = false
