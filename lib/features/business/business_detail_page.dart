@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/backend.dart';
 import '../../core/cart_controller.dart';
+import '../favorites/favorite_button.dart';
 import '../../data/models/business.dart';
 import '../cart/cart_page.dart';
 
@@ -319,23 +320,39 @@ class _ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: product.imageUrl == null || product.imageUrl!.isEmpty
-                      ? const ColoredBox(
-                          color: Color(0xFF21130B),
-                          child: Icon(Icons.icecream_rounded,
-                              color: Color(0xFFFF9818), size: 42),
-                        )
-                      : Image.network(
-                          product.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: Color(0xFF21130B),
-                            child: Icon(Icons.icecream_rounded,
-                                color: Color(0xFFFF9818), size: 42),
-                          ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: product.imageUrl == null || product.imageUrl!.isEmpty
+                          ? const ColoredBox(
+                              color: Color(0xFF21130B),
+                              child: Icon(Icons.icecream_rounded,
+                                  color: Color(0xFFFF9818), size: 42),
+                            )
+                          : Image.network(
+                              product.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                color: Color(0xFF21130B),
+                                child: Icon(Icons.icecream_rounded,
+                                    color: Color(0xFFFF9818), size: 42),
+                              ),
+                            ),
+                    ),
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: Color(0xCC100D0B),
+                          shape: BoxShape.circle,
                         ),
+                        child: FavoriteButton(productId: product.id),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Padding(
