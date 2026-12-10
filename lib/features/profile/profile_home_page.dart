@@ -45,28 +45,6 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
       businesses[business['id'] as String] = business;
     }
 
-    final memberRows = await Backend.client
-        .from('business_members')
-        .select('business_id')
-        .eq('user_id', user.id)
-        .eq('role', 'staff');
-    final memberIds = memberRows
-        .map((row) => row['business_id'] as String)
-        .where((id) => !businesses.containsKey(id))
-        .toSet()
-        .toList();
-    if (memberIds.isNotEmpty) {
-      final memberBusinesses = await Backend.client
-          .from('businesses')
-          .select('id,name')
-          .inFilter('id', memberIds);
-      for (final row in memberBusinesses) {
-        final business = Map<String, dynamic>.from(row);
-        business['is_owner'] = false;
-        businesses[business['id'] as String] = business;
-      }
-    }
-
     return businesses.values.toList();
   }
 
@@ -300,211 +278,223 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   Widget build(BuildContext context) {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
     final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
+    final displayName = user?.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi';
 
     if (user == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline,
-                      color: Color(0xFFC85A4A), size: 54),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Wafflecım’a hoş geldin',
-                    style: TextStyle(
-                      color: Color(0xFF3A251F),
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Siparişlerini takip etmek ve puan kazanmak için hesabına giriş yap.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF806A60), height: 1.4),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _openAuth,
-                      child: const Text('Giriş yap / Kayıt ol'),
-                    ),
-                  ),
-                ],
-              ),
+          child: Container(
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFDF9),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: const Color(0xFFEEDFD4)),
             ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 76, height: 76,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFFE3A04B), Color(0xFFC85A4A)]),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Icon(Icons.person_rounded, color: Colors.white, size: 40)),
+              const SizedBox(height: 15),
+              const Text('Wafflecım’a hoş geldin', style: TextStyle(
+                color: Color(0xFF3A251F), fontSize: 21, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 7),
+              const Text('Hesabına giriş yap, siparişlerini ve adreslerini tek yerden yönet.',
+                textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF806A60), height: 1.45)),
+              const SizedBox(height: 18),
+              SizedBox(width: double.infinity, child: FilledButton(
+                onPressed: _openAuth, child: const Text('Giriş yap / Kayıt ol'))),
+            ]),
           ),
         ),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 27,
-                  backgroundColor: const Color(0xFFFFF1E7),
-                  backgroundImage: avatarUrl == null || avatarUrl.isEmpty
-                      ? null
-                      : NetworkImage(avatarUrl),
-                  child: avatarUrl == null || avatarUrl.isEmpty
-                      ? const Icon(Icons.person, color: Color(0xFFE3A04B), size: 28)
-                      : null,
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi',
-                        style: const TextStyle(
-                          color: Color(0xFF3A251F),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        user.email ?? '',
-                        style: const TextStyle(
-                          color: Color(0xFF806A60),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Profil fotoğrafını değiştir',
-                  onPressed: _pickProfilePhoto,
-                  icon: const Icon(Icons.photo_camera_outlined),
-                ),
-                IconButton(
-                  tooltip: 'Profili düzenle',
-                  onPressed: _editProfile,
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-              ],
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF8D5A45), Color(0xFFC85A4A)],
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
+            boxShadow: const [BoxShadow(color: Color(0x228D5A45), blurRadius: 18, offset: Offset(0, 7))],
           ),
+          child: Column(children: [
+            Row(children: [
+              Container(
+                width: 68, height: 68, clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1E7),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white.withValues(alpha: .55), width: 2),
+                ),
+                child: avatarUrl == null || avatarUrl.isEmpty
+                  ? const Icon(Icons.person_rounded, color: Color(0xFFC85A4A), size: 36)
+                  : Image.network(avatarUrl, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: Color(0xFFC85A4A), size: 36)),
+              ),
+              const SizedBox(width: 13),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('HESABIM', style: TextStyle(color: Color(0xFFFFDCC7), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                Text(user.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFFFFE9DF), fontSize: 11)),
+              ])),
+            ]),
+            const SizedBox(height: 15),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(
+                onPressed: _editProfile,
+                icon: const Icon(Icons.edit_outlined, size: 17),
+                label: const Text('Profili düzenle'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(color: Colors.white.withValues(alpha: .55)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                ),
+              )),
+              const SizedBox(width: 9),
+              OutlinedButton(
+                onPressed: _pickProfilePhoto,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(color: Colors.white.withValues(alpha: .55)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                  minimumSize: const Size(48, 44),
+                  padding: EdgeInsets.zero,
+                ),
+                child: const Icon(Icons.camera_alt_outlined, size: 19),
+              ),
+            ]),
+          ]),
         ),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: _businessesFuture,
           builder: (context, snapshot) {
             final businesses = snapshot.data ?? const <Map<String, dynamic>>[];
             if (businesses.isEmpty) return const SizedBox.shrink();
-            return Column(
-              children: [
-                for (final business in businesses)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.store_mall_directory_outlined,
-                            color: Color(0xFFC85A4A)),
-                        title: Text(business['name'] as String),
-                        subtitle: Text(business['is_owner'] == true ? 'Siparişler, ürünler ve işletme ayarları' : 'Çalışan paneli · Sipariş yönetimi'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => BusinessDashboardPage(
-                              businessId: business['id'] as String,
-                              businessName: business['name'] as String,
-                              isOwner: business['is_owner'] == true,
-                            ),
-                          ),
-                        ),
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(height: 22),
+              const _ProfileSectionTitle(title: 'İŞLETMELERİM', subtitle: 'Yönetmek istediğin mağazayı aç'),
+              const SizedBox(height: 9),
+              for (final business in businesses)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _ProfileMenuTile(
+                    icon: Icons.storefront_rounded,
+                    title: business['name'] as String,
+                    subtitle: 'Siparişler, ürünler ve işletme ayarları',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => BusinessDashboardPage(
+                        businessId: business['id'] as String,
+                        businessName: business['name'] as String,
+                        isOwner: true,
                       ),
-                    ),
+                    )),
                   ),
-              ],
-            );
+                ),
+            ]);
           },
         ),
-        const SizedBox(height: 16),
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 9),
-          child: Text('HESABIM',
-              style: TextStyle(
-                  color: Color(0xFFC85A4A),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2)),
-        ),
+        const SizedBox(height: 22),
+        const _ProfileSectionTitle(title: 'HESABIM', subtitle: 'Sipariş ve kişisel bilgilerin'),
+        const SizedBox(height: 9),
         _ProfileMenuTile(
           icon: Icons.receipt_long_rounded,
           title: 'Siparişlerim',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const OrdersHomePage()),
-          ),
+          subtitle: 'Aktif siparişler ve geçmişin',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersHomePage())),
         ),
         _ProfileMenuTile(
-          icon: Icons.location_on_outlined,
+          icon: Icons.location_on_rounded,
           title: 'Adreslerim',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AddressBookPage()),
-          ),
+          subtitle: 'Teslimat adreslerini yönet',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressBookPage())),
         ),
         _ProfileMenuTile(
           icon: Icons.favorite_rounded,
           title: 'Favorilerim',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const FavoritesPage()),
-          ),
+          subtitle: 'Kaydettiğin işletmeler',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FavoritesPage())),
         ),
         _ProfileMenuTile(
-          icon: Icons.card_giftcard_rounded,
-          title: 'Kampanyalar ve daha fazlası',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const MorePage()),
-          ),
-        ),
-        _ProfileMenuTile(
-          icon: Icons.star_outline_rounded,
+          icon: Icons.star_rounded,
           title: 'Değerlendirmelerim',
-          onTap: () => _showMyReviews(),
+          subtitle: 'İşletmelere verdiğin puanlar',
+          onTap: _showMyReviews,
+        ),
+        const SizedBox(height: 14),
+        const _ProfileSectionTitle(title: 'DESTEK VE BİLGİ', subtitle: 'Wafflecım hakkında ve yardım'),
+        const SizedBox(height: 9),
+        _ProfileMenuTile(
+          icon: Icons.local_offer_rounded,
+          title: 'Kampanyalar',
+          subtitle: 'Aktif fırsatları keşfet',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MorePage())),
         ),
         _ProfileMenuTile(
-          icon: Icons.notifications_none_rounded,
+          icon: Icons.notifications_active_outlined,
           title: 'Bildirim ayarları',
-          onTap: () => _showNotificationInfo(),
+          subtitle: 'Sipariş bildirimleri hakkında',
+          onTap: _showNotificationInfo,
         ),
         _ProfileMenuTile(
           icon: Icons.support_agent_rounded,
           title: 'Yardım ve destek',
+          subtitle: 'Bize destek talebi gönder',
           onTap: _createSupportTicket,
         ),
-        const SizedBox(height: 14),
-        Card(
+        const SizedBox(height: 13),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(18)),
           child: ListTile(
-            leading: const Icon(Icons.storefront_outlined),
-            title: const Text('İşletmeni Wafflecım’a ekle'),
-            subtitle: const Text('İşletme başvurusu oluştur'),
-            trailing: const Icon(Icons.chevron_right),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.storefront_rounded, color: Color(0xFFC85A4A), size: 25),
+            title: const Text('İşletmeni Wafflecım’a ekle', style: TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w900)),
+            subtitle: const Text('İşletme başvurusu oluştur', style: TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFC85A4A)),
             onTap: _openBusinessApplication,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 13),
         OutlinedButton.icon(
           onPressed: _signOut,
-          icon: const Icon(Icons.logout),
-          label: const Text('Çıkış yap'),
+          icon: const Icon(Icons.logout_rounded),
+          label: const Text('Güvenli çıkış yap'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFFC85A4A),
+            side: const BorderSide(color: Color(0xFFE8CFC2)),
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          ),
         ),
       ],
     );
   }
+}
+
+class _ProfileSectionTitle extends StatelessWidget {
+  const _ProfileSectionTitle({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: const TextStyle(color: Color(0xFFC85A4A), fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 3),
+    Text(subtitle, style: const TextStyle(color: Color(0xFF806A60), fontSize: 11)),
+  ]);
 }
 
 class _ProfileMenuTile extends StatelessWidget {
@@ -512,26 +502,47 @@ class _ProfileMenuTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Card(
-          child: ListTile(
-            leading: Icon(icon, color: const Color(0xFFC85A4A)),
-            title: Text(title,
-                style: const TextStyle(
-                    color: Color(0xFF3A251F),
-                    fontWeight: FontWeight.w700)),
-            trailing: const Icon(Icons.chevron_right_rounded,
-                color: Color(0xFF806A60)),
-            onTap: onTap,
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Material(
+      color: const Color(0xFFFFFDF9),
+      borderRadius: BorderRadius.circular(17),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: const Color(0xFFEEDFD4)),
           ),
+          child: Row(children: [
+            Container(
+              width: 42, height: 42,
+              decoration: BoxDecoration(color: const Color(0xFFFFF1E7), borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon, color: const Color(0xFFC85A4A), size: 21),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: Color(0xFF3A251F), fontWeight: FontWeight.w800, fontSize: 13)),
+              if (subtitle != null) ...[
+                const SizedBox(height: 3),
+                Text(subtitle!, style: const TextStyle(color: Color(0xFF806A60), fontSize: 10)),
+              ],
+            ])),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFFAA958A), size: 21),
+          ]),
         ),
-      );
+      ),
+    ),
+  );
 }
