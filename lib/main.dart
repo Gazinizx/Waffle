@@ -128,7 +128,7 @@ class WafflecimApp extends StatelessWidget {
           iconTheme: WidgetStateProperty.resolveWith(
             (states) => IconThemeData(
               color: states.contains(WidgetState.selected)
-                  ? _strawberry
+                  ? _berry
                   : const Color(0xFF786B79),
             ),
           ),
