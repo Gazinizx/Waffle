@@ -22,6 +22,7 @@ final _appNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await CartController.initialize();
   await Backend.initialize();
   await NotificationService.initialize();
   if (NotificationService.isAvailable) {
