@@ -12,6 +12,7 @@ abstract final class DeliveryAvailability {
   }
 
   static Future<Map<String, dynamic>?> defaultAddress() async {
+    if (!Backend.isInitialized) return null;
     final user = Backend.client.auth.currentUser;
     if (user == null) return null;
     final row = await Backend.client
@@ -32,7 +33,9 @@ abstract final class DeliveryAvailability {
   }
 
   static Future<Set<String>> deliverableBusinessIdsForAddress(String addressId) async {
-    if (Backend.client.auth.currentUser == null) return <String>{};
+    if (!Backend.isInitialized || Backend.client.auth.currentUser == null) {
+      return <String>{};
+    }
     final rows = await Backend.client.rpc(
       'get_deliverable_business_ids',
       params: {'p_address_id': addressId},
