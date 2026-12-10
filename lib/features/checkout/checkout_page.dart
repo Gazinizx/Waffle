@@ -24,6 +24,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   String _fulfillment = 'pickup';
   String? _zoneKey;
   bool _saving = false;
+  bool _validatingCoupon = false;
+  double _couponDiscount = 0;
+  String? _couponValidationMessage;
+  String? _validatedCouponCode;
 
   @override
   void initState() {
@@ -154,6 +158,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
   double _loyaltyDiscount(_CheckoutData data) =>
       _effectiveRedeemPoints(data) * data.redemptionValue;
 
+  Future<bool> _validateCoupon(_CheckoutData data) async {
+    final code = _couponCode.text.trim().toUpperCase();
+    if (code.isEmpty) {
+      setState(() {
+        _couponDiscount = 0;
+        _couponValidationMessage = null;
+        _validatedCouponCode = null;
+      });
+      return true;
+    }
+
+    setState(() => _validatingCoupon = true);
+    try {
+      final result = await Backend.client.rpc('validate_customer_coupon', params: {
+        'p_business_id': CartController.businessId,
+        'p_coupon_code': code,
+        'p_subtotal': CartController.subtotal,
+        'p_loyalty_discount': _loyaltyDiscount(data),
+      });
+      final validation = Map<String, dynamic>.from(result as Map);
+      final valid = validation['valid'] as bool? ?? false;
+      if (!mounted) return false;
+      setState(() {
+        _couponDiscount = valid
+            ? (validation['discount'] as num? ?? 0).toDouble()
+            : 0;
+        _couponValidationMessage =
+            validation['message'] as String? ?? 'Kupon doğrulanamadı.';
+        _validatedCouponCode = valid ? code : null;
+      });
+      return valid;
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _couponDiscount = 0;
+          _validatedCouponCode = null;
+          _couponValidationMessage =
+              'Kupon şu anda doğrulanamıyor. Bağlantını kontrol edip tekrar dene.';
+        });
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _validatingCoupon = false);
+    }
+  }
+
   Future<void> _submit(_CheckoutData data) async {
     if (!_formKey.currentState!.validate()) return;
     final user = Backend.client.auth.currentUser;
@@ -171,6 +221,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
         const SnackBar(content: Text('Açık adresini yazmalısın.')),
       );
       return;
+    }
+    final couponCode = _couponCode.text.trim().toUpperCase();
+    if (couponCode.isNotEmpty && _validatedCouponCode != couponCode) {
+      final valid = await _validateCoupon(data);
+      if (!valid || !mounted) return;
     }
     if (CartController.subtotal < _minimumOrder(data)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -296,7 +351,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
           final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
           final deliveryFee = zone?.deliveryFee ?? 0;
           final discount = _loyaltyDiscount(data);
-          final total = CartController.subtotal + deliveryFee - discount;
+          final appliedCouponDiscount =
+              _validatedCouponCode == _couponCode.text.trim().toUpperCase()
+                  ? _couponDiscount
+                  : 0.0;
+          final total = CartController.subtotal + deliveryFee - discount - appliedCouponDiscount;
           final minimum = _minimumOrder(data);
 
           return Form(
@@ -422,25 +481,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         color: Color(0xFF4A2B20),
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                TextFormField(
-                  controller: _couponCode,
-                  textCapitalization: TextCapitalization.characters,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Kupon kodu (isteğe bağlı)',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.confirmation_number_outlined),
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _couponCode,
+                        textCapitalization: TextCapitalization.characters,
+                        onChanged: (_) => setState(() {
+                          _couponDiscount = 0;
+                          _validatedCouponCode = null;
+                          _couponValidationMessage = null;
+                        }),
+                        decoration: const InputDecoration(
+                          labelText: 'Kupon kodu (isteğe bağlı)',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.confirmation_number_outlined),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      onPressed: _validatingCoupon
+                          ? null
+                          : () => _validateCoupon(data),
+                      child: _validatingCoupon
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Uygula'),
+                    ),
+                  ],
                 ),
-                if (_couponCode.text.trim().isNotEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
+                if (_couponValidationMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 7),
                     child: Text(
-                      'Kupon kodu sipariş sırasında doğrulanır. Geçerli kupon indirimi, sipariş oluşturulurken ayrıca uygulanır; aşağıdaki tahmini toplama dahil değildir.',
+                      _couponValidationMessage!,
                       style: TextStyle(
-                        color: Color(0xFF8D7667),
-                        fontSize: 11,
-                        height: 1.35,
+                        color: _validatedCouponCode ==
+                                _couponCode.text.trim().toUpperCase()
+                            ? const Color(0xFF4C956C)
+                            : const Color(0xFFD58A3A),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -466,7 +552,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.stars_outlined),
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => setState(() {
+                      _couponDiscount = 0;
+                      _validatedCouponCode = null;
+                      if (_couponCode.text.trim().isNotEmpty) {
+                        _couponValidationMessage = 'Puan değişti. Kuponu yeniden uygula.';
+                      }
+                    }),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) return null;
                       final points = int.tryParse(value.trim());
@@ -502,6 +594,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         _PriceRow(label: 'Teslimat', value: deliveryFee),
                         if (discount > 0)
                           _PriceRow(label: 'Puan indirimi', value: -discount),
+                        if (appliedCouponDiscount > 0)
+                          _PriceRow(label: 'Kupon indirimi', value: -appliedCouponDiscount),
                         const Divider(height: 20),
                         _PriceRow(
                           label: _couponCode.text.trim().isEmpty
