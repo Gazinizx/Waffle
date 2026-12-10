@@ -53,7 +53,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       );
     }
 
-    final rows = await Future.wait([
+    final rows = await Future.wait<dynamic>([
       businessQuery,
       ordersQuery,
       Backend.client.from('products')
