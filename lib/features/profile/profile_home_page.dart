@@ -8,6 +8,9 @@ import '../../core/notification_service.dart';
 import '../auth/auth_page.dart';
 import '../business/business_application_page.dart';
 import '../business/business_dashboard_page.dart';
+import '../favorites/favorites_page.dart';
+import '../more/more_page.dart';
+import '../orders/orders_home_page.dart';
 
 class ProfileHomePage extends StatefulWidget {
   const ProfileHomePage({super.key});
@@ -225,6 +228,73 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
     if (mounted) setState(() => _businessesFuture = _loadBusinesses());
   }
 
+
+  Future<void> _showMyReviews() async {
+    final user = Backend.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final rows = await Backend.client
+          .from('business_reviews')
+          .select('rating,comment,created_at,businesses(name)')
+          .eq('customer_id', user.id)
+          .order('created_at', ascending: false);
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: const Color(0xFF17110D),
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              const Text('Değerlendirmelerim',
+                  style: TextStyle(color: Color(0xFFFFF4E8),
+                      fontSize: 20, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              if (rows.isEmpty)
+                const Text('Henüz değerlendirme yapmadın.',
+                    style: TextStyle(color: Color(0xFFB8A99B))),
+              for (final row in rows)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.star_rounded,
+                        color: Color(0xFFFF9818)),
+                    title: Text((row['businesses'] as Map?)?['name'] as String? ?? 'İşletme'),
+                    subtitle: Text(row['comment'] as String? ?? 'Yorum eklenmedi'),
+                    trailing: Text('${row['rating']}/5',
+                        style: const TextStyle(color: Color(0xFFFF9818),
+                            fontWeight: FontWeight.w900)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Değerlendirmeler yüklenemedi: $error')),
+      );
+    }
+  }
+
+  Future<void> _showNotificationInfo() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF17110D),
+        title: const Text('Bildirim ayarları'),
+        content: const Text(
+          'Sipariş durumuyla ilgili bildirimler cihazında açık olduğu sürece gönderilir. Bildirim iznini telefonunun uygulama ayarlarından yönetebilirsin.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Kapat'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
@@ -274,7 +344,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
         Card(
           child: Padding(
@@ -362,6 +432,52 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             );
           },
         ),
+        const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 9),
+          child: Text('HESABIM',
+              style: TextStyle(
+                  color: Color(0xFFFF9818),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.2)),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.receipt_long_rounded,
+          title: 'Siparişlerim',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const OrdersPage()),
+          ),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.favorite_rounded,
+          title: 'Favorilerim',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const FavoritesPage()),
+          ),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.card_giftcard_rounded,
+          title: 'Kampanyalar ve daha fazlası',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const MorePage()),
+          ),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.star_outline_rounded,
+          title: 'Değerlendirmelerim',
+          onTap: () => _showMyReviews(),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.notifications_none_rounded,
+          title: 'Bildirim ayarları',
+          onTap: () => _showNotificationInfo(),
+        ),
+        _ProfileMenuTile(
+          icon: Icons.support_agent_rounded,
+          title: 'Yardım ve destek',
+          onTap: _createSupportTicket,
+        ),
         const SizedBox(height: 14),
         Card(
           child: ListTile(
@@ -373,16 +489,8 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           ),
         ),
         const SizedBox(height: 14),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.support_agent_outlined),
-            title: const Text('Yardım ve destek'),
-            subtitle: const Text('Platform yönetimine destek talebi gönder'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _createSupportTicket,
-          ),
-        ),
         const SizedBox(height: 14),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _signOut,
           icon: const Icon(Icons.logout),
@@ -391,4 +499,33 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
       ],
     );
   }
+}
+
+class _ProfileMenuTile extends StatelessWidget {
+  const _ProfileMenuTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Card(
+          child: ListTile(
+            leading: Icon(icon, color: const Color(0xFFFF9818)),
+            title: Text(title,
+                style: const TextStyle(
+                    color: Color(0xFFFFF4E8),
+                    fontWeight: FontWeight.w700)),
+            trailing: const Icon(Icons.chevron_right_rounded,
+                color: Color(0xFFB8A99B)),
+            onTap: onTap,
+          ),
+        ),
+      );
 }
