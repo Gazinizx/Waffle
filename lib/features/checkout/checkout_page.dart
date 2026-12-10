@@ -449,27 +449,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('Teslim alma yöntemi',
-                    style: TextStyle(
-                        color: Color(0xFF3A251F),
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: [
-                    if (data.pickupEnabled)
-                      const ButtonSegment(
-                          value: 'pickup',
-                          label: Text('Gel-al'),
-                          icon: Icon(Icons.shopping_bag_outlined)),
-                    if (data.deliveryEnabled)
-                      const ButtonSegment(
-                          value: 'delivery',
-                          label: Text('Adrese teslim'),
-                          icon: Icon(Icons.delivery_dining)),
-                  ],
-                  selected: {_fulfillment},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _fulfillment = selection.first),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.delivery_dining, color: Color(0xFFC85A4A)),
+                    title: Text('Adrese teslim'),
+                    subtitle: Text('Siparişin seçtiğin kayıtlı adrese gönderilir.'),
+                  ),
                 ),
                 const SizedBox(height: 18),
                 const Text('İletişim bilgileri',
