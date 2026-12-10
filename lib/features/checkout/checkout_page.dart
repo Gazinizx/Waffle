@@ -45,9 +45,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         _phone.text = saved['phone'] as String;
         _address.text = saved['address_line'] as String;
         final savedZoneKey = '${saved['city']}|${saved['district']}';
-        if (data.zones.any((zone) => zone.key == savedZoneKey)) {
-          _zoneKey = savedZoneKey;
-        }
+        _zoneKey = data.zones.any((zone) => zone.key == savedZoneKey)
+            ? savedZoneKey
+            : null;
       }
       if (!data.pickupEnabled && data.deliveryEnabled) {
         _fulfillment = 'delivery';
@@ -479,9 +479,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             _phone.text = selected['phone'] as String;
                             _address.text = selected['address_line'] as String;
                             final selectedZoneKey = '${selected['city']}|${selected['district']}';
-                            if (data.zones.any((zone) => zone.key == selectedZoneKey)) {
-                              _zoneKey = selectedZoneKey;
-                            }
+                            _zoneKey = data.zones.any((zone) => zone.key == selectedZoneKey)
+                                ? selectedZoneKey
+                                : null;
                           }
                         });
                       },
