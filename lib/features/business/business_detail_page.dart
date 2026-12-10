@@ -38,6 +38,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
           .eq('business_id', widget.business.id)
           .eq('is_available', true)
           .order('sort_order'),
+      Backend.client.from('business_rating_summary').select('average_rating,rating_count').eq('business_id', widget.business.id).maybeSingle(),
     ]);
     return _StoreData(
       categories: (result[0] as List)
@@ -48,6 +49,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
           .map((row) => _StoreProduct.fromJson(
               Map<String, dynamic>.from(row as Map)))
           .toList(),
+      rating: result[2] == null ? null : Map<String, dynamic>.from(result[2] as Map),
     );
   }
 
@@ -122,6 +124,16 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                                   color: Colors.white,
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900)),
+                          if (data.rating != null) ...[
+                            const SizedBox(height: 8),
+                            Row(children: [
+                              const Icon(Icons.star_rounded, color: Color(0xFFFFC15A), size: 20),
+                              const SizedBox(width: 5),
+                              Text((data.rating!['average_rating'] as num).toStringAsFixed(1) + ' / 5', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                              const SizedBox(width: 6),
+                              Text('(' + data.rating!['rating_count'].toString() + ' değerlendirme)', style: const TextStyle(color: Color(0xFFF4DDC7), fontSize: 12)),
+                            ]),
+                          ],
                           if (business.description?.isNotEmpty == true) ...[
                             const SizedBox(height: 7),
                             Text(business.description!,
@@ -213,9 +225,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
 }
 
 class _StoreData {
-  const _StoreData({required this.categories, required this.products});
+  const _StoreData({required this.categories, required this.products, this.rating});
   final List<_StoreCategory> categories;
   final List<_StoreProduct> products;
+  final Map<String, dynamic>? rating;
 }
 
 class _StoreCategory {
