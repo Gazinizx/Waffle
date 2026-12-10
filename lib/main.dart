@@ -283,18 +283,6 @@ class _MainNavigationState extends State<MainNavigation> {
           businessName: access.businessName ?? 'İşletmem',
           isOwner: true,
         );
-      case AppRole.staff:
-        if (access.businesses.length > 1) {
-          return _BusinessSelectionPage(
-            businesses: access.businesses,
-            isOwner: false,
-          );
-        }
-        return BusinessDashboardPage(
-          businessId: access.businessId!,
-          businessName: access.businessName ?? 'İşletme',
-          isOwner: false,
-        );
       case AppRole.pendingBusiness:
         return _AccountAccessPage(
           onRefresh: _refreshAccess,
