@@ -14,7 +14,7 @@ on:
       - ios/**
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   analyze-and-test:
@@ -38,6 +38,16 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Commit updated dependency lockfile
+        run: |
+          if ! git diff --quiet -- pubspec.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pubspec.lock
+            git commit -m "Update pubspec lockfile for printer support"
+            git push
+          fi
 
       - name: Analyze Flutter code
         run: flutter analyze --no-fatal-infos
