@@ -424,97 +424,100 @@ class _ProductCard extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
-          child: Row(
-            children: [
-              SizedBox(
-                width: 124,
-                height: 132,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    product.imageUrl == null || product.imageUrl!.isEmpty
-                        ? const ColoredBox(
-                            color: Color(0xFFF0E7F4),
-                            child: Icon(Icons.icecream_rounded, color: Color(0xFF8A477D), size: 42),
-                          )
-                        : Image.network(
-                            product.imageUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const ColoredBox(
+          child: SizedBox(
+            height: 132,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 124,
+                  height: 132,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      product.imageUrl == null || product.imageUrl!.isEmpty
+                          ? const ColoredBox(
                               color: Color(0xFFF0E7F4),
                               child: Icon(Icons.icecream_rounded, color: Color(0xFF8A477D), size: 42),
-                            ),
-                          ),
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
-                        child: FavoriteButton(productId: product.id),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF281A30),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 14,
-                          height: 1.15,
-                        ),
-                      ),
-                      if (product.description?.isNotEmpty == true) ...[
-                        const SizedBox(height: 5),
-                        Text(
-                          product.description!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF796D82), fontSize: 10, height: 1.25),
-                        ),
-                      ],
-                      const Spacer(),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '₺${product.price.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Color(0xFF8A477D),
-                                fontWeight: FontWeight.w900,
-                                fontSize: 17,
+                            )
+                          : Image.network(
+                              product.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                color: Color(0xFFF0E7F4),
+                                child: Icon(Icons.icecream_rounded, color: Color(0xFF8A477D), size: 42),
                               ),
                             ),
-                          ),
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [Color(0xFF59345F), Color(0xFF8A477D)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
-                          ),
-                        ],
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
+                          child: FavoriteButton(productId: product.id),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF281A30),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            height: 1.15,
+                          ),
+                        ),
+                        if (product.description?.isNotEmpty == true) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            product.description!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF796D82), fontSize: 10, height: 1.25),
+                          ),
+                        ],
+                        const Spacer(),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '₺${product.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Color(0xFF8A477D),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 17,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF59345F), Color(0xFF8A477D)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
