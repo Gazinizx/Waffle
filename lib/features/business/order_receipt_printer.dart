@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_esc_pos_printer/unified_esc_pos_printer.dart';
 
 import '../../core/backend.dart';
@@ -120,13 +123,17 @@ abstract final class OrderReceiptPrinter {
   }
 
   static Future<_PrinterSelection?> _choosePrinter(BuildContext context) async {
+    final preferences = await SharedPreferences.getInstance();
+    final savedSelection = _decodeSelection(
+      preferences.getString('wafflecim_receipt_printer'),
+    );
     final manager = PrinterManager();
     final scan = manager.scanPrinters(timeout: const Duration(seconds: 7));
     final ipController = TextEditingController();
     final portController = TextEditingController(text: '9100');
-    var paperSize = PaperSize.mm80;
+    var paperSize = savedSelection?.paperSize ?? PaperSize.mm80;
     try {
-      return await showDialog<_PrinterSelection>(
+      final selected = await showDialog<_PrinterSelection>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
@@ -151,7 +158,21 @@ abstract final class OrderReceiptPrinter {
                         if (value != null) setDialogState(() => paperSize = value);
                       },
                     ),
-                    const SizedBox(height: 12),
+                    if (savedSelection != null) ...[
+                      Card(
+                        color: const Color(0xFFF3EAF5),
+                        child: ListTile(
+                          leading: const Icon(Icons.history_rounded, color: Color(0xFF5C3768)),
+                          title: Text('Son kullanılan: ${savedSelection.device.name}'),
+                          subtitle: Text(_connectionLabel(savedSelection.device.connectionType)),
+                          trailing: const Icon(Icons.arrow_forward_rounded),
+                          onTap: () => Navigator.of(dialogContext).pop(
+                            _PrinterSelection(savedSelection.device, paperSize),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     FutureBuilder<List<PrinterDevice>>(
                       future: scan,
                       builder: (context, snapshot) {
@@ -224,10 +245,90 @@ abstract final class OrderReceiptPrinter {
           ),
         ),
       );
+      if (selected != null) {
+        final config = _encodeSelection(selected);
+        if (config != null) {
+          await preferences.setString('wafflecim_receipt_printer', jsonEncode(config));
+        }
+      }
+      return selected;
     } finally {
       ipController.dispose();
       portController.dispose();
       await manager.dispose();
+    }
+  }
+
+  static Map<String, dynamic>? _encodeSelection(_PrinterSelection selection) {
+    final device = selection.device;
+    final Map<String, dynamic> config;
+    if (device is NetworkPrinterDevice) {
+      config = {'type': 'network', 'name': device.name, 'host': device.host, 'port': device.port};
+    } else if (device is BluetoothPrinterDevice) {
+      config = {'type': 'bluetooth', 'name': device.name, 'address': device.address};
+    } else if (device is BlePrinterDevice) {
+      config = {
+        'type': 'ble',
+        'name': device.name,
+        'deviceId': device.deviceId,
+        'serviceUuid': device.serviceUuid,
+        'txCharacteristicUuid': device.txCharacteristicUuid,
+      };
+    } else if (device is UsbPrinterDevice) {
+      config = {
+        'type': 'usb',
+        'name': device.name,
+        'identifier': device.identifier,
+        'usbPlatform': device.usbPlatform.name,
+      };
+    } else {
+      return null;
+    }
+    config['paperSize'] = selection.paperSize == PaperSize.mm58 ? 'mm58' : 'mm80';
+    return config;
+  }
+
+  static _PrinterSelection? _decodeSelection(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final config = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final name = config['name']?.toString() ?? 'Fiş yazıcısı';
+      final PrinterDevice device;
+      switch (config['type']) {
+        case 'network':
+          device = NetworkPrinterDevice(
+            name: name,
+            host: config['host'].toString(),
+            port: (config['port'] as num?)?.toInt() ?? 9100,
+          );
+        case 'bluetooth':
+          device = BluetoothPrinterDevice(
+            name: name,
+            address: config['address'].toString(),
+          );
+        case 'ble':
+          device = BlePrinterDevice(
+            name: name,
+            deviceId: config['deviceId'].toString(),
+            serviceUuid: config['serviceUuid']?.toString(),
+            txCharacteristicUuid: config['txCharacteristicUuid']?.toString(),
+          );
+        case 'usb':
+          device = UsbPrinterDevice(
+            name: name,
+            identifier: config['identifier'].toString(),
+            usbPlatform: UsbPlatform.values.firstWhere(
+              (value) => value.name == config['usbPlatform'],
+              orElse: () => UsbPlatform.android,
+            ),
+          );
+        default:
+          return null;
+      }
+      final paperSize = config['paperSize'] == 'mm58' ? PaperSize.mm58 : PaperSize.mm80;
+      return _PrinterSelection(device, paperSize);
+    } catch (_) {
+      return null;
     }
   }
 
