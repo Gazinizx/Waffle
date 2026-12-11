@@ -117,7 +117,6 @@ class _AddressBookPageState extends State<AddressBookPage> {
                   TextFormField(controller: line, maxLines: 3,
                     decoration: const InputDecoration(labelText: 'Cadde, sokak, bina ve daire no'),
                     validator: (v) => v == null || v.trim().length < 5 ? 'Açık adres gerekli' : null),
-                  const SizedBox(height: 10),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
