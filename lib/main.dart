@@ -510,185 +510,159 @@ class _AccountAccessPage extends StatelessWidget {
   }
 }
 
-class DiscoverPage extends StatelessWidget {
+class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-          sliver: SliverToBoxAdapter(
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFD9AD65), Color(0xFF59345F)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFB85A91).withValues(alpha: .22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(Icons.icecream_rounded, color: Color(0xFFFFFFFF), size: 28),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Wafflecım', style: TextStyle(
-                        color: Color(0xFF17131C), fontSize: 23,
-                        fontWeight: FontWeight.w900, letterSpacing: -.7,
-                      )),
-                      SizedBox(height: 2),
-                      Text('Bugün kendini tatlıyla şımart.', style: TextStyle(
-                        color: Color(0xFF766A78), fontSize: 11,
-                      )),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Bildirimler',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const OrdersPage()),
-                  ),
-                  icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF17131C)),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: DeliveryAddressBanner()),
-        const SliverToBoxAdapter(child: ActiveOrderHomeSection()),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Canın ne çekti?', style: TextStyle(
-                  color: Color(0xFF17131C), fontSize: 21,
-                  fontWeight: FontWeight.w900, letterSpacing: -.45,
-                )),
-                const SizedBox(height: 4),
-                const Text('Favori tatlı kategorini seç, sana hazırlayan işletmeleri keşfet.',
-                  style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
-                const SizedBox(height: 13),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 9,
-                  crossAxisSpacing: 9,
-                  childAspectRatio: 2.65,
-                  children: const [
-                    _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded, color: Color(0xFFB85A91)),
-                    _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded, color: Color(0xFFB85A91)),
-                    _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded, color: Color(0xFFD9AD65)),
-                    _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded, color: Color(0xFFB85A91)),
-                    _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded, color: Color(0xFF59345F)),
-                    _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded, color: Color(0xFFB85A91)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-          sliver: SliverToBoxAdapter(
-            child: Material(
-              color: const Color(0xFFFCF1F6),
-              borderRadius: BorderRadius.circular(17),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(17),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SearchPage()),
-                ),
-                child: Container(
-                  height: 56,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(17),
-                    border: Border.all(color: const Color(0xFFE9DDE7)),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.search_rounded, color: Color(0xFFD9AD65), size: 23),
-                      SizedBox(width: 11),
-                      Expanded(child: Text('Waffle, çikolata veya işletme ara', style: TextStyle(
-                        color: Color(0xFF766A78), fontSize: 13,
-                      ))),
-                      Icon(Icons.tune_rounded, color: Color(0xFF766A78), size: 19),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: ActivePromotionsSection()),
-        const SliverToBoxAdapter(child: NearbyBusinessesSection()),
-        const SliverToBoxAdapter(child: FeaturedProductsSection()),
-        const SliverToBoxAdapter(child: SizedBox(height: 18)),
-      ],
-    );
-  }
+  State<DiscoverPage> createState() => _DiscoverPageState();
 }
 
+class _DiscoverPageState extends State<DiscoverPage> {
+  final GlobalKey _featuredProductsKey = GlobalKey();
+  String? _selectedCategory;
+
+  void _selectCategory(String category) {
+    setState(() => _selectedCategory = category);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _featuredProductsKey.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 450),
+          curve: Curves.easeInOut, alignment: 0.04);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    physics: const BouncingScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+        sliver: SliverToBoxAdapter(
+          child: Row(children: [
+            Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFFD9AD65), Color(0xFF59345F)],
+                  begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [BoxShadow(color: const Color(0xFFB85A91).withValues(alpha: .22),
+                  blurRadius: 18, offset: const Offset(0, 6))],
+              ),
+              child: const Icon(Icons.icecream_rounded, color: Color(0xFFFFFFFF), size: 28),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Wafflecım', style: TextStyle(color: Color(0xFF17131C), fontSize: 23,
+                fontWeight: FontWeight.w900, letterSpacing: -.7)),
+              SizedBox(height: 2),
+              Text('Bugün kendini tatlıyla şımart.',
+                style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
+            ])),
+          ]),
+        ),
+      ),
+      const SliverToBoxAdapter(child: DeliveryAddressBanner()),
+      const SliverToBoxAdapter(child: ActiveOrderHomeSection()),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+        sliver: SliverToBoxAdapter(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Canın ne çekti?', style: TextStyle(color: Color(0xFF17131C),
+              fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.45)),
+            const SizedBox(height: 4),
+            const Text('Favori tatlı kategorini seç, sana hazırlayan işletmeleri keşfet.',
+              style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
+            const SizedBox(height: 13),
+            GridView.count(
+              crossAxisCount: 2, shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 2.65,
+              children: [
+                _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded,
+                  color: const Color(0xFFB85A91), onTap: () => _selectCategory('Waffle')),
+                _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded,
+                  color: const Color(0xFFB85A91), onTap: () => _selectCategory('Dondurma')),
+                _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded,
+                  color: const Color(0xFFD9AD65), onTap: () => _selectCategory('Ekler')),
+                _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded,
+                  color: const Color(0xFFB85A91), onTap: () => _selectCategory('Pancake')),
+                _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded,
+                  color: const Color(0xFF59345F), onTap: () => _selectCategory('Brownie')),
+                _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded,
+                  color: const Color(0xFFB85A91), onTap: () => _selectCategory('Milkshake')),
+              ],
+            ),
+          ],
+        )),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+        sliver: SliverToBoxAdapter(child: Material(
+          color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(17),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(17),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SearchPage())),
+            child: Container(
+              height: 56, padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: const Color(0xFFE9DDE7))),
+              child: const Row(children: [
+                Icon(Icons.search_rounded, color: Color(0xFFD9AD65), size: 23),
+                SizedBox(width: 11),
+                Expanded(child: Text('Waffle, çikolata veya işletme ara',
+                  style: TextStyle(color: Color(0xFF766A78), fontSize: 13))),
+                Icon(Icons.tune_rounded, color: Color(0xFF766A78), size: 19),
+              ]),
+            ),
+          ),
+        )),
+      ),
+      const SliverToBoxAdapter(child: ActivePromotionsSection()),
+      const SliverToBoxAdapter(child: NearbyBusinessesSection()),
+      SliverToBoxAdapter(child: FeaturedProductsSection(
+        key: _featuredProductsKey,
+        categoryName: _selectedCategory,
+        onClearCategory: () => setState(() => _selectedCategory = null),
+      )),
+      const SliverToBoxAdapter(child: SizedBox(height: 18)),
+    ],
+  );
+}
 
 class _DessertCategoryCard extends StatelessWidget {
-  const _DessertCategoryCard({
-    required this.title,
-    required this.icon,
-    required this.color,
-  });
+  const _DessertCategoryCard({required this.title, required this.icon,
+    required this.color, required this.onTap});
 
   final String title;
   final IconData icon;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFFFFFFFF),
-    borderRadius: BorderRadius.circular(16),
+    color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(16),
     child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SearchPage(initialQuery: title, categorySearch: true),
-      )),
+      borderRadius: BorderRadius.circular(16), onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFE9DDE7)),
-          boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 9, offset: Offset(0, 3))],
+          boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 9,
+            offset: Offset(0, 3))],
         ),
         child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: color, size: 21),
-          ),
+          Container(width: 36, height: 36,
+            decoration: BoxDecoration(color: color.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: color, size: 21)),
           const SizedBox(width: 8),
           Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFF17131C), fontSize: 12, fontWeight: FontWeight.w800))),
+            style: const TextStyle(color: Color(0xFF17131C), fontSize: 12,
+              fontWeight: FontWeight.w800))),
           const Icon(Icons.chevron_right_rounded, color: Color(0xFF9A8D9A), size: 18),
         ]),
       ),
