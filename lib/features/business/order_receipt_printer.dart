@@ -1,3 +1,4 @@
+// Unified ESC/POS printer output; Android CI patches the legacy usb_serial repository URL.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
