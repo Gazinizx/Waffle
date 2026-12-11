@@ -65,6 +65,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   Widget build(BuildContext context) {
     final business = widget.business;
     return Scaffold(
+      backgroundColor: const Color(0xFFFFF9FC),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFFF9FC),
         elevation: 0,
