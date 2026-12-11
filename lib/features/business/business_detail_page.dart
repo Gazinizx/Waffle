@@ -66,7 +66,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
     final business = widget.business;
     return Scaffold(
       appBar: AppBar(
-        title: Text(business.name),
+        backgroundColor: const Color(0xFFFFF9FC),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.4)), 
         actions: [
           ValueListenableBuilder<List<CartLine>>(
             valueListenable: CartController.items,
@@ -117,15 +120,15 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(25),
+                        borderRadius: BorderRadius.circular(28),
                         border: Border.all(color: const Color(0xFFE9DDE7)),
-                        boxShadow: const [BoxShadow(color: Color(0x1017131C), blurRadius: 18, offset: Offset(0, 7))],
+                        boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 24, offset: Offset(0, 9))],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(
-                            height: 178,
+                            height: 202,
                             width: double.infinity,
                             child: Stack(
                               fit: StackFit.expand,
@@ -170,9 +173,9 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Row(children: [
                                 Container(
-                                  width: 58, height: 58, clipBehavior: Clip.antiAlias,
+                                  width: 64, height: 64, clipBehavior: Clip.antiAlias,
                                   decoration: BoxDecoration(color: const Color(0xFFFCF1F6),
-                                    borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE9DDE7))),
+                                    borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFFE9DDE7))),
                                   child: business.logoUrl?.isNotEmpty == true
                                     ? Image.network(business.logoUrl!, fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 29))
@@ -249,8 +252,8 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                             final dateLabel = date == null ? '' : '${date.day}.${date.month}.${date.year}';
                             return Container(
                               margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(13),
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE9DDE7))),
+                              padding: const EdgeInsets.all(15),
+                              decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFFEDE2EA)), boxShadow: const [BoxShadow(color: Color(0x0A17131C), blurRadius: 12, offset: Offset(0, 3))]),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Row(children: [
                                   const CircleAvatar(radius: 15, backgroundColor: Color(0xFFFCF1F6), child: Icon(Icons.person_rounded, size: 17, color: Color(0xFFB85A91))),
@@ -394,15 +397,29 @@ class _StoreCoverFallback extends StatelessWidget {
   const _StoreCoverFallback();
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFB85A91), Color(0xFFB85A91), Color(0xFFD9AD65)],
+        colors: [Color(0xFF42264D), Color(0xFF87466F), Color(0xFFC16B9A), Color(0xFFD9AD65)],
+        stops: [0, .42, .78, 1],
       ),
     ),
-    child: Center(child: Icon(Icons.storefront_rounded, color: Color(0xFFFCF1F6), size: 58)),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned(right: -28, top: -48, child: Container(
+          width: 190, height: 190,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .07)),
+        )),
+        Positioned(left: -36, bottom: -76, child: Container(
+          width: 210, height: 210,
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .12), width: 22)),
+        )),
+        const Center(child: Icon(Icons.storefront_rounded, color: Color(0xFFFCEAF3), size: 66)),
+      ],
+    ),
   );
 }
 
