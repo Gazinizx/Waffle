@@ -64,10 +64,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   @override
   Widget build(BuildContext context) {
     final business = widget.business;
-    const ink = Color(0xFF382319);
-    const muted = Color(0xFF8A7464);
-    const cream = Color(0xFFFFF8EF);
-    const caramel = Color(0xFFC77B3D);
+    const ink = Color(0xFF281A30);
+    const muted = Color(0xFF796D82);
+    const cream = Color(0xFFF7F1F8);
+    const caramel = Color(0xFF8A477D);
     return Scaffold(
       backgroundColor: cream,
       appBar: AppBar(
@@ -115,9 +115,9 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
-                        height: 224, width: double.infinity, clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
-                          color: const Color(0xFFEAD7C2),
+                        height: 244, width: double.infinity, clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(30),
+                          color: const Color(0xFFE8D9EB),
                           boxShadow: const [BoxShadow(color: Color(0x1C382319), blurRadius: 22, offset: Offset(0, 9))]),
                         child: Stack(fit: StackFit.expand, children: [
                           if (business.coverUrl?.isNotEmpty == true)
@@ -153,7 +153,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       const SizedBox(height: 14),
                       Material(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(24),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(22),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -161,10 +161,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: const Color(0xFFEDE0D2))),
+                              border: Border.all(color: const Color(0xFFE6D9EB))),
                             child: Row(children: [
                               Container(width: 48, height: 48, decoration: BoxDecoration(
-                                color: const Color(0xFFFFF1D9), borderRadius: BorderRadius.circular(15)),
+                                color: const Color(0xFFF0E4F3), borderRadius: BorderRadius.circular(15)),
                                 child: const Icon(Icons.star_rounded, color: caramel, size: 29)),
                               const SizedBox(width: 12),
                               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -204,8 +204,8 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                       child: Container(
                         padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(color: const Color(0xFFFFF1DD), borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFF0DFC5))),
+                        decoration: BoxDecoration(color: const Color(0xFFF0E7F4), borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFE6D9EB))),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             const Expanded(child: Text('Misafirlerimiz ne diyor?',
@@ -440,14 +440,14 @@ class _ProductCard extends StatelessWidget {
                   children: [
                     product.imageUrl == null || product.imageUrl!.isEmpty
                         ? const ColoredBox(
-                            color: Color(0xFFFCF1F6),
+                            color: Color(0xFFF0E7F4),
                             child: Icon(Icons.icecream_rounded, color: Color(0xFFB85A91), size: 42),
                           )
                         : Image.network(
                             product.imageUrl!,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const ColoredBox(
-                              color: Color(0xFFFCF1F6),
+                              color: Color(0xFFF0E7F4),
                               child: Icon(Icons.icecream_rounded, color: Color(0xFFB85A91), size: 42),
                             ),
                           ),
@@ -721,7 +721,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             width: double.infinity,
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFCF1F6),
+                              color: const Color(0xFFF0E7F4),
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: widget.product.imageUrl == null || widget.product.imageUrl!.isEmpty
@@ -808,7 +808,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
-                  color: selected.isEmpty ? const Color(0xFFEEE7F2) : const Color(0xFFF7EAF1),
+                  color: selected.isEmpty ? const Color(0xFFE8E0EF) : const Color(0xFFEDE3F1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text('${selected.length}/${group.maxSelect}',
@@ -829,7 +829,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
             return Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Material(
-                color: checked ? const Color(0xFFF7EAF1) : const Color(0xFFFFFFFF),
+                color: checked ? const Color(0xFFEDE3F1) : const Color(0xFFFFFFFF),
                 borderRadius: BorderRadius.circular(13),
                 child: InkWell(
                   onTap: () => _toggle(group, choice),
