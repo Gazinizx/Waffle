@@ -123,7 +123,7 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
                         const SizedBox(width: 9),
                         const Expanded(
                           child: Text(
-                            'Siparişin yolda!',
+                            _headline(status),
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
@@ -188,6 +188,19 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
         );
       },
     );
+  }
+
+  String _headline(String status) {
+    switch (status) {
+      case 'accepted':
+        return 'Siparişin onaylandı!';
+      case 'preparing':
+        return 'Siparişin hazırlanıyor!';
+      case 'out_for_delivery':
+        return 'Siparişin yolda!';
+      default:
+        return 'Siparişin güncelleniyor!';
+    }
   }
 
   String _statusText(String status) {
