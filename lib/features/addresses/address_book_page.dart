@@ -53,7 +53,26 @@ class _AddressBookPageState extends State<AddressBookPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(address == null ? 'Yeni adres ekle' : 'Adresi düzenle'),
+          backgroundColor: const Color(0xFFFFFBFD),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+          contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
+          actionsPadding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+          title: Row(children: [
+            Container(width: 42, height: 42, decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF59345F), Color(0xFFB85A91)]),
+              borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.location_on_rounded, color: Colors.white, size: 22)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(address == null ? 'Yeni adres ekle' : 'Adresi düzenle',
+                style: const TextStyle(color: Color(0xFF241B28), fontSize: 19, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 2),
+              const Text('Teslimat bilgilerini eksiksiz doldur.',
+                style: TextStyle(color: Color(0xFF887B89), fontSize: 11, fontWeight: FontWeight.w500)),
+            ])),
+          ]),
           content: SizedBox(
             width: 460,
             child: Form(
@@ -225,7 +244,10 @@ class _AddressBookPageState extends State<AddressBookPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Adreslerim'),
+      backgroundColor: const Color(0xFFFFF9FC),
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      title: const Text('Adreslerim', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.4)), 
       actions: [
         IconButton(tooltip: 'Yenile', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
       ],
@@ -237,7 +259,9 @@ class _AddressBookPageState extends State<AddressBookPage> {
       icon: const Icon(Icons.add_location_alt_outlined),
       label: const Text('Adres ekle'),
     ),
-    body: FutureBuilder<List<Map<String, dynamic>>>(
+    body: Container(
+      color: const Color(0xFFFFF9FC),
+      child: FutureBuilder<List<Map<String, dynamic>>>(
       future: _addressesFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -310,10 +334,10 @@ class _AddressBookPageState extends State<AddressBookPage> {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: Colors.white, borderRadius: BorderRadius.circular(21),
+                  color: Colors.white, borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: address['is_default'] == true
                     ? const Color(0xFFB85A91) : const Color(0xFFE9DDE7)),
-                  boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 13, offset: Offset(0, 4))],
+                  boxShadow: const [BoxShadow(color: Color(0x1017131C), blurRadius: 20, offset: Offset(0, 7))],
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
@@ -370,6 +394,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
           ],
         );
       },
+    ),
     ),
   );
 }
