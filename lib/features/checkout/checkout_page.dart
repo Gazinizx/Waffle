@@ -246,7 +246,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
     if (_fulfillment == 'delivery' && zone == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Teslimat bölgesi seçmelisin.')),
+        const SnackBar(content: Text('Bu adres işletmenin mahalle ve kilometre sınırları içinde teslimata uygun değil. Başka bir adres seçebilirsin.')),
       );
       return;
     }
@@ -494,9 +494,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     if (_selectedAddress(data)!['latitude'] == null)
                       const Text('Bu adresin harita konumu eksik. Adreslerini düzenleyip konum seç.', style: TextStyle(color: Color(0xFFF05A5F), fontSize: 12)),
                     if (zone == null)
-                      const Text('Bu adres mahalle ve kilometre sınırına göre teslimat dışında.', style: TextStyle(color: Color(0xFFF05A5F), fontSize: 12)),
+                      const Text('Bu işletme seçili adrese teslimat yapamıyor. Başka bir adres seç veya konumunu güncelle.', style: TextStyle(color: Color(0xFFF05A5F), fontSize: 12)),
                     if (zone != null)
-                      Text('Tahmini teslimat: ${zone.estimatedDeliveryMinutes} dakika',
+                      Text('Bu adrese teslimat yapılabilir · Tahmini ${zone.estimatedDeliveryMinutes} dakika',
                           style: const TextStyle(color: Color(0xFF438B70), fontSize: 12, fontWeight: FontWeight.w700)),
                   ],
                   const SizedBox(height: 8),
@@ -670,10 +670,15 @@ class _DeliveryZone {
   final double radiusKm;
   final int estimatedDeliveryMinutes;
   String get key => '${city.trim().toLowerCase()}|${district.trim().toLowerCase()}';
-  bool allowsNeighborhood(String? value) =>
-      value != null &&
-      value.trim().isNotEmpty &&
-      neighborhoods.any((item) => item.toLowerCase().trim() == value.toLowerCase().trim());
+  bool allowsNeighborhood(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    // An empty neighborhood list means the business allows every
+    // neighborhood in this city/district; the radius remains enforced.
+    if (neighborhoods.isEmpty) return true;
+    return neighborhoods.any(
+      (item) => item.toLowerCase().trim() == value.toLowerCase().trim(),
+    );
+  }
 
   factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
         city: json['city'] as String,
