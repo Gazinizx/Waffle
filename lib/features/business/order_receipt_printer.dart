@@ -533,3 +533,4 @@ class _PrinterSelection {
 }
 
 // Android compileSdk 36 compatibility build trigger.
+// Rebuild after setting compileSdk 36 on all Android library subprojects.
