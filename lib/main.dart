@@ -18,6 +18,7 @@ import 'features/discover/active_promotions_section.dart';
 import 'features/auth/password_recovery_page.dart';
 import 'features/business/business_application_page.dart';
 import 'features/addresses/delivery_address_banner.dart';
+import 'features/orders/active_order_home_section.dart';
 
 final _appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -571,6 +572,7 @@ class DiscoverPage extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: DeliveryAddressBanner()),
+        const SliverToBoxAdapter(child: ActiveOrderHomeSection()),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
           sliver: SliverToBoxAdapter(
