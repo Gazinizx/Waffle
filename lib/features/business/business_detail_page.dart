@@ -308,20 +308,15 @@ class _StoreProductGrid extends StatelessWidget {
   final ValueChanged<_StoreProduct> onOpen;
 
   @override
-  Widget build(BuildContext context) => GridView.builder(
+  Widget build(BuildContext context) => ListView.separated(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     itemCount: products.length,
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 1,
-      crossAxisSpacing: 0,
-      mainAxisSpacing: 10,
-      childAspectRatio: 2.55,
-    ),
     itemBuilder: (context, index) => _ProductCard(
       product: products[index],
       onTap: () => onOpen(products[index]),
     ),
+    separatorBuilder: (_, __) => const SizedBox(height: 10),
   );
 }
 
