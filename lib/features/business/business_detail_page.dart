@@ -64,26 +64,26 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   @override
   Widget build(BuildContext context) {
     final business = widget.business;
+    const ink = Color(0xFF382319);
+    const muted = Color(0xFF8A7464);
+    const cream = Color(0xFFFFF8EF);
+    const caramel = Color(0xFFC77B3D);
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF9FC),
+      backgroundColor: cream,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFF9FC),
+        backgroundColor: cream,
+        foregroundColor: ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.4)), 
+        title: Text(business.name, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.4)),
         actions: [
           ValueListenableBuilder<List<CartLine>>(
             valueListenable: CartController.items,
             builder: (context, items, _) => IconButton(
               tooltip: 'Sepetim',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CartPage()),
-              ),
-              icon: Badge(
-                isLabelVisible: items.isNotEmpty,
-                label: Text(items.length.toString()),
-                child: const Icon(Icons.shopping_bag_outlined),
-              ),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartPage())),
+              icon: Badge(isLabelVisible: items.isNotEmpty, label: Text(items.length.toString()),
+                child: const Icon(Icons.shopping_bag_outlined)),
             ),
           ),
         ],
@@ -92,282 +92,190 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
         future: _storeFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(color: caramel));
           }
           if (snapshot.hasError) {
             return _StoreNotice(
               message: 'Menü yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
-              action: TextButton(
-                onPressed: () => setState(() => _storeFuture = _loadStore()),
-                child: const Text('Yeniden dene'),
-              ),
+              action: TextButton(onPressed: () => setState(() => _storeFuture = _loadStore()),
+                child: const Text('Yeniden dene')),
             );
           }
-
           final data = snapshot.data!;
           final reviewCount = data.rating?['rating_count'] ?? data.reviews.length;
+          final average = data.rating == null ? null : (data.rating!['average_rating'] as num).toDouble();
           return RefreshIndicator(
-            onRefresh: () async {
-              setState(() => _storeFuture = _loadStore());
-              await _storeFuture;
-            },
+            color: caramel,
+            onRefresh: () async { setState(() => _storeFuture = _loadStore()); await _storeFuture; },
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-                    child: Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: const Color(0xFFE9DDE7)),
-                        boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 24, offset: Offset(0, 9))],
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                        height: 224, width: double.infinity, clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
+                          color: const Color(0xFFEAD7C2),
+                          boxShadow: const [BoxShadow(color: Color(0x1C382319), blurRadius: 22, offset: Offset(0, 9))]),
+                        child: Stack(fit: StackFit.expand, children: [
+                          if (business.coverUrl?.isNotEmpty == true)
+                            Image.network(business.coverUrl!, fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const _StoreCoverFallback())
+                          else const _StoreCoverFallback(),
+                          const DecoratedBox(decoration: BoxDecoration(
+                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                              colors: [Color(0x08000000), Color(0xAA21150E)]))),
+                          Positioned(left: 18, right: 18, bottom: 18, child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(color: const Color(0xD9FFF8EF), borderRadius: BorderRadius.circular(30)),
+                                  child: const Text('WAFFLECIM · LEZZET DURAĞI',
+                                    style: TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
+                                const SizedBox(height: 9),
+                                Text(business.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 26, height: 1.05,
+                                    fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 10)])),
+                              ])),
+                              if (business.logoUrl?.isNotEmpty == true)
+                                Container(width: 62, height: 62, margin: const EdgeInsets.only(left: 10),
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(color: Colors.white, width: 2)),
+                                  child: Image.network(business.logoUrl!, fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: ink))),
+                            ],
+                          )),
+                        ]),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 202,
-                            width: double.infinity,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (business.coverUrl?.isNotEmpty == true)
-                                  Image.network(business.coverUrl!, fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const _StoreCoverFallback())
-                                else
-                                  const _StoreCoverFallback(),
-                                const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [Color(0x08000000), Color(0x99000000)],
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 14,
-                                  right: 14,
-                                  child: Material(
-                                    color: Colors.white.withValues(alpha: .96),
-                                    borderRadius: BorderRadius.circular(30),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                        const Icon(Icons.star_rounded, color: Color(0xFFD9AD65), size: 17),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          data.rating == null ? 'Yeni işletme' : (data.rating!['average_rating'] as num).toStringAsFixed(1),
-                                          style: const TextStyle(color: Color(0xFF59345F), fontSize: 11, fontWeight: FontWeight.w900),
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Container(width: 1, height: 13, color: Color(0xFFE9DDE7)),
-                                        const SizedBox(width: 5),
-                                        Text('$reviewCount yorum', style: const TextStyle(color: Color(0xFF766A78), fontSize: 10, fontWeight: FontWeight.w700)),
-                                      ]),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 16, right: 16, bottom: 14,
-                                  child: Row(children: [
-                                    Expanded(child: Text(business.name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 23, height: 1.1,
-                                        fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]))),
-                                    if (business.deliveryEnabled)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                        decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(30)),
-                                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                          Icon(Icons.delivery_dining_rounded, color: Color(0xFFB85A91), size: 16),
-                                          SizedBox(width: 4),
-                                          Text('Paket servis', style: TextStyle(color: Color(0xFF59345F), fontSize: 10, fontWeight: FontWeight.w900)),
-                                        ]),
-                                      ),
-                                  ]),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Row(children: [
-                                Container(
-                                  width: 64, height: 64, clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(color: const Color(0xFFFCF1F6),
-                                    borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFFE9DDE7))),
-                                  child: business.logoUrl?.isNotEmpty == true
-                                    ? Image.network(business.logoUrl!, fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 29))
-                                    : const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 29),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(business.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Color(0xFF17131C), fontSize: 17, fontWeight: FontWeight.w900)),
-                                  const SizedBox(height: 5),
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(10),
-                                    onTap: () => Navigator.of(context).push(
-                                      MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: business.id)),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(mainAxisSize: MainAxisSize.min, children: [
-                                            const Icon(Icons.star_rounded, color: Color(0xFFD9AD65), size: 18),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              data.rating == null ? 'Yeni' : (data.rating!['average_rating'] as num).toStringAsFixed(1),
-                                              style: const TextStyle(color: Color(0xFF17131C), fontSize: 13, fontWeight: FontWeight.w900),
-                                            ),
-                                            const SizedBox(width: 5),
-                                            const Icon(Icons.chevron_right_rounded, color: Color(0xFF766A78), size: 16),
-                                          ]),
-                                          Text(
-                                            '${reviewCount} yorum · Tüm yorumları gör',
-                                            style: const TextStyle(color: Color(0xFF766A78), fontSize: 10, fontWeight: FontWeight.w600),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ])),
-                              ]),
-                              if (business.description?.isNotEmpty == true) ...[
-                                const SizedBox(height: 13),
-                                Text(business.description!, style: const TextStyle(color: Color(0xFF766A78), height: 1.45, fontSize: 12)),
-                              ],
-                              const SizedBox(height: 14),
-                              Wrap(spacing: 7, runSpacing: 7, children: [
-                                if (business.deliveryEnabled) const _ServiceChip(label: 'Adrese teslim'),
-                                _ServiceChip(label: 'Hazırlık ${business.estimatedPrepMinutes} dk'),
-                                if (business.district?.isNotEmpty == true) _ServiceChip(label: business.district!),
-                              ]),
+                      const SizedBox(height: 14),
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => BusinessReviewsPage(businessId: business.id))),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: const Color(0xFFEDE0D2))),
+                            child: Row(children: [
+                              Container(width: 48, height: 48, decoration: BoxDecoration(
+                                color: const Color(0xFFFFF1D9), borderRadius: BorderRadius.circular(15)),
+                                child: const Icon(Icons.star_rounded, color: caramel, size: 29)),
+                              const SizedBox(width: 12),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(average == null ? 'Yeni işletme' : average.toStringAsFixed(1),
+                                  style: const TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900)),
+                                Text('$reviewCount müşteri değerlendirmesi',
+                                  style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w600)),
+                              ])),
+                              const Text('Yorumları gör', style: TextStyle(color: caramel, fontSize: 11, fontWeight: FontWeight.w900)),
+                              const SizedBox(width: 3),
+                              const Icon(Icons.arrow_forward_ios_rounded, color: caramel, size: 13),
                             ]),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (business.description?.isNotEmpty == true) ...[
+                        const SizedBox(height: 16),
+                        Text(business.description!, style: const TextStyle(color: muted, height: 1.5, fontSize: 13)),
+                      ],
+                      const SizedBox(height: 15),
+                      Row(children: [
+                        if (business.deliveryEnabled)
+                          const _PremiumInfoPill(icon: Icons.delivery_dining_rounded, label: 'Paket servis'),
+                        const SizedBox(width: 7),
+                        _PremiumInfoPill(icon: Icons.timer_outlined, label: '${business.estimatedPrepMinutes} dk hazırlık'),
+                        if (business.district?.isNotEmpty == true) ...[
+                          const SizedBox(width: 7),
+                          Flexible(child: _PremiumInfoPill(icon: Icons.location_on_outlined, label: business.district!)),
+                        ],
+                      ]),
+                    ]),
                   ),
                 ),
                 if (data.reviews.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+                      child: Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(color: const Color(0xFFFFF1DD), borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFF0DFC5))),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
-                            const Expanded(child: Text('Müşteri yorumları', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF17131C)))),
-                            Text('$reviewCount değerlendirme', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF766A78))),
+                            const Expanded(child: Text('Misafirlerimiz ne diyor?',
+                              style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900))),
+                            TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => BusinessReviewsPage(businessId: business.id))),
+                              child: const Text('Tümü')),
                           ]),
-                          const SizedBox(height: 9),
-                          ...data.reviews.map((review) {
-                            final rating = (review['rating'] as num).toInt();
-                            final comment = (review['comment'] as String? ?? '').trim();
-                            final date = DateTime.tryParse(review['created_at'] as String)?.toLocal();
-                            final dateLabel = date == null ? '' : '${date.day}.${date.month}.${date.year}';
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(15),
-                              decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFFEDE2EA)), boxShadow: const [BoxShadow(color: Color(0x0A17131C), blurRadius: 12, offset: Offset(0, 3))]),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Row(children: [
-                                  const CircleAvatar(radius: 15, backgroundColor: Color(0xFFFCF1F6), child: Icon(Icons.person_rounded, size: 17, color: Color(0xFFB85A91))),
-                                  const SizedBox(width: 8),
-                                  const Expanded(child: Text('Müşteri', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF17131C)))),
-                                  Text(dateLabel, style: const TextStyle(fontSize: 10, color: Color(0xFF766A78))),
-                                ]),
-                                const SizedBox(height: 5),
-                                Row(children: List.generate(5, (i) => Icon(i < rating ? Icons.star_rounded : Icons.star_outline_rounded, size: 15, color: const Color(0xFFD9AD65)))),
-                                if (comment.isNotEmpty) ...[
-                                  const SizedBox(height: 7),
-                                  Text(comment, style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF59345F))),
-                                ],
-                              ]),
-                            );
-                          }),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: business.id)),
-                              ),
-                              icon: const Icon(Icons.rate_review_outlined, size: 17),
-                              label: const Text('Tüm yorumları gör'),
-                            ),
-                          ),
-                        ],
+                          Row(children: List.generate(5, (i) => Icon(
+                            i < ((data.reviews.first['rating'] as num).round()) ? Icons.star_rounded : Icons.star_outline_rounded,
+                            color: caramel, size: 17))),
+                          if ((data.reviews.first['comment'] as String? ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 7),
+                            Text('“${(data.reviews.first['comment'] as String).trim()}”',
+                              maxLines: 3, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: ink, fontSize: 12, height: 1.4, fontWeight: FontWeight.w600)),
+                          ],
+                        ]),
                       ),
                     ),
                   ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('BUGÜN NE YESEN?', style: TextStyle(color: caramel, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                        SizedBox(height: 3),
+                        Text('Menüyü keşfet', style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: -.6)),
+                      ])),
+                      Text('${data.products.length} lezzet', style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+                ),
                 if (data.products.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(18, 12, 18, 24),
-                      child: _StoreNotice(message: 'Bu işletmede henüz yayında ürün yok.'),
-                    ),
-                  )
+                  const SliverToBoxAdapter(child: Padding(
+                    padding: EdgeInsets.fromLTRB(18, 12, 18, 24),
+                    child: _StoreNotice(message: 'Bu işletmede henüz yayında ürün yok.')))
                 else if (data.categories.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                      child: _StoreProductGrid(products: data.products, onOpen: _openProduct),
-                    ),
-                  )
+                  SliverToBoxAdapter(child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                    child: _StoreProductGrid(products: data.products, onOpen: _openProduct)))
                 else ...[
                   ...data.categories.map((category) {
-                    final categoryProducts = data.products
-                        .where((product) => product.categoryId == category.id)
-                        .toList();
-                    if (categoryProducts.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
-                    return SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(child: Text(
-                                  category.name,
-                                  style: const TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900),
-                                )),
-                                Text('${categoryProducts.length} ürün', style: const TextStyle(color: Color(0xFF766A78), fontSize: 10)),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _StoreProductGrid(products: categoryProducts, onOpen: _openProduct),
-                          ],
-                        ),
-                      ),
-                    );
+                    final items = data.products.where((p) => p.categoryId == category.id).toList();
+                    if (items.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    return SliverToBoxAdapter(child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 5),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: Text(category.name, style: const TextStyle(
+                            color: ink, fontSize: 17, fontWeight: FontWeight.w900))),
+                          Text('${items.length} ürün', style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w700)),
+                        ]),
+                        const SizedBox(height: 9),
+                        _StoreProductGrid(products: items, onOpen: _openProduct),
+                      ]),
+                    ));
                   }),
-                  if (data.products.any((product) => product.categoryId == null))
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Diğer lezzetler', style: TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900)),
-                            const SizedBox(height: 10),
-                            _StoreProductGrid(
-                              products: data.products.where((product) => product.categoryId == null).toList(),
-                              onOpen: _openProduct,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  if (data.products.any((p) => p.categoryId == null))
+                    SliverToBoxAdapter(child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Diğer lezzetler', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 9),
+                        _StoreProductGrid(products: data.products.where((p) => p.categoryId == null).toList(), onOpen: _openProduct),
+                      ]),
+                    )),
                 ],
+                const SliverToBoxAdapter(child: SizedBox(height: 28)),
               ],
             ),
           );
@@ -487,6 +395,22 @@ class _StoreProduct {
         imageUrl: json['image_url'] as String?,
         categoryId: json['category_id'] as String?,
       );
+}
+
+class _PremiumInfoPill extends StatelessWidget {
+  const _PremiumInfoPill({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(color: const Color(0xFFF3E7D8), borderRadius: BorderRadius.circular(30)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 14, color: const Color(0xFF9B5D2E)),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(color: Color(0xFF65432E), fontSize: 10, fontWeight: FontWeight.w800)),
+    ]),
+  );
 }
 
 class _ServiceChip extends StatelessWidget {
