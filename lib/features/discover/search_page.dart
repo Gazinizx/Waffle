@@ -177,13 +177,13 @@ class _SearchPageState extends State<SearchPage> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(19),
-              border: Border.all(color: const Color(0xFFF1DFD5)),
-              boxShadow: const [BoxShadow(color: Color(0x0D8D5A45), blurRadius: 14, offset: Offset(0, 4))],
+              border: Border.all(color: const Color(0xFFF3DCEB)),
+              boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 14, offset: Offset(0, 4))],
             ),
             child: Row(children: [
               const Padding(
                 padding: EdgeInsets.only(left: 10, right: 7),
-                child: Icon(Icons.search_rounded, color: Color(0xFFF05A5F), size: 23),
+                child: Icon(Icons.search_rounded, color: Color(0xFFE6007E), size: 23),
               ),
               Expanded(
                 child: TextField(
@@ -202,7 +202,7 @@ class _SearchPageState extends State<SearchPage> {
               FilledButton(
                 onPressed: _search,
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFF05A5F),
+                  backgroundColor: const Color(0xFFE6007E),
                   foregroundColor: Colors.white,
                   minimumSize: const Size(48, 46),
                   padding: EdgeInsets.zero,
@@ -218,9 +218,9 @@ class _SearchPageState extends State<SearchPage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Row(children: [
-                Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFB547), size: 17),
+                Icon(Icons.auto_awesome_rounded, color: Color(0xFFF5C451), size: 17),
                 SizedBox(width: 6),
-                Text('Popüler aramalar', style: TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 13)),
+                Text('Popüler aramalar', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 13)),
               ]),
               const SizedBox(height: 9),
               Wrap(
@@ -228,10 +228,10 @@ class _SearchPageState extends State<SearchPage> {
                 runSpacing: 7,
                 children: ['Waffle', 'Dondurma', 'Ekler', 'Çikolata', 'Pancake', 'Brownie']
                     .map((item) => ActionChip(
-                      avatar: const Icon(Icons.search_rounded, size: 15, color: Color(0xFFF05A5F)),
+                      avatar: const Icon(Icons.search_rounded, size: 15, color: Color(0xFFE6007E)),
                       label: Text(item),
-                      backgroundColor: const Color(0xFFFFEDE2),
-                      side: const BorderSide(color: Color(0xFFF1DFD5)),
+                      backgroundColor: const Color(0xFFFFF1F8),
+                      side: const BorderSide(color: Color(0xFFF3DCEB)),
                       onPressed: () {
                         _query.text = item;
                         _search();
@@ -250,19 +250,19 @@ class _SearchPageState extends State<SearchPage> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFFEDE2), Color(0xFFFFFFFF)],
+                          colors: [Color(0xFFFFF1F8), Color(0xFFFFFFFF)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        border: Border.all(color: const Color(0xFFF1DFD5)),
+                        border: Border.all(color: const Color(0xFFF3DCEB)),
                       ),
                       child: const Row(children: [
-                        Icon(Icons.local_fire_department_rounded, color: Color(0xFFF05A5F), size: 34),
+                        Icon(Icons.local_fire_department_rounded, color: Color(0xFFE6007E), size: 34),
                         SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Tatlı keşfi burada başlar', style: TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 15)),
+                          Text('Tatlı keşfi burada başlar', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 15)),
                           SizedBox(height: 4),
-                          Text('Aradığın lezzeti yaz; sana teslimat yapabilen işletmeleri bulalım.', style: TextStyle(color: Color(0xFF766F7E), fontSize: 11, height: 1.4)),
+                          Text('Aradığın lezzeti yaz; sana teslimat yapabilen işletmeleri bulalım.', style: TextStyle(color: Color(0xFF786B80), fontSize: 11, height: 1.4)),
                         ])),
                       ]),
                     ),
@@ -276,7 +276,7 @@ class _SearchPageState extends State<SearchPage> {
                     }
                     if (snapshot.hasError) {
                       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.wifi_off_rounded, color: Color(0xFFF05A5F), size: 38),
+                        const Icon(Icons.wifi_off_rounded, color: Color(0xFFE6007E), size: 38),
                         const SizedBox(height: 8),
                         const Text('Arama şu anda tamamlanamadı.'),
                         TextButton(onPressed: _search, child: const Text('Yeniden dene')),
@@ -287,12 +287,12 @@ class _SearchPageState extends State<SearchPage> {
                       return Center(child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.search_off_rounded, color: Color(0xFFFFB547), size: 52),
+                          const Icon(Icons.search_off_rounded, color: Color(0xFFF5C451), size: 52),
                           const SizedBox(height: 12),
-                          const Text('Bu lezzeti bulamadık', style: TextStyle(color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900)),
+                          const Text('Bu lezzeti bulamadık', style: TextStyle(color: Color(0xFF17131C), fontSize: 17, fontWeight: FontWeight.w900)),
                           const SizedBox(height: 5),
                           const Text('Farklı bir kelime deneyebilir veya başka bir kategori seçebilirsin.',
-                            textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF766F7E), fontSize: 12)),
+                            textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF786B80), fontSize: 12)),
                         ]),
                       ));
                     }
@@ -305,7 +305,7 @@ class _SearchPageState extends State<SearchPage> {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 3),
                             child: Text('${businesses.length} işletme bulundu',
-                              style: const TextStyle(color: Color(0xFF766F7E), fontSize: 12, fontWeight: FontWeight.w700)),
+                              style: const TextStyle(color: Color(0xFF786B80), fontSize: 12, fontWeight: FontWeight.w700)),
                           );
                         }
                         final business = businesses[index - 1];
@@ -323,49 +323,49 @@ class _SearchPageState extends State<SearchPage> {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFFF1DFD5)),
-                                boxShadow: const [BoxShadow(color: Color(0x0A8D5A45), blurRadius: 12, offset: Offset(0, 4))],
+                                border: Border.all(color: const Color(0xFFF3DCEB)),
+                                boxShadow: const [BoxShadow(color: Color(0x1017131C), blurRadius: 12, offset: Offset(0, 4))],
                               ),
                               child: Row(children: [
                                 Container(
                                   width: 76, height: 76, clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(15)),
+                                  decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(15)),
                                   child: business.logoUrl?.isNotEmpty == true
                                     ? Image.network(business.logoUrl!, fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFF05A5F), size: 30))
-                                    : const Icon(Icons.storefront_rounded, color: Color(0xFFF05A5F), size: 30),
+                                        errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFE6007E), size: 30))
+                                    : const Icon(Icons.storefront_rounded, color: Color(0xFFE6007E), size: 30),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(business.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Color(0xFF25213A), fontSize: 14, fontWeight: FontWeight.w900)),
+                                    style: const TextStyle(color: Color(0xFF17131C), fontSize: 14, fontWeight: FontWeight.w900)),
                                   if (location.isNotEmpty) ...[
                                     const SizedBox(height: 4),
                                     Row(children: [
-                                      const Icon(Icons.location_on_outlined, color: Color(0xFFA99AA7), size: 14),
+                                      const Icon(Icons.location_on_outlined, color: Color(0xFF9B8CA3), size: 14),
                                       const SizedBox(width: 3),
                                       Expanded(child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10))),
+                                        style: const TextStyle(color: Color(0xFF786B80), fontSize: 10))),
                                     ]),
                                   ],
                                   const SizedBox(height: 7),
                                   Wrap(spacing: 10, runSpacing: 5, children: [
                                     if (business.averageRating > 0)
                                       Row(mainAxisSize: MainAxisSize.min, children: [
-                                        const Icon(Icons.star_rounded, color: Color(0xFFFFB547), size: 15),
+                                        const Icon(Icons.star_rounded, color: Color(0xFFF5C451), size: 15),
                                         const SizedBox(width: 3),
                                         Text(business.averageRating.toStringAsFixed(1),
-                                          style: const TextStyle(color: Color(0xFF25213A), fontSize: 10, fontWeight: FontWeight.w900)),
-                                        Text(' (${business.ratingCount})', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
+                                          style: const TextStyle(color: Color(0xFF17131C), fontSize: 10, fontWeight: FontWeight.w900)),
+                                        Text(' (${business.ratingCount})', style: const TextStyle(color: Color(0xFF786B80), fontSize: 10)),
                                       ]),
                                     Row(mainAxisSize: MainAxisSize.min, children: [
-                                      const Icon(Icons.schedule_rounded, color: Color(0xFFD94C68), size: 14),
+                                      const Icon(Icons.schedule_rounded, color: Color(0xFFE6007E), size: 14),
                                       const SizedBox(width: 3),
-                                      Text('${business.estimatedPrepMinutes} dk', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
+                                      Text('${business.estimatedPrepMinutes} dk', style: const TextStyle(color: Color(0xFF786B80), fontSize: 10)),
                                     ]),
                                   ]),
                                 ])),
-                                const Icon(Icons.chevron_right_rounded, color: Color(0xFFF05A5F), size: 23),
+                                const Icon(Icons.chevron_right_rounded, color: Color(0xFFE6007E), size: 23),
                               ]),
                             ),
                           ),

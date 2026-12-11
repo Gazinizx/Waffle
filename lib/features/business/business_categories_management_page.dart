@@ -161,14 +161,14 @@ class _BusinessCategoriesManagementPageState extends State<BusinessCategoriesMan
             Container(
               padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFFFEDE2), Color(0xFFFFFFFF)]),
+                gradient: const LinearGradient(colors: [Color(0xFFFFF1F8), Color(0xFFFFFFFF)]),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFF1DFD5)),
+                border: Border.all(color: const Color(0xFFF3DCEB)),
               ),
               child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Vitrinini kendin oluştur', style: TextStyle(color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900)),
+                Text('Vitrinini kendin oluştur', style: TextStyle(color: Color(0xFF17131C), fontSize: 17, fontWeight: FontWeight.w900)),
                 SizedBox(height: 5),
-                Text('Bölüm ekle, ürünlerini bu bölümlere bağla ve mağazanda görünme sırasını belirle.', style: TextStyle(color: Color(0xFF766F7E), fontSize: 12, height: 1.4)),
+                Text('Bölüm ekle, ürünlerini bu bölümlere bağla ve mağazanda görünme sırasını belirle.', style: TextStyle(color: Color(0xFF786B80), fontSize: 12, height: 1.4)),
               ]),
             ),
             const SizedBox(height: 18),
@@ -188,7 +188,7 @@ class _BusinessCategoriesManagementPageState extends State<BusinessCategoriesMan
             const SizedBox(height: 22),
             Row(children: [
               const Expanded(child: Text('Mağaza bölümleri', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900))),
-              Text('${categories.length} bölüm', style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
+              Text('${categories.length} bölüm', style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
             ]),
             const SizedBox(height: 9),
             if (categories.isEmpty)
@@ -206,8 +206,8 @@ class _BusinessCategoriesManagementPageState extends State<BusinessCategoriesMan
                   child: ListTile(
                     leading: Container(
                       width: 42, height: 42,
-                      decoration: BoxDecoration(color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(13)),
-                      child: const Icon(Icons.grid_view_rounded, color: Color(0xFFD94C68)),
+                      decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(13)),
+                      child: const Icon(Icons.grid_view_rounded, color: Color(0xFFE6007E)),
                     ),
                     title: Text(category['name'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
                     subtitle: Text(active ? 'Mağaza vitrininizde yayında' : 'Şimdilik gizli', style: const TextStyle(fontSize: 11)),

@@ -134,7 +134,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF3A2947), Color(0xFFD94C68), Color(0xFFF08B83)],
+                              colors: [Color(0xFF21172B), Color(0xFFE6007E), Color(0xFFFF5CAD)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -149,7 +149,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('TATLI LİSTEN', style: TextStyle(
-                                      color: Color(0xFFFFD8A8), fontSize: 10,
+                                      color: Color(0xFFFFE5F1), fontSize: 10,
                                       letterSpacing: 1.4, fontWeight: FontWeight.w900,
                                     )),
                                     SizedBox(height: 7),
@@ -158,7 +158,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                         height: 1.15, fontWeight: FontWeight.w900)),
                                     SizedBox(height: 7),
                                     Text('Favorilerini keşfet ve yeniden sipariş ver.',
-                                      style: TextStyle(color: Color(0xFFFFE9E6), fontSize: 11)),
+                                      style: TextStyle(color: Color(0xFFFFE5F1), fontSize: 11)),
                                   ],
                                 ),
                               ),
@@ -182,12 +182,12 @@ class _FavoritesPageState extends State<FavoritesPage> {
                         child: Row(
                           children: [
                             const Expanded(child: Text('Kaydettiğin lezzetler',
-                              style: TextStyle(color: Color(0xFF25213A), fontSize: 17, fontWeight: FontWeight.w900))),
+                              style: TextStyle(color: Color(0xFF17131C), fontSize: 17, fontWeight: FontWeight.w900))),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                              decoration: BoxDecoration(color: const Color(0xFFFFE8E6), borderRadius: BorderRadius.circular(20)),
+                              decoration: BoxDecoration(color: const Color(0xFFFFE5F1), borderRadius: BorderRadius.circular(20)),
                               child: Text('${products.length} ürün', style: const TextStyle(
-                                color: Color(0xFFD94C68), fontSize: 11, fontWeight: FontWeight.w800)),
+                                color: Color(0xFFE6007E), fontSize: 11, fontWeight: FontWeight.w800)),
                             ),
                           ],
                         ),
@@ -209,7 +209,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(21),
-                                border: Border.all(color: const Color(0xFFF1DFD5)),
+                                border: Border.all(color: const Color(0xFFF3DCEB)),
                                 boxShadow: const [BoxShadow(color: Color(0x0D3A2947), blurRadius: 13, offset: Offset(0, 4))],
                               ),
                               clipBehavior: Clip.antiAlias,
@@ -219,18 +219,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                   Expanded(
                                     child: Stack(fit: StackFit.expand, children: [
                                       image == null || image.isEmpty
-                                        ? const ColoredBox(color: Color(0xFFFFEDE2),
-                                            child: Icon(Icons.icecream_rounded, color: Color(0xFFD94C68), size: 42))
+                                        ? const ColoredBox(color: Color(0xFFFFF1F8),
+                                            child: Icon(Icons.icecream_rounded, color: Color(0xFFE6007E), size: 42))
                                         : Image.network(image, fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFFFEDE2),
-                                              child: Icon(Icons.icecream_rounded, color: Color(0xFFD94C68), size: 42))),
+                                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFFFF1F8),
+                                              child: Icon(Icons.icecream_rounded, color: Color(0xFFE6007E), size: 42))),
                                       Positioned(top: 8, right: 8, child: Material(
                                         color: Colors.white.withValues(alpha: .94),
                                         shape: const CircleBorder(),
                                         child: IconButton(
                                           visualDensity: VisualDensity.compact,
                                           onPressed: () => _remove(item['id'] as String),
-                                          icon: const Icon(Icons.favorite_rounded, color: Color(0xFFD94C68), size: 20),
+                                          icon: const Icon(Icons.favorite_rounded, color: Color(0xFFE6007E), size: 20),
                                         ),
                                       )),
                                       Positioned(left: 9, bottom: 9, child: Container(
@@ -244,15 +244,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                     padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                       Text(item['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 13)),
+                                        style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 13)),
                                       const SizedBox(height: 3),
                                       Text(businessData?['name'] as String? ?? 'Wafflecım işletmesi',
                                         maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Color(0xFF8B8290), fontSize: 10)),
+                                        style: const TextStyle(color: Color(0xFF786B80), fontSize: 10)),
                                       const SizedBox(height: 8),
                                       Row(children: [
                                         Expanded(child: Text('₺${(item['price'] as num).toStringAsFixed(0)}',
-                                          style: const TextStyle(color: Color(0xFFD94C68), fontWeight: FontWeight.w900, fontSize: 16))),
+                                          style: const TextStyle(color: Color(0xFFE6007E), fontWeight: FontWeight.w900, fontSize: 16))),
                                         if (businessData != null)
                                           IconButton(
                                             visualDensity: VisualDensity.compact,
@@ -263,7 +263,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                                               Navigator.of(context).push(MaterialPageRoute(
                                                 builder: (_) => BusinessDetailPage(business: business)));
                                             },
-                                            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFD94C68), size: 19),
+                                            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFE6007E), size: 19),
                                           ),
                                       ]),
                                     ]),
@@ -302,18 +302,18 @@ class _FavoritesMessage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: const Color(0xFFF05A5F), size: 56),
+              Icon(icon, color: const Color(0xFFE6007E), size: 56),
               const SizedBox(height: 16),
               Text(title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Color(0xFF25213A),
+                      color: Color(0xFF17131C),
                       fontWeight: FontWeight.w900,
                       fontSize: 18)),
               const SizedBox(height: 8),
               Text(message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF766F7E), height: 1.4)),
+                  style: const TextStyle(color: Color(0xFF786B80), height: 1.4)),
             ],
           ),
         ),

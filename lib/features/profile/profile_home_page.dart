@@ -243,21 +243,21 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: const Color(0xFFF1DFD5)),
+              border: Border.all(color: const Color(0xFFF3DCEB)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 76, height: 76,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFFFFB547), Color(0xFFF05A5F)]),
+                  gradient: const LinearGradient(colors: [Color(0xFFF5C451), Color(0xFFE6007E)]),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: const Icon(Icons.person_rounded, color: Colors.white, size: 40)),
               const SizedBox(height: 15),
               const Text('Wafflecım’a hoş geldin', style: TextStyle(
-                color: Color(0xFF25213A), fontSize: 21, fontWeight: FontWeight.w900)),
+                color: Color(0xFF17131C), fontSize: 21, fontWeight: FontWeight.w900)),
               const SizedBox(height: 7),
               const Text('Hesabına giriş yap, siparişlerini ve adreslerini tek yerden yönet.',
-                textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF766F7E), height: 1.45)),
+                textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF786B80), height: 1.45)),
               const SizedBox(height: 18),
               SizedBox(width: double.infinity, child: FilledButton(
                 onPressed: _openAuth, child: const Text('Giriş yap / Kayıt ol'))),
@@ -275,7 +275,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
             gradient: const LinearGradient(
-              colors: [Color(0xFFD94C68), Color(0xFFF05A5F)],
+              colors: [Color(0xFFE6007E), Color(0xFFE6007E)],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
             boxShadow: const [BoxShadow(color: Color(0x228D5A45), blurRadius: 18, offset: Offset(0, 7))],
@@ -285,24 +285,24 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
               Container(
                 width: 68, height: 68, clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFEDE2),
+                  color: const Color(0xFFFFF1F8),
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: Colors.white.withValues(alpha: .55), width: 2),
                 ),
                 child: avatarUrl == null || avatarUrl.isEmpty
-                  ? const Icon(Icons.person_rounded, color: Color(0xFFF05A5F), size: 36)
+                  ? const Icon(Icons.person_rounded, color: Color(0xFFE6007E), size: 36)
                   : Image.network(avatarUrl, fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: Color(0xFFF05A5F), size: 36)),
+                      errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: Color(0xFFE6007E), size: 36)),
               ),
               const SizedBox(width: 13),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('HESABIM', style: TextStyle(color: Color(0xFFF2E5EE), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                const Text('HESABIM', style: TextStyle(color: Color(0xFFEBD7F6), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
                 Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
                 Text(user.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFFF2E5EE), fontSize: 11)),
+                  style: const TextStyle(color: Color(0xFFEBD7F6), fontSize: 11)),
               ])),
             ]),
             const SizedBox(height: 15),
@@ -405,13 +405,13 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
         const SizedBox(height: 13),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(18)),
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.storefront_rounded, color: Color(0xFFF05A5F), size: 25),
-            title: const Text('İşletmeni Wafflecım’a ekle', style: TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900)),
-            subtitle: const Text('İşletme başvurusu oluştur', style: TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
-            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFF05A5F)),
+            leading: const Icon(Icons.storefront_rounded, color: Color(0xFFE6007E), size: 25),
+            title: const Text('İşletmeni Wafflecım’a ekle', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900)),
+            subtitle: const Text('İşletme başvurusu oluştur', style: TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFE6007E)),
             onTap: _openBusinessApplication,
           ),
         ),
@@ -421,8 +421,8 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           icon: const Icon(Icons.logout_rounded),
           label: const Text('Güvenli çıkış yap'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFF05A5F),
-            side: const BorderSide(color: Color(0xFFF1DFD5)),
+            foregroundColor: const Color(0xFFE6007E),
+            side: const BorderSide(color: Color(0xFFF3DCEB)),
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
@@ -439,9 +439,9 @@ class _ProfileSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: const TextStyle(color: Color(0xFFF05A5F), fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+    Text(title, style: const TextStyle(color: Color(0xFFE6007E), fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
     const SizedBox(height: 3),
-    Text(subtitle, style: const TextStyle(color: Color(0xFF766F7E), fontSize: 11)),
+    Text(subtitle, style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
   ]);
 }
 
@@ -471,23 +471,23 @@ class _ProfileMenuTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: const Color(0xFFF1DFD5)),
+            border: Border.all(color: const Color(0xFFF3DCEB)),
           ),
           child: Row(children: [
             Container(
               width: 42, height: 42,
-              decoration: BoxDecoration(color: const Color(0xFFFFEDE2), borderRadius: BorderRadius.circular(13)),
-              child: Icon(icon, color: const Color(0xFFF05A5F), size: 21),
+              decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon, color: const Color(0xFFE6007E), size: 21),
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w800, fontSize: 13)),
+              Text(title, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w800, fontSize: 13)),
               if (subtitle != null) ...[
                 const SizedBox(height: 3),
-                Text(subtitle!, style: const TextStyle(color: Color(0xFF766F7E), fontSize: 10)),
+                Text(subtitle!, style: const TextStyle(color: Color(0xFF786B80), fontSize: 10)),
               ],
             ])),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFFA99AA7), size: 21),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF9B8CA3), size: 21),
           ]),
         ),
       ),

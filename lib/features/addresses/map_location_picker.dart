@@ -86,7 +86,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
     final height = MediaQuery.sizeOf(context).height;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-      backgroundColor: const Color(0xFFFFF8F0),
+      backgroundColor: const Color(0xFFFFF7FC),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       child: SizedBox(
@@ -98,7 +98,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
               padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF3A2947), Color(0xFFD94C68)],
+                  colors: [Color(0xFF21172B), Color(0xFFE6007E)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -119,7 +119,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                   children: [
                     Text('Teslimat noktanı seç', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
                     SizedBox(height: 3),
-                    Text('Haritayı kaydır, pini tam kapının önüne getir.', style: TextStyle(color: Color(0xFFF7E7ED), fontSize: 10)),
+                    Text('Haritayı kaydır, pini tam kapının önüne getir.', style: TextStyle(color: Color(0xFFEBD7F6), fontSize: 10)),
                   ],
                 )),
                 IconButton(
@@ -132,11 +132,11 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 12, 15, 10),
               child: Row(children: [
-                const Icon(Icons.touch_app_rounded, color: Color(0xFFD94C68), size: 18),
+                const Icon(Icons.touch_app_rounded, color: Color(0xFFE6007E), size: 18),
                 const SizedBox(width: 7),
                 const Expanded(child: Text(
                   'Haritayı sürükleyerek veya yakınlaştırarak teslimat yerini hassaslaştır.',
-                  style: TextStyle(color: Color(0xFF51485A), fontSize: 10, height: 1.35),
+                  style: TextStyle(color: Color(0xFF33283A), fontSize: 10, height: 1.35),
                 )),
                 TextButton.icon(
                   onPressed: _locating ? null : _useCurrentLocation,
@@ -186,7 +186,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                         child: Center(
                           child: Padding(
                             padding: EdgeInsets.only(bottom: 34),
-                            child: Icon(Icons.location_pin, color: Color(0xFFD94C68), size: 52),
+                            child: Icon(Icons.location_pin, color: Color(0xFFE6007E), size: 52),
                           ),
                         ),
                       ),
@@ -209,9 +209,9 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(Icons.place_rounded, color: Color(0xFFD94C68), size: 14),
+                            Icon(Icons.place_rounded, color: Color(0xFFE6007E), size: 14),
                             SizedBox(width: 5),
-                            Text('Teslimat noktası', style: TextStyle(color: Color(0xFF3A2947), fontSize: 10, fontWeight: FontWeight.w800)),
+                            Text('Teslimat noktası', style: TextStyle(color: Color(0xFF21172B), fontSize: 10, fontWeight: FontWeight.w800)),
                           ]),
                         ),
                       ),
@@ -227,17 +227,17 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFEDE2),
+                    color: const Color(0xFFFFF1F8),
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.gps_fixed_rounded, color: Color(0xFFD94C68), size: 17),
+                    const Icon(Icons.gps_fixed_rounded, color: Color(0xFFE6007E), size: 17),
                     const SizedBox(width: 8),
                     Expanded(child: Text(
                       '${_point.latitude.toStringAsFixed(6)}, ${_point.longitude.toStringAsFixed(6)}',
-                      style: const TextStyle(color: Color(0xFF3A2947), fontSize: 11, fontWeight: FontWeight.w800),
+                      style: const TextStyle(color: Color(0xFF21172B), fontSize: 11, fontWeight: FontWeight.w800),
                     )),
-                    const Text('Seçilen koordinat', style: TextStyle(color: Color(0xFF766F7E), fontSize: 9)),
+                    const Text('Seçilen koordinat', style: TextStyle(color: Color(0xFF786B80), fontSize: 9)),
                   ]),
                 ),
                 const SizedBox(height: 10),
@@ -278,7 +278,7 @@ class _MapControl extends StatelessWidget {
       child: SizedBox(
         width: 40,
         height: 40,
-        child: Icon(icon, color: const Color(0xFF3A2947), size: 22),
+        child: Icon(icon, color: const Color(0xFF21172B), size: 22),
       ),
     ),
   );

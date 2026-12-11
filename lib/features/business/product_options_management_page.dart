@@ -443,7 +443,7 @@ class _ProductOptionsManagementPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFFF8F0),
+        backgroundColor: const Color(0xFFFFF7FC),
         appBar: AppBar(
           title: const Text('Ürün seçenekleri'),
           actions: [
@@ -456,7 +456,7 @@ class _ProductOptionsManagementPageState
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _addGroup,
-          backgroundColor: const Color(0xFFF05A5F),
+          backgroundColor: const Color(0xFFE6007E),
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
           label: const Text('Grup ekle'),
@@ -473,7 +473,7 @@ class _ProductOptionsManagementPageState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.cloud_off_outlined,
-                        size: 42, color: Color(0xFFE58A9A)),
+                        size: 42, color: Color(0xFFFF5CAD)),
                     const SizedBox(height: 10),
                     const Text('Seçenekler yüklenemedi.'),
                     TextButton(
@@ -502,7 +502,7 @@ class _ProductOptionsManagementPageState
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFF05A5F), Color(0xFFFFB547)],
+                        colors: [Color(0xFFE6007E), Color(0xFFF5C451)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -519,7 +519,7 @@ class _ProductOptionsManagementPageState
                             Text(
                               'ÜRÜNÜNÜ KİŞİSELLEŞTİR',
                               style: TextStyle(
-                                color: Color(0xFFFFEDE2),
+                                color: Color(0xFFFFF1F8),
                                 fontWeight: FontWeight.w900,
                                 fontSize: 10,
                                 letterSpacing: 1.1,
@@ -542,7 +542,7 @@ class _ProductOptionsManagementPageState
                         const Text(
                           'Müşterinin sipariş verirken seçebileceği malzemeleri, sosları ve ekstraları belirle.',
                           style: TextStyle(
-                            color: Color(0xFFFFEDE2),
+                            color: Color(0xFFFFF1F8),
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -571,7 +571,7 @@ class _ProductOptionsManagementPageState
                         child: Text(
                           'Seçim grupları',
                           style: TextStyle(
-                            color: Color(0xFF25213A),
+                            color: Color(0xFF17131C),
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                           ),
@@ -580,7 +580,7 @@ class _ProductOptionsManagementPageState
                       Text(
                         '${groups.length} grup',
                         style: const TextStyle(
-                          color: Color(0xFF766F7E),
+                          color: Color(0xFF786B80),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -590,11 +590,11 @@ class _ProductOptionsManagementPageState
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF1DFD5))),
+                    decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF3DCEB))),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Hazır seçenek paketleri', style: TextStyle(color: Color(0xFF25213A), fontWeight: FontWeight.w900, fontSize: 14)),
+                      const Text('Hazır seçenek paketleri', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 14)),
                       const SizedBox(height: 4),
-                      const Text('Tek dokunuşla ekle; adlarını ve ek ücretlerini sonra değiştirebilirsin.', style: TextStyle(color: Color(0xFF766F7E), fontSize: 11, height: 1.35)),
+                      const Text('Tek dokunuşla ekle; adlarını ve ek ücretlerini sonra değiştirebilirsin.', style: TextStyle(color: Color(0xFF786B80), fontSize: 11, height: 1.35)),
                       const SizedBox(height: 11),
                       Wrap(spacing: 8, runSpacing: 8, children: [
                         ActionChip(avatar: const Icon(Icons.water_drop_outlined, size: 17), label: const Text('Çikolata sosları'), onPressed: () => _addTemplate(title: 'Sos seçimi', maxSelect: 3, choices: ['Sütlü çikolata sosu', 'Beyaz çikolata sosu', 'Çilek sosu', 'Karamel sos', 'Fındık kreması'])),
@@ -614,7 +614,7 @@ class _ProductOptionsManagementPageState
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFF1DFD5)),
+                        border: Border.all(color: const Color(0xFFF3DCEB)),
                       ),
                       child: Column(
                         children: [
@@ -622,20 +622,20 @@ class _ProductOptionsManagementPageState
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1E8F1),
+                              color: const Color(0xFFEBD7F6),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Icon(
                               Icons.add_shopping_cart_rounded,
                               size: 30,
-                              color: Color(0xFFF05A5F),
+                              color: Color(0xFFE6007E),
                             ),
                           ),
                           const SizedBox(height: 12),
                           const Text(
                             'Henüz seçenek grubu yok',
                             style: TextStyle(
-                              color: Color(0xFF25213A),
+                              color: Color(0xFF17131C),
                               fontWeight: FontWeight.w900,
                               fontSize: 15,
                             ),
@@ -645,7 +645,7 @@ class _ProductOptionsManagementPageState
                             'Örneğin sos, meyve veya ekstra malzeme grubu oluşturarak müşteriye seçim sunabilirsin.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Color(0xFF766F7E),
+                              color: Color(0xFF786B80),
                               fontSize: 12,
                               height: 1.4,
                             ),
@@ -671,7 +671,7 @@ class _ProductOptionsManagementPageState
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(19),
-                          border: Border.all(color: const Color(0xFFF1DFD5)),
+                          border: Border.all(color: const Color(0xFFF3DCEB)),
                           boxShadow: const [
                             BoxShadow(
                               color: Color(0x0A3A251F),
@@ -689,12 +689,12 @@ class _ProductOptionsManagementPageState
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF1E8F1),
+                                    color: const Color(0xFFEBD7F6),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: const Icon(
                                     Icons.checklist_rounded,
-                                    color: Color(0xFFF05A5F),
+                                    color: Color(0xFFE6007E),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -706,7 +706,7 @@ class _ProductOptionsManagementPageState
                                         group['title'] as String,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w900,
-                                          color: Color(0xFF25213A),
+                                          color: Color(0xFF17131C),
                                           fontSize: 15,
                                         ),
                                       ),
@@ -716,7 +716,7 @@ class _ProductOptionsManagementPageState
                                             ? 'İsteğe bağlı · En fazla $max seçim'
                                             : 'Zorunlu · $min–$max seçim',
                                         style: const TextStyle(
-                                          color: Color(0xFF766F7E),
+                                          color: Color(0xFF786B80),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -749,7 +749,7 @@ class _ProductOptionsManagementPageState
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFF8F0),
+                                color: const Color(0xFFFFF7FC),
                                 borderRadius: BorderRadius.circular(11),
                               ),
                               child: Row(
@@ -757,14 +757,14 @@ class _ProductOptionsManagementPageState
                                   const Icon(
                                     Icons.touch_app_outlined,
                                     size: 16,
-                                    color: Color(0xFFE58A9A),
+                                    color: Color(0xFFFF5CAD),
                                   ),
                                   const SizedBox(width: 7),
                                   Expanded(
                                     child: Text(
                                       '${choices.length} seçenek tanımlı',
                                       style: const TextStyle(
-                                        color: Color(0xFF766F7E),
+                                        color: Color(0xFF786B80),
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -784,7 +784,7 @@ class _ProductOptionsManagementPageState
                                 child: Text(
                                   'Bu gruba henüz seçenek eklenmedi.',
                                   style: TextStyle(
-                                    color: Color(0xFF766F7E),
+                                    color: Color(0xFF786B80),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -800,14 +800,14 @@ class _ProductOptionsManagementPageState
                                     color: const Color(0xFFFFFFFF),
                                     borderRadius: BorderRadius.circular(13),
                                     border: Border.all(
-                                      color: const Color(0xFFF1DFD5),
+                                      color: const Color(0xFFF3DCEB),
                                     ),
                                   ),
                                   child: Row(
                                     children: [
                                       Switch(
                                         value: isAvailable,
-                                        activeColor: const Color(0xFFF05A5F),
+                                        activeColor: const Color(0xFFE6007E),
                                         onChanged: (value) =>
                                             _setChoiceAvailability(choice, value),
                                       ),
@@ -819,7 +819,7 @@ class _ProductOptionsManagementPageState
                                             Text(
                                               choice['label'] as String,
                                               style: const TextStyle(
-                                                color: Color(0xFF25213A),
+                                                color: Color(0xFF17131C),
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 13,
                                               ),
@@ -830,7 +830,7 @@ class _ProductOptionsManagementPageState
                                                   ? 'Ücretsiz'
                                                   : '+${(choice['extra_price'] as num).toStringAsFixed(2)} ₺',
                                               style: const TextStyle(
-                                                color: Color(0xFFF05A5F),
+                                                color: Color(0xFFE6007E),
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 11,
                                               ),
@@ -844,7 +844,7 @@ class _ProductOptionsManagementPageState
                                         icon: const Icon(
                                           Icons.edit_outlined,
                                           size: 19,
-                                          color: Color(0xFF766F7E),
+                                          color: Color(0xFF786B80),
                                         ),
                                       ),
                                       IconButton(
@@ -853,7 +853,7 @@ class _ProductOptionsManagementPageState
                                         icon: const Icon(
                                           Icons.delete_outline_rounded,
                                           size: 19,
-                                          color: Color(0xFFF05A5F),
+                                          color: Color(0xFFE6007E),
                                         ),
                                       ),
                                     ],
