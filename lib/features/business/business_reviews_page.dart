@@ -44,12 +44,12 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
       data: Theme.of(context).copyWith(
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFE6007E),
+          seedColor: const Color(0xFFB85A91),
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFFFFF7FC),
+        scaffoldBackgroundColor: const Color(0xFFFFF7F8),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFFF7FC),
+          backgroundColor: Color(0xFFFFF7F8),
           foregroundColor: Color(0xFF17131C),
         ),
         cardTheme: CardThemeData(
@@ -58,7 +58,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFFF3DCEB)),
+            side: const BorderSide(color: Color(0xFFE9DDE7)),
           ),
         ),
       ),
@@ -123,7 +123,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                 index < average.round()
                                     ? Icons.star_rounded
                                     : Icons.star_outline_rounded,
-                                color: const Color(0xFFF5C451),
+                                color: const Color(0xFFD9AD65),
                                 size: 25,
                               ),
                             ),
@@ -147,8 +147,8 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                           ? 0
                                           : count / reviews.length,
                                       minHeight: 8,
-                                      color: const Color(0xFFF5C451),
-                                      backgroundColor: const Color(0xFFF3DCEB),
+                                      color: const Color(0xFFD9AD65),
+                                      backgroundColor: const Color(0xFFE9DDE7),
                                     ),
                                   ),
                                   SizedBox(
@@ -212,7 +212,7 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                       ),
                                     ),
                                   ),
-                                  Text(date, style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+                                  Text(date, style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
                                 ],
                               ),
                               Row(
@@ -222,14 +222,14 @@ class _BusinessReviewsPageState extends State<BusinessReviewsPage> {
                                     index < (review['rating'] as int)
                                         ? Icons.star_rounded
                                         : Icons.star_outline_rounded,
-                                    color: const Color(0xFFF5C451),
+                                    color: const Color(0xFFD9AD65),
                                     size: 18,
                                   ),
                                 ),
                               ),
                               if (comment.isNotEmpty) ...[
                                 const SizedBox(height: 6),
-                                Text(comment, style: const TextStyle(color: Color(0xFFF3DCEB), height: 1.4)),
+                                Text(comment, style: const TextStyle(color: Color(0xFFE9DDE7), height: 1.4)),
                               ],
                               const SizedBox(height: 6),
                               Text(

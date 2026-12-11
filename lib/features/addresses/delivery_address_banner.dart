@@ -68,7 +68,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                   ].where((value) => value is String && value.trim().isNotEmpty).join(', ')
                 : 'Sana hizmet veren işletmeleri görmek için adresini belirle.';
             return Material(
-              color: const Color(0xFFFFF1F8),
+              color: const Color(0xFFFCF1F6),
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 onTap: snapshot.connectionState == ConnectionState.waiting
@@ -80,7 +80,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                   child: Row(
                     children: [
                       const Icon(Icons.location_on_rounded,
-                          color: Color(0xFFE6007E), size: 24),
+                          color: Color(0xFFB85A91), size: 24),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -97,7 +97,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: Color(0xFF786B80),
+                                  color: Color(0xFF766A78),
                                   fontSize: 11,
                                 )),
                           ],
@@ -105,7 +105,7 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
                       ),
                       const SizedBox(width: 8),
                       const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFFE6007E)),
+                          color: Color(0xFFB85A91)),
                     ],
                   ),
                 ),

@@ -37,7 +37,7 @@ class CartPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.shopping_bag_outlined,
-                        size: 58, color: Color(0xFFE6007E)),
+                        size: 58, color: Color(0xFFB85A91)),
                     SizedBox(height: 14),
                     Text('Sepetin henüz boş',
                         style: TextStyle(
@@ -48,7 +48,7 @@ class CartPage extends StatelessWidget {
                     Text(
                       'Keşfet bölümünden bir waffle seçerek başlayabilirsin.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF786B80)),
+                      style: TextStyle(color: Color(0xFF766A78)),
                     ),
                   ],
                 ),
@@ -64,7 +64,7 @@ class CartPage extends StatelessWidget {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.storefront_outlined,
-                            color: Color(0xFFE6007E)),
+                            color: Color(0xFFB85A91)),
                         title: Text(items.first.businessName,
                             style: const TextStyle(
                                 color: Color(0xFF17131C),
@@ -93,18 +93,18 @@ class CartPage extends StatelessWidget {
                                           height: 62,
                                           child: item.imageUrl == null || item.imageUrl!.isEmpty
                                               ? const ColoredBox(
-                                                  color: Color(0xFFFFF1F8),
+                                                  color: Color(0xFFFCF1F6),
                                                   child: Icon(Icons.icecream_rounded,
-                                                      color: Color(0xFFE6007E)),
+                                                      color: Color(0xFFB85A91)),
                                                 )
                                               : Image.network(
                                                   item.imageUrl!,
                                                   fit: BoxFit.cover,
                                                   errorBuilder: (_, __, ___) =>
                                                       const ColoredBox(
-                                                    color: Color(0xFFFFF1F8),
+                                                    color: Color(0xFFFCF1F6),
                                                     child: Icon(Icons.icecream_rounded,
-                                                        color: Color(0xFFE6007E)),
+                                                        color: Color(0xFFB85A91)),
                                                   ),
                                                 ),
                                         ),
@@ -126,7 +126,7 @@ class CartPage extends StatelessWidget {
                                   if (item.selectedOptions.isNotEmpty)
                                     Text(item.selectedOptions.join(' · '),
                                         style: const TextStyle(
-                                            color: Color(0xFF786B80),
+                                            color: Color(0xFF766A78),
                                             fontSize: 11)),
                                   const SizedBox(height: 8),
                                   Row(
@@ -173,14 +173,14 @@ class CartPage extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: const Color(0xFFFFFFFF),
                     border: Border(
-                        top: BorderSide(color: Color(0xFFF3DCEB))),
+                        top: BorderSide(color: Color(0xFFE9DDE7))),
                   ),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           const Text('Ara toplam',
-                              style: TextStyle(color: Color(0xFF786B80))),
+                              style: TextStyle(color: Color(0xFF766A78))),
                           const Spacer(),
                           Text(
                             '${CartController.subtotal.toStringAsFixed(2)} ₺',

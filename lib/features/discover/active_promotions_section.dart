@@ -62,7 +62,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFF17131C), Color(0xFFE6007E)],
+                            colors: [Color(0xFF17131C), Color(0xFFB85A91)],
                           ),
                         ),
                       ),
@@ -86,7 +86,7 @@ class _ActivePromotionsSectionState extends State<ActivePromotionsSection> {
                         children: [
                           const Text('WAFFLECIM FIRSATI',
                               style: TextStyle(
-                                  color: Color(0xFFEBD7F6),
+                                  color: Color(0xFFEEE7F2),
                                   fontSize: 9,
                                   letterSpacing: 1.1,
                                   fontWeight: FontWeight.w900)),

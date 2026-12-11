@@ -61,7 +61,7 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.lock_reset_rounded, size: 58, color: Color(0xFFF5C451)),
+            const Icon(Icons.lock_reset_rounded, size: 58, color: Color(0xFFD9AD65)),
             const SizedBox(height: 14),
             const Text(
               'Yeni şifreni oluştur',

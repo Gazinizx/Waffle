@@ -75,10 +75,10 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
-  // Shared Wafflecım palette: black, fuchsia, gold, white, pink and purple.
-  static const _berry = Color(0xFFE6007E);
-  static const _caramel = Color(0xFFF5C451);
-  static const _cream = Color(0xFFFFF7FC);
+  // Shared Wafflecım palette: ink, muted berry, champagne gold, porcelain, blush and plum.
+  static const _berry = Color(0xFFB85A91);
+  static const _caramel = Color(0xFFD9AD65);
+  static const _cream = Color(0xFFFFF7F8);
   static const _cocoa = Color(0xFF17131C);
 
   @override
@@ -89,7 +89,7 @@ class WafflecimApp extends StatelessWidget {
       surface: const Color(0xFFFFFFFF),
       primary: _berry,
       secondary: _caramel,
-      tertiary: const Color(0xFF8B5CF6),
+      tertiary: const Color(0xFF59345F),
     );
 
     return MaterialApp(
@@ -100,7 +100,7 @@ class WafflecimApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: colorScheme,
         scaffoldBackgroundColor: _cream,
-        dividerColor: const Color(0xFFF3DCEB),
+        dividerColor: const Color(0xFFE9DDE7),
         textTheme: ThemeData.light().textTheme.apply(
           bodyColor: _cocoa,
           displayColor: _cocoa,
@@ -122,14 +122,14 @@ class WafflecimApp extends StatelessWidget {
                   : FontWeight.w500,
               color: states.contains(WidgetState.selected)
                   ? _berry
-                  : const Color(0xFF786B80),
+                  : const Color(0xFF766A78),
             ),
           ),
           iconTheme: WidgetStateProperty.resolveWith(
             (states) => IconThemeData(
               color: states.contains(WidgetState.selected)
                   ? _berry
-                  : const Color(0xFF786B80),
+                  : const Color(0xFF766A78),
             ),
           ),
         ),
@@ -139,21 +139,21 @@ class WafflecimApp extends StatelessWidget {
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFF3DCEB)),
+            side: const BorderSide(color: Color(0xFFE9DDE7)),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: const Color(0xFFFFFFFF),
-          labelStyle: const TextStyle(color: Color(0xFF786B80)),
-          hintStyle: const TextStyle(color: Color(0xFF9B8CA3)),
+          labelStyle: const TextStyle(color: Color(0xFF766A78)),
+          hintStyle: const TextStyle(color: Color(0xFF9A8D9A)),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFF3DCEB)),
+            borderSide: const BorderSide(color: Color(0xFFE9DDE7)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFF3DCEB)),
+            borderSide: const BorderSide(color: Color(0xFFE9DDE7)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
@@ -383,7 +383,7 @@ class _BusinessSelectionPage extends StatelessWidget {
         children: [
           const Text(
             'Yönetmek istediğin işletmeyi seç.',
-            style: TextStyle(color: Color(0xFF786B80)),
+            style: TextStyle(color: Color(0xFF766A78)),
           ),
           const SizedBox(height: 12),
           ...businesses.map(
@@ -391,8 +391,8 @@ class _BusinessSelectionPage extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFFFE5F1),
-                  child: Icon(Icons.storefront, color: Color(0xFFE6007E)),
+                  backgroundColor: Color(0xFFF7EAF1),
+                  child: Icon(Icons.storefront, color: Color(0xFFB85A91)),
                 ),
                 title: Text(
                   business.name,
@@ -457,7 +457,7 @@ class _AccountAccessPage extends StatelessWidget {
               const Icon(
                 Icons.storefront_outlined,
                 size: 58,
-                color: Color(0xFFE6007E),
+                color: Color(0xFFB85A91),
               ),
               const SizedBox(height: 16),
               Text(
@@ -474,7 +474,7 @@ class _AccountAccessPage extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFF786B80),
+                  color: Color(0xFF766A78),
                   height: 1.45,
                 ),
               ),
@@ -528,14 +528,14 @@ class DiscoverPage extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFF5C451), Color(0xFFE6007E)],
+                      colors: [Color(0xFFD9AD65), Color(0xFF59345F)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFE6007E).withValues(alpha: .22),
+                        color: const Color(0xFFB85A91).withValues(alpha: .22),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -554,7 +554,7 @@ class DiscoverPage extends StatelessWidget {
                       )),
                       SizedBox(height: 2),
                       Text('Bugün kendini tatlıyla şımart.', style: TextStyle(
-                        color: Color(0xFF786B80), fontSize: 11,
+                        color: Color(0xFF766A78), fontSize: 11,
                       )),
                     ],
                   ),
@@ -583,7 +583,7 @@ class DiscoverPage extends StatelessWidget {
                 )),
                 const SizedBox(height: 4),
                 const Text('Favori tatlı kategorini seç, sana hazırlayan işletmeleri keşfet.',
-                  style: TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+                  style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
                 const SizedBox(height: 13),
                 GridView.count(
                   crossAxisCount: 2,
@@ -593,12 +593,12 @@ class DiscoverPage extends StatelessWidget {
                   crossAxisSpacing: 9,
                   childAspectRatio: 2.65,
                   children: const [
-                    _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded, color: Color(0xFFE6007E)),
-                    _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded, color: Color(0xFFE6007E)),
-                    _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded, color: Color(0xFFF5C451)),
-                    _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded, color: Color(0xFFE6007E)),
-                    _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded, color: Color(0xFF21172B)),
-                    _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded, color: Color(0xFFFF5CAD)),
+                    _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded, color: Color(0xFFB85A91)),
+                    _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded, color: Color(0xFFB85A91)),
+                    _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded, color: Color(0xFFD9AD65)),
+                    _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded, color: Color(0xFFB85A91)),
+                    _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded, color: Color(0xFF59345F)),
+                    _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded, color: Color(0xFFB85A91)),
                   ],
                 ),
               ],
@@ -609,7 +609,7 @@ class DiscoverPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
           sliver: SliverToBoxAdapter(
             child: Material(
-              color: const Color(0xFFFFF1F8),
+              color: const Color(0xFFFCF1F6),
               borderRadius: BorderRadius.circular(17),
               child: InkWell(
                 borderRadius: BorderRadius.circular(17),
@@ -621,16 +621,16 @@ class DiscoverPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(17),
-                    border: Border.all(color: const Color(0xFFF3DCEB)),
+                    border: Border.all(color: const Color(0xFFE9DDE7)),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.search_rounded, color: Color(0xFFF5C451), size: 23),
+                      Icon(Icons.search_rounded, color: Color(0xFFD9AD65), size: 23),
                       SizedBox(width: 11),
                       Expanded(child: Text('Waffle, çikolata veya işletme ara', style: TextStyle(
-                        color: Color(0xFF786B80), fontSize: 13,
+                        color: Color(0xFF766A78), fontSize: 13,
                       ))),
-                      Icon(Icons.tune_rounded, color: Color(0xFF786B80), size: 19),
+                      Icon(Icons.tune_rounded, color: Color(0xFF766A78), size: 19),
                     ],
                   ),
                 ),
@@ -647,11 +647,11 @@ class DiscoverPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(23),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFE6007E), Color(0xFFFFF1F8), Color(0xFFFFF1F8)],
+                  colors: [Color(0xFF59345F), Color(0xFF754A72), Color(0xFFB85A91)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFFE6007E).withValues(alpha: .65)),
+                border: Border.all(color: const Color(0xFFB85A91).withValues(alpha: .65)),
               ),
               child: Row(
                 children: [
@@ -660,7 +660,7 @@ class DiscoverPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('TATLI BİR MOLA VER', style: TextStyle(
-                          color: Color(0xFFF5C451), fontSize: 10,
+                          color: Color(0xFFD9AD65), fontSize: 10,
                           letterSpacing: 1.25, fontWeight: FontWeight.w900,
                         )),
                         SizedBox(height: 8),
@@ -670,7 +670,7 @@ class DiscoverPage extends StatelessWidget {
                         )),
                         SizedBox(height: 8),
                         Text('Favori lezzetini keşfet, kolayca sipariş ver.', style: TextStyle(
-                          color: Color(0xFFEBD7F6), fontSize: 11, height: 1.4,
+                          color: Color(0xFFEEE7F2), fontSize: 11, height: 1.4,
                         )),
                       ],
                     ),
@@ -680,10 +680,10 @@ class DiscoverPage extends StatelessWidget {
                     width: width < 370 ? 82 : 104,
                     height: 104,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6007E).withValues(alpha: .12),
+                      color: const Color(0xFFB85A91).withValues(alpha: .12),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.icecream_rounded, color: Color(0xFFF5C451), size: 65),
+                    child: const Icon(Icons.icecream_rounded, color: Color(0xFFD9AD65), size: 65),
                   ),
                 ],
               ),
@@ -724,7 +724,7 @@ class _DessertCategoryCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFF3DCEB)),
+          border: Border.all(color: const Color(0xFFE9DDE7)),
           boxShadow: const [BoxShadow(color: Color(0x1417131C), blurRadius: 9, offset: Offset(0, 3))],
         ),
         child: Row(children: [
@@ -740,7 +740,7 @@ class _DessertCategoryCard extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Color(0xFF17131C), fontSize: 12, fontWeight: FontWeight.w800))),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF9B8CA3), size: 18),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF9A8D9A), size: 18),
         ]),
       ),
     ),
@@ -784,7 +784,7 @@ class EmptyFeaturePage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 54, color: const Color(0xFFE6007E)),
+            Icon(icon, size: 54, color: const Color(0xFFB85A91)),
             const SizedBox(height: 16),
             Text(
               title,
@@ -799,7 +799,7 @@ class EmptyFeaturePage extends StatelessWidget {
               description,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF786B80),
+                color: Color(0xFF766A78),
                 height: 1.5,
               ),
             ),

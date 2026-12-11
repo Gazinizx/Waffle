@@ -138,7 +138,7 @@ class _AuthPageState extends State<AuthPage> {
                 children: [
                   const Icon(
                     Icons.icecream_rounded,
-                    color: Color(0xFFE6007E),
+                    color: Color(0xFFB85A91),
                     size: 58,
                   ),
                   const SizedBox(height: 12),
@@ -186,7 +186,7 @@ class _AuthPageState extends State<AuthPage> {
                       _accountType == 'business'
                           ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
                           : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
-                      style: const TextStyle(color: Color(0xFF786B80), fontSize: 12, height: 1.4),
+                      style: const TextStyle(color: Color(0xFF766A78), fontSize: 12, height: 1.4),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(

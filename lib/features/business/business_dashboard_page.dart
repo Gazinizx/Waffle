@@ -165,7 +165,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => Dialog(
             insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
-            backgroundColor: const Color(0xFFFFF7FC),
+            backgroundColor: const Color(0xFFFFF7F8),
             child: SizedBox(
               width: 540,
               height: MediaQuery.of(context).size.height * .88,
@@ -174,7 +174,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 17, 12, 17),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE6007E),
+                      color: Color(0xFFB85A91),
                       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
                     ),
                     child: Row(
@@ -194,7 +194,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                               const SizedBox(height: 3),
                               const Text(
                                 'Ürün bilgilerini adım adım tamamla',
-                                style: TextStyle(color: Color(0xFFEBD7F6), fontSize: 12),
+                                style: TextStyle(color: Color(0xFFEEE7F2), fontSize: 12),
                               ),
                             ],
                           ),
@@ -251,7 +251,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                             height: 164,
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3DCEB),
+                              color: const Color(0xFFE9DDE7),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(color: const Color(0xFFE3D5E1)),
                             ),
@@ -260,10 +260,10 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(Icons.add_photo_alternate_outlined,
-                                          size: 38, color: Color(0xFFFF5CAD)),
+                                          size: 38, color: Color(0xFFB85A91)),
                                       SizedBox(height: 8),
                                       Text('Henüz fotoğraf seçilmedi',
-                                          style: TextStyle(color: Color(0xFF786B80))),
+                                          style: TextStyle(color: Color(0xFF766A78))),
                                     ],
                                   )
                                 : Image.network(
@@ -271,7 +271,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => const Center(
                                       child: Icon(Icons.broken_image_outlined,
-                                          size: 38, color: Color(0xFFFF5CAD)),
+                                          size: 38, color: Color(0xFFB85A91)),
                                     ),
                                   ),
                           ),
@@ -344,7 +344,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                           const SizedBox(height: 6),
                           const Text(
                             'Stok alanını boş bırakırsan ürün sınırsız stoklu olur.',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF786B80)),
+                            style: TextStyle(fontSize: 11, color: Color(0xFF766A78)),
                           ),
                           const SizedBox(height: 22),
                           const _EditorSectionTitle(
@@ -440,21 +440,21 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(15),
-                              border: Border.all(color: const Color(0xFFF3DCEB)),
+                              border: Border.all(color: const Color(0xFFE9DDE7)),
                             ),
                             child: SwitchListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                              activeColor: const Color(0xFFE6007E),
+                              activeColor: const Color(0xFFB85A91),
                               title: const Text('Satışa açık',
                                   style: TextStyle(fontWeight: FontWeight.w800)),
                               subtitle: Text(
                                 available
                                     ? 'Müşteriler bu ürünü sipariş edebilir.'
                                     : 'Ürün menüde satışa kapalı görünecek.',
-                                style: const TextStyle(fontSize: 11, color: Color(0xFF786B80)),
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF766A78)),
                               ),
                               secondary: const Icon(Icons.storefront_outlined,
-                                  color: Color(0xFFE6007E)),
+                                  color: Color(0xFFB85A91)),
                               value: available,
                               onChanged: (value) =>
                                   setDialogState(() => available = value),
@@ -468,7 +468,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                     decoration: const BoxDecoration(
                       color: Colors.white,
-                      border: Border(top: BorderSide(color: Color(0xFFF3DCEB))),
+                      border: Border(top: BorderSide(color: Color(0xFFE9DDE7))),
                       borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
                     ),
                     child: Row(
@@ -619,12 +619,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         title: Text(existing == null ? 'Teslimat bölgesi ekle' : 'Teslimat bölgesini düzenle'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Align(alignment: Alignment.centerLeft, child: Text('01 · Teslimat konumu', style: TextStyle(color: Color(0xFFE6007E), fontSize: 12, fontWeight: FontWeight.w900))),
+            const Align(alignment: Alignment.centerLeft, child: Text('01 · Teslimat konumu', style: TextStyle(color: Color(0xFFB85A91), fontSize: 12, fontWeight: FontWeight.w900))),
             const SizedBox(height: 8),
             TextField(controller: city, decoration: const InputDecoration(labelText: 'İl')),
             TextField(controller: district, decoration: const InputDecoration(labelText: 'İlçe')),
             const SizedBox(height: 12),
-            const Align(alignment: Alignment.centerLeft, child: Text('02 · Mahalle kapsamı', style: TextStyle(color: Color(0xFFE6007E), fontSize: 12, fontWeight: FontWeight.w900))),
+            const Align(alignment: Alignment.centerLeft, child: Text('02 · Mahalle kapsamı', style: TextStyle(color: Color(0xFFB85A91), fontSize: 12, fontWeight: FontWeight.w900))),
             const SizedBox(height: 7),
             TextField(
               controller: neighborhoods,
@@ -647,7 +647,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               ],
             ),
             const SizedBox(height: 12),
-            const Align(alignment: Alignment.centerLeft, child: Text('03 · Ulaşım mesafesi', style: TextStyle(color: Color(0xFFE6007E), fontSize: 12, fontWeight: FontWeight.w900))),
+            const Align(alignment: Alignment.centerLeft, child: Text('03 · Ulaşım mesafesi', style: TextStyle(color: Color(0xFFB85A91), fontSize: 12, fontWeight: FontWeight.w900))),
             const SizedBox(height: 7),
             TextField(
               controller: radius,
@@ -667,7 +667,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               )).toList(),
             ),
             const SizedBox(height: 12),
-            const Align(alignment: Alignment.centerLeft, child: Text('04 · Teslimat koşulları', style: TextStyle(color: Color(0xFFE6007E), fontSize: 12, fontWeight: FontWeight.w900))),
+            const Align(alignment: Alignment.centerLeft, child: Text('04 · Teslimat koşulları', style: TextStyle(color: Color(0xFFB85A91), fontSize: 12, fontWeight: FontWeight.w900))),
             const SizedBox(height: 7),
             TextField(
               controller: eta,
@@ -832,18 +832,18 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF3DCEB)),
+        border: Border.all(color: const Color(0xFFE9DDE7)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 40, height: 40,
-            decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(13)),
-            child: Icon(icon, color: const Color(0xFFE6007E), size: 21)),
+            decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(13)),
+            child: Icon(icon, color: const Color(0xFFB85A91), size: 21)),
           const SizedBox(width: 11),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(color: Color(0xFF17131C), fontSize: 15, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+            Text(subtitle, style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
           ])),
         ]),
         const SizedBox(height: 16),
@@ -857,7 +857,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       builder: (d) => StatefulBuilder(
         builder: (context, setDialogState) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-        backgroundColor: const Color(0xFFFFF7FC),
+        backgroundColor: const Color(0xFFFFF7F8),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         child: SizedBox(
@@ -868,7 +868,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               padding: const EdgeInsets.fromLTRB(20, 19, 14, 19),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFE6007E), Color(0xFFE6007E), Color(0xFFF5C451)],
+                  colors: [Color(0xFFB85A91), Color(0xFFB85A91), Color(0xFFD9AD65)],
                   begin: Alignment.topLeft, end: Alignment.bottomRight,
                 ),
               ),
@@ -880,7 +880,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('İşletme ayarları', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                   SizedBox(height: 3),
-                  Text('Mağazanı ve teslimat tercihlerini yönet', style: TextStyle(color: Color(0xFFEBD7F6), fontSize: 11)),
+                  Text('Mağazanı ve teslimat tercihlerini yönet', style: TextStyle(color: Color(0xFFEEE7F2), fontSize: 11)),
                 ])),
                 IconButton(onPressed: () => Navigator.pop(d, false),
                   tooltip: 'Kapat', icon: const Icon(Icons.close_rounded, color: Colors.white)),
@@ -902,16 +902,16 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     const SizedBox(height: 14),
                     Row(children: [
                       Container(width: 68, height: 68, clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(17)),
+                        decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(17)),
                         child: logo.text.trim().isEmpty
-                          ? const Icon(Icons.storefront_rounded, color: Color(0xFFE6007E), size: 30)
+                          ? const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 30)
                           : Image.network(logo.text.trim(), fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFE6007E), size: 30))),
+                              errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 30))),
                       const SizedBox(width: 12),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('Mağaza logosu', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17131C))),
                         const SizedBox(height: 3),
-                        const Text('Profilinde ve mağaza listelerinde görünür.', style: TextStyle(fontSize: 10, color: Color(0xFF786B80))),
+                        const Text('Profilinde ve mağaza listelerinde görünür.', style: TextStyle(fontSize: 10, color: Color(0xFF766A78))),
                         TextButton.icon(
                           onPressed: () async {
                             try {
@@ -932,12 +932,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   section('Mağaza vitrini', 'Kapak fotoğrafın müşterinin ilk izlenimini oluşturur.', Icons.photo_library_outlined, [
                     Container(
                       width: double.infinity, height: 150, clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(16)),
                       child: cover.text.trim().isEmpty
                         ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Icon(Icons.add_photo_alternate_outlined, color: Color(0xFFE6007E), size: 34),
+                            Icon(Icons.add_photo_alternate_outlined, color: Color(0xFFB85A91), size: 34),
                             SizedBox(height: 7),
-                            Text('Henüz kapak görseli eklenmedi', style: TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+                            Text('Henüz kapak görseli eklenmedi', style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
                           ])
                         : Image.network(cover.text.trim(), fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const Center(child: Text('Kapak görseli yüklenemedi'))),
@@ -975,14 +975,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(14)),
                       child: Row(children: [
-                        const Icon(Icons.pin_drop_rounded, color: Color(0xFFE6007E), size: 22),
+                        const Icon(Icons.pin_drop_rounded, color: Color(0xFFB85A91), size: 22),
                         const SizedBox(width: 9),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           const Text('Teslimat merkezi', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17131C), fontSize: 12)),
                           Text(deliveryLatitude == null || deliveryLongitude == null ? 'Haritadan konum seçilmedi' : 'Konum kaydedildi · ${deliveryLatitude!.toStringAsFixed(4)}, ${deliveryLongitude!.toStringAsFixed(4)}',
-                            style: const TextStyle(fontSize: 10, color: Color(0xFF786B80))),
+                            style: const TextStyle(fontSize: 10, color: Color(0xFF766A78))),
                         ])),
                         IconButton(
                           onPressed: () async {
@@ -992,7 +992,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                               deliveryLongitude = point.longitude;
                             });
                           },
-                          icon: const Icon(Icons.map_outlined, color: Color(0xFFE6007E)),
+                          icon: const Icon(Icons.map_outlined, color: Color(0xFFB85A91)),
                           tooltip: 'Haritada seç',
                         ),
                       ]),
@@ -1000,18 +1000,18 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     if (deliveryLatitude == null) const Padding(
                       padding: EdgeInsets.only(top: 7),
                       child: Text('Adrese teslim için işletmenin harita konumu zorunludur.',
-                        style: TextStyle(color: Color(0xFFE6007E), fontSize: 10)),
+                        style: TextStyle(color: Color(0xFFB85A91), fontSize: 10)),
                     ),
                   ]),
                   section('Sipariş ve teslimat', 'Siparişlerin hazırlanma ve teslimat tercihlerini belirle.', Icons.delivery_dining_rounded, [
                     Container(
-                      decoration: BoxDecoration(color: const Color(0xFFFFF1F8), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(14)),
                       child: SwitchListTile(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
-                        activeColor: const Color(0xFFE6007E),
-                        secondary: const Icon(Icons.delivery_dining_rounded, color: Color(0xFFE6007E)),
+                        activeColor: const Color(0xFFB85A91),
+                        secondary: const Icon(Icons.delivery_dining_rounded, color: Color(0xFFB85A91)),
                         title: const Text('Adrese teslim siparişi al', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                        subtitle: const Text('Gel-al şu anda kapalıdır.', style: TextStyle(fontSize: 10, color: Color(0xFF786B80))),
+                        subtitle: const Text('Gel-al şu anda kapalıdır.', style: TextStyle(fontSize: 10, color: Color(0xFF766A78))),
                         value: delivery, onChanged: (v) => setDialogState(() => delivery = v),
                       ),
                     ),
@@ -1026,14 +1026,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     ]),
                     const SizedBox(height: 10),
                     const Text('Mahalle, kilometre sınırı, teslimat ücreti ve tahmini teslimat süresini “Daha Fazla > Teslimat bölgeleri” bölümünden yönetebilirsin.',
-                      style: TextStyle(fontSize: 10, height: 1.4, color: Color(0xFF786B80))),
+                      style: TextStyle(fontSize: 10, height: 1.4, color: Color(0xFF766A78))),
                   ]),
                 ]),
               ),
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
-              decoration: const BoxDecoration(color: Color(0xFFFFFFFF), border: Border(top: BorderSide(color: Color(0xFFF3DCEB)))),
+              decoration: const BoxDecoration(color: Color(0xFFFFFFFF), border: Border(top: BorderSide(color: Color(0xFFE9DDE7)))),
               child: Row(children: [
                 Expanded(child: OutlinedButton(
                   onPressed: () => Navigator.pop(d, false),
@@ -1044,7 +1044,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   onPressed: () => Navigator.pop(d, true),
                   icon: const Icon(Icons.check_rounded),
                   label: const Text('Değişiklikleri kaydet'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: const Color(0xFFE6007E)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: const Color(0xFFB85A91)),
                 )),
               ]),
             ),
@@ -1091,17 +1091,17 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
       brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE6007E), brightness: Brightness.dark),
-      scaffoldBackgroundColor: const Color(0xFFFFF7FC),
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFFFF7FC), foregroundColor: Color(0xFF17131C), elevation: 0),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB85A91), brightness: Brightness.dark),
+      scaffoldBackgroundColor: const Color(0xFFFFF7F8),
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFFFF7F8), foregroundColor: Color(0xFF17131C), elevation: 0),
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Color(0xFFFFFFFF), surfaceTintColor: Colors.transparent,
-        indicatorColor: Color(0xFFE6007E), elevation: 0, height: 70,
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFFFE5F1), fontSize: 11, fontWeight: FontWeight.w700)),
-        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFF786B80))),
+        indicatorColor: Color(0xFFB85A91), elevation: 0, height: 70,
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFF7EAF1), fontSize: 11, fontWeight: FontWeight.w700)),
+        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Color(0xFF766A78))),
       ),
       cardTheme: CardThemeData(color: const Color(0xFFFFFFFF), elevation: 0, margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFF3DCEB)))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFE9DDE7)))),
     ),
     child: Scaffold(
       appBar: AppBar(
@@ -1109,11 +1109,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         title: Row(children: [
           Container(width: 36, height: 36,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(11),
-              gradient: const LinearGradient(colors: [Color(0xFFF5C451), Color(0xFFE6007E)])),
-            child: const Icon(Icons.bakery_dining_rounded, color: Color(0xFFFFF1F8), size: 23)),
+              gradient: const LinearGradient(colors: [Color(0xFFD9AD65), Color(0xFFB85A91)])),
+            child: const Icon(Icons.bakery_dining_rounded, color: Color(0xFFFCF1F6), size: 23)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Wafflecım', style: TextStyle(color: Color(0xFFF5C451), fontWeight: FontWeight.w900, fontSize: 17)),
+            const Text('Wafflecım', style: TextStyle(color: Color(0xFFD9AD65), fontWeight: FontWeight.w900, fontSize: 17)),
             Text(widget.businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF17131C), fontSize: 11)),
           ])),
@@ -1128,9 +1128,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       body: FutureBuilder<_DashboardData>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFE6007E)));
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFB85A91)));
           if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, color: Color(0xFFF5C451), size: 42),
+            const Icon(Icons.cloud_off_rounded, color: Color(0xFFD9AD65), size: 42),
             const SizedBox(height: 12),
             const Text('İşletme paneli yüklenemedi.', style: TextStyle(color: Color(0xFF17131C))),
             TextButton(onPressed: _reload, child: const Text('Yeniden dene')),
@@ -1140,7 +1140,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           final completed = data.orders.where((o) => o['status'] == 'completed').toList();
           final revenue = completed.fold<double>(0, (sum, o) => sum + (o['total'] as num).toDouble());
           return RefreshIndicator(
-            color: const Color(0xFFE6007E), backgroundColor: const Color(0xFFFFFFFF),
+            color: const Color(0xFFB85A91), backgroundColor: const Color(0xFFFFFFFF),
             onRefresh: () async { _reload(); await _future; },
             child: ListView(physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
@@ -1224,10 +1224,10 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   final limit = coupon['usage_limit'];
                   final usage = coupon['usage_count'].toString() + (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
                   return Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
-                    activeColor: const Color(0xFFE6007E),
-                    secondary: const Icon(Icons.local_offer_rounded, color: Color(0xFFF5C451)),
+                    activeColor: const Color(0xFFB85A91),
+                    secondary: const Icon(Icons.local_offer_rounded, color: Color(0xFFD9AD65)),
                     title: Text(coupon['code'] as String, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w800)),
-                    subtitle: Text(label + ' · ' + usage, style: const TextStyle(color: Color(0xFF786B80))),
+                    subtitle: Text(label + ' · ' + usage, style: const TextStyle(color: Color(0xFF766A78))),
                     value: coupon['is_active'] as bool,
                     onChanged: (v) async { await Backend.client.from('coupons').update({'is_active': v}).eq('id', coupon['id'] as String); _reload(); },
                   ));
@@ -1258,8 +1258,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: const Color(0xFFE6007E), width: 1.1),
-        gradient: const LinearGradient(colors: [Color(0xFFFFF1F8), Color(0xFFFFFFFF), Color(0xFFFFF1F8)],
+        border: Border.all(color: const Color(0xFFB85A91), width: 1.1),
+        gradient: const LinearGradient(colors: [Color(0xFFFCF1F6), Color(0xFFFFFFFF), Color(0xFFFCF1F6)],
           begin: Alignment.topLeft, end: Alignment.bottomRight),
         boxShadow: const [BoxShadow(color: Color(0x1A17131C), blurRadius: 22, offset: Offset(0, 9))],
       ),
@@ -1267,33 +1267,33 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         Row(children: [
           ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(width: 58, height: 58,
             child: logo == null || logo.isEmpty
-              ? const ColoredBox(color: Color(0xFFF3DCEB), child: Icon(Icons.storefront_rounded, color: Color(0xFFF5C451), size: 30))
-              : Image.network(logo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFF3DCEB),
-                  child: Icon(Icons.storefront_rounded, color: Color(0xFFF5C451), size: 30))))),
+              ? const ColoredBox(color: Color(0xFFE9DDE7), child: Icon(Icons.storefront_rounded, color: Color(0xFFD9AD65), size: 30))
+              : Image.network(logo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE9DDE7),
+                  child: Icon(Icons.storefront_rounded, color: Color(0xFFD9AD65), size: 30))))),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(widget.businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
-            const Row(children: [Icon(Icons.verified_rounded, color: Color(0xFFF5C451), size: 14), SizedBox(width: 4),
-              Text('İşletme paneli', style: TextStyle(color: Color(0xFF786B80), fontSize: 11))]),
+            const Row(children: [Icon(Icons.verified_rounded, color: Color(0xFFD9AD65), size: 14), SizedBox(width: 4),
+              Text('İşletme paneli', style: TextStyle(color: Color(0xFF766A78), fontSize: 11))]),
           ])),
           if (pending > 0) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(color: const Color(0xFFE6007E), borderRadius: BorderRadius.circular(30)),
-            child: Text(pending.toString() + ' yeni', style: const TextStyle(color: Color(0xFFFFF1F8), fontWeight: FontWeight.w900, fontSize: 11))),
+            decoration: BoxDecoration(color: const Color(0xFFB85A91), borderRadius: BorderRadius.circular(30)),
+            child: Text(pending.toString() + ' yeni', style: const TextStyle(color: Color(0xFFFCF1F6), fontWeight: FontWeight.w900, fontSize: 11))),
         ]),
         const SizedBox(height: 20),
         const Text('TAMAMLANAN SATIŞ · SON 100 SİPARİŞ',
-          style: TextStyle(color: Color(0xFF786B80), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+          style: TextStyle(color: Color(0xFF766A78), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
         const SizedBox(height: 5),
         Text(revenue.toStringAsFixed(2) + ' ₺',
-          style: const TextStyle(color: Color(0xFFF5C451), fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+          style: const TextStyle(color: Color(0xFFD9AD65), fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.8)),
         const SizedBox(height: 12),
         Row(children: [
-          const Icon(Icons.inventory_2_outlined, color: Color(0xFFF5C451), size: 16), const SizedBox(width: 6),
+          const Icon(Icons.inventory_2_outlined, color: Color(0xFFD9AD65), size: 16), const SizedBox(width: 6),
           Text(data.products.length.toString() + ' ürün', style: const TextStyle(color: Color(0xFF17131C), fontSize: 12)),
           const SizedBox(width: 16),
-          const Icon(Icons.shopping_bag_outlined, color: Color(0xFFF5C451), size: 16), const SizedBox(width: 6),
+          const Icon(Icons.shopping_bag_outlined, color: Color(0xFFD9AD65), size: 16), const SizedBox(width: 6),
           Text(data.orders.length.toString() + ' sipariş', style: const TextStyle(color: Color(0xFF17131C), fontSize: 12)),
         ]),
       ]),
@@ -1318,10 +1318,10 @@ class _SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 11),
     child: Row(children: [
       Expanded(child: Text(title, style: const TextStyle(
-        color: Color(0xFFFFE5F1), fontSize: 17, fontWeight: FontWeight.w900))),
+        color: Color(0xFFF7EAF1), fontSize: 17, fontWeight: FontWeight.w900))),
       if (action != null) TextButton(
         onPressed: onAction,
-        style: TextButton.styleFrom(foregroundColor: const Color(0xFFF5C451), padding: const EdgeInsets.symmetric(horizontal: 8)),
+        style: TextButton.styleFrom(foregroundColor: const Color(0xFFD9AD65), padding: const EdgeInsets.symmetric(horizontal: 8)),
         child: Text(action!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
       ),
     ]),
@@ -1336,15 +1336,15 @@ class _MetricCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFF3DCEB))),
+      border: Border.all(color: const Color(0xFFE9DDE7))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: const Color(0xFFF5C451), size: 22),
+      Icon(icon, color: const Color(0xFFD9AD65), size: 22),
       const SizedBox(height: 12),
       Text(value, style: const TextStyle(color: Color(0xFF17131C), fontSize: 25, fontWeight: FontWeight.w900)),
       const SizedBox(height: 2),
       Text(label, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w700, fontSize: 12)),
       const SizedBox(height: 5),
-      Text(foot, style: const TextStyle(color: Color(0xFF786B80), fontSize: 10)),
+      Text(foot, style: const TextStyle(color: Color(0xFF766A78), fontSize: 10)),
     ]),
   );
 }
@@ -1358,22 +1358,22 @@ class _SalesSummaryCard extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFE6007E)),
+      border: Border.all(color: const Color(0xFFB85A91)),
     ),
     child: Row(children: [
       Container(width: 44, height: 44, decoration: BoxDecoration(
-        color: const Color(0xFFF3DCEB), borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.trending_up_rounded, color: Color(0xFFF5C451), size: 25)),
+        color: const Color(0xFFE9DDE7), borderRadius: BorderRadius.circular(14)),
+        child: const Icon(Icons.trending_up_rounded, color: Color(0xFFD9AD65), size: 25)),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(revenue.toStringAsFixed(2) + ' ₺', style: const TextStyle(
-          color: Color(0xFFF5C451), fontSize: 21, fontWeight: FontWeight.w900)),
-        const Text('Son 100 siparişte tamamlanan satış', style: TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+          color: Color(0xFFD9AD65), fontSize: 21, fontWeight: FontWeight.w900)),
+        const Text('Son 100 siparişte tamamlanan satış', style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
       ])),
       Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(color: const Color(0xFFF3DCEB), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: const Color(0xFFE9DDE7), borderRadius: BorderRadius.circular(12)),
         child: Text(completedCount.toString() + ' tamamlandı',
-          style: const TextStyle(color: Color(0xFFF5C451), fontSize: 10, fontWeight: FontWeight.w800))),
+          style: const TextStyle(color: Color(0xFFD9AD65), fontSize: 10, fontWeight: FontWeight.w800))),
     ]),
   );
 }
@@ -1398,12 +1398,12 @@ class _OrderCountPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
     decoration: BoxDecoration(
-      color: active ? const Color(0xFFF5C451) : const Color(0xFFFFFFFF),
+      color: active ? const Color(0xFFD9AD65) : const Color(0xFFFFFFFF),
       borderRadius: BorderRadius.circular(30),
-      border: Border.all(color: active ? const Color(0xFFF5C451) : const Color(0xFFF3DCEB)),
+      border: Border.all(color: active ? const Color(0xFFD9AD65) : const Color(0xFFE9DDE7)),
     ),
     child: Text(label + ' (' + count.toString() + ')',
-      style: TextStyle(color: active ? const Color(0xFFFFF1F8) : const Color(0xFF17131C),
+      style: TextStyle(color: active ? const Color(0xFFFCF1F6) : const Color(0xFF17131C),
         fontSize: 11, fontWeight: FontWeight.w800)),
   );
 }
@@ -1419,11 +1419,11 @@ class _ManagementTile extends StatelessWidget {
     child: ListTile(
       onTap: action,
       leading: Container(width: 40, height: 40, decoration: BoxDecoration(
-        color: const Color(0xFFF3DCEB), borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, color: const Color(0xFFF5C451))),
+        color: const Color(0xFFE9DDE7), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: const Color(0xFFD9AD65))),
       title: Text(title, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w800)),
-      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF786B80)),
+      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
+      trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF766A78)),
     ),
   );
 }
@@ -1448,13 +1448,13 @@ class _EditorSectionTitle extends StatelessWidget {
             height: 32,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFE5F1),
+              color: const Color(0xFFF7EAF1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               number,
               style: const TextStyle(
-                color: Color(0xFFE6007E),
+                color: Color(0xFFB85A91),
                 fontWeight: FontWeight.w900,
                 fontSize: 11,
               ),
@@ -1477,7 +1477,7 @@ class _EditorSectionTitle extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    color: Color(0xFF786B80),
+                    color: Color(0xFF766A78),
                     fontSize: 11,
                   ),
                 ),
@@ -1518,7 +1518,7 @@ class _ProductGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(19),
-              border: Border.all(color: const Color(0xFFF3DCEB)),
+              border: Border.all(color: const Color(0xFFE9DDE7)),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x1417131C),
@@ -1539,11 +1539,11 @@ class _ProductGrid extends StatelessWidget {
                     children: [
                       image == null || image.isEmpty
                           ? const ColoredBox(
-                              color: Color(0xFFF3DCEB),
+                              color: Color(0xFFE9DDE7),
                               child: Center(
                                 child: Icon(
                                   Icons.bakery_dining_rounded,
-                                  color: Color(0xFFF5C451),
+                                  color: Color(0xFFD9AD65),
                                   size: 40,
                                 ),
                               ),
@@ -1552,11 +1552,11 @@ class _ProductGrid extends StatelessWidget {
                               image,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => const ColoredBox(
-                                color: Color(0xFFF3DCEB),
+                                color: Color(0xFFE9DDE7),
                                 child: Center(
                                   child: Icon(
                                     Icons.bakery_dining_rounded,
-                                    color: Color(0xFFF5C451),
+                                    color: Color(0xFFD9AD65),
                                     size: 40,
                                   ),
                                 ),
@@ -1626,7 +1626,7 @@ class _ProductGrid extends StatelessWidget {
                                 '${(product['price'] as num).toStringAsFixed(2)} ₺',
                                 maxLines: 1,
                                 style: const TextStyle(
-                                  color: Color(0xFFE6007E),
+                                  color: Color(0xFFB85A91),
                                   fontWeight: FontWeight.w900,
                                   fontSize: 14,
                                 ),
@@ -1637,8 +1637,8 @@ class _ProductGrid extends StatelessWidget {
                               height: 7,
                               decoration: BoxDecoration(
                                 color: available
-                                    ? const Color(0xFF8B5CF6)
-                                    : const Color(0xFF786B80),
+                                    ? const Color(0xFF59345F)
+                                    : const Color(0xFF766A78),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -1646,7 +1646,7 @@ class _ProductGrid extends StatelessWidget {
                             Text(
                               available ? 'Satışta' : 'Kapalı',
                               style: const TextStyle(
-                                color: Color(0xFF786B80),
+                                color: Color(0xFF766A78),
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1697,7 +1697,7 @@ class _ProductActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0xFFEBD7F6),
+        color: const Color(0xFFEEE7F2),
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           onTap: onTap,
@@ -1707,7 +1707,7 @@ class _ProductActionButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 13, color: const Color(0xFFE6007E)),
+                Icon(icon, size: 13, color: const Color(0xFFB85A91)),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -1715,7 +1715,7 @@ class _ProductActionButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFF21172B),
+                      color: Color(0xFF59345F),
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1751,7 +1751,7 @@ class _EmptyPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(padding: const EdgeInsets.all(16), child: Text(message,
-      style: const TextStyle(color: Color(0xFF786B80)))),
+      style: const TextStyle(color: Color(0xFF766A78)))),
   );
 }
 
@@ -1771,11 +1771,11 @@ class _OrderCard extends StatelessWidget {
   };
 
   Color _statusColor(String status) => switch (status) {
-    'pending' => const Color(0xFFF5C451),
-    'accepted' || 'preparing' => const Color(0xFF8B5CF6),
-    'ready_for_pickup' || 'out_for_delivery' || 'completed' => const Color(0xFF8B5CF6),
+    'pending' => const Color(0xFFD9AD65),
+    'accepted' || 'preparing' => const Color(0xFF59345F),
+    'ready_for_pickup' || 'out_for_delivery' || 'completed' => const Color(0xFF59345F),
     'cancelled' || 'rejected' => const Color(0xFFE46D5D),
-    _ => const Color(0xFF786B80),
+    _ => const Color(0xFF766A78),
   };
 
   void _showDeliveryLocation(BuildContext context) {
@@ -1807,7 +1807,7 @@ class _OrderCard extends StatelessWidget {
                           point: point,
                           width: 44,
                           height: 52,
-                          child: const Icon(Icons.location_pin, color: Color(0xFFE6007E), size: 44),
+                          child: const Icon(Icons.location_pin, color: Color(0xFFB85A91), size: 44),
                         ),
                       ]),
                       const RichAttributionWidget(
@@ -1820,7 +1820,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF786B80)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF766A78)),
               ),
             ],
           ),
@@ -1851,32 +1851,32 @@ class _OrderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFF3DCEB)),
+        border: Border.all(color: const Color(0xFFE9DDE7)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 42, height: 42,
-            decoration: BoxDecoration(color: const Color(0xFFF3DCEB), borderRadius: BorderRadius.circular(13)),
-            child: const Icon(Icons.receipt_long_rounded, color: Color(0xFFF5C451), size: 22)),
+            decoration: BoxDecoration(color: const Color(0xFFE9DDE7), borderRadius: BorderRadius.circular(13)),
+            child: const Icon(Icons.receipt_long_rounded, color: Color(0xFFD9AD65), size: 22)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('#' + order['order_number'].toString(),
               style: const TextStyle(color: Color(0xFF17131C), fontSize: 15, fontWeight: FontWeight.w900)),
             Text(order['customer_name_snapshot'] as String? ?? 'Müşteri',
-              style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+              style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
           ])),
           Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(color: _statusColor(status).withValues(alpha: .15), borderRadius: BorderRadius.circular(30)),
             child: Text(status == 'completed' && order['fulfillment_type'] == 'delivery' ? 'Teslim edildi' : _statusLabel(status), style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w900))),
         ]),
-        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFFF3DCEB), height: 1)),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(color: Color(0xFFE9DDE7), height: 1)),
         ...items.map((item) {
           final options = _orderItemOptions(item);
           return Padding(
             padding: const EdgeInsets.only(bottom: 9),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFF5C451), fontWeight: FontWeight.w900)),
+                Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFD9AD65), fontWeight: FontWeight.w900)),
                 Expanded(child: Text(item['product_name_snapshot'] as String? ?? 'Ürün',
                   style: const TextStyle(color: Color(0xFF17131C), fontSize: 12, fontWeight: FontWeight.w800))),
               ]),
@@ -1887,19 +1887,19 @@ class _OrderCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF1F8),
+                        color: const Color(0xFFFCF1F6),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFF3DCEB)),
+                        border: Border.all(color: const Color(0xFFE9DDE7)),
                       ),
                       child: Text(option, style: const TextStyle(
-                        color: Color(0xFFE6007E), fontSize: 10, fontWeight: FontWeight.w700)),
+                        color: Color(0xFFB85A91), fontSize: 10, fontWeight: FontWeight.w700)),
                     )).toList()),
                 )
               else
                 const Padding(
                   padding: EdgeInsets.only(left: 28, top: 3),
                   child: Text('Ekstra seçenek yok', style: TextStyle(
-                    color: Color(0xFF786B80), fontSize: 10, fontStyle: FontStyle.italic)),
+                    color: Color(0xFF766A78), fontSize: 10, fontStyle: FontStyle.italic)),
                 ),
             ]),
           );
@@ -1911,17 +1911,17 @@ class _OrderCard extends StatelessWidget {
         const SizedBox(height: 10),
         Row(children: [
           Icon(order['fulfillment_type'] == 'delivery' ? Icons.delivery_dining_rounded : Icons.storefront_rounded,
-            color: const Color(0xFF786B80), size: 16),
+            color: const Color(0xFF766A78), size: 16),
           const SizedBox(width: 5),
           Text(order['fulfillment_type'] == 'delivery' ? 'Adrese teslim' : 'Gel-al',
-            style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+            style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
           const Spacer(),
           Text((order['total'] as num).toStringAsFixed(2) + ' ₺',
-            style: const TextStyle(color: Color(0xFFF5C451), fontSize: 17, fontWeight: FontWeight.w900)),
+            style: const TextStyle(color: Color(0xFFD9AD65), fontSize: 17, fontWeight: FontWeight.w900)),
         ]),
         if (order['customer_phone_snapshot'] != null) ...[
           const SizedBox(height: 7),
-          Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFF786B80), fontSize: 11)),
+          Text('Telefon: ' + order['customer_phone_snapshot'].toString(), style: const TextStyle(color: Color(0xFF766A78), fontSize: 11)),
         ],
         if (order['fulfillment_type'] == 'delivery' && status != 'completed') ...[
           if (order['delivery_address_snapshot'] != null)
@@ -1931,19 +1931,19 @@ class _OrderCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1F8),
+                  color: const Color(0xFFFCF1F6),
                   borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: const Color(0xFFF3DCEB)),
+                  border: Border.all(color: const Color(0xFFE9DDE7)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Row(children: [
-                    Icon(Icons.location_on_rounded, color: Color(0xFFE6007E), size: 17),
+                    Icon(Icons.location_on_rounded, color: Color(0xFFB85A91), size: 17),
                     SizedBox(width: 5),
                     Text('Teslimat adresi', style: TextStyle(color: Color(0xFF17131C), fontSize: 11, fontWeight: FontWeight.w900)),
                   ]),
                   const SizedBox(height: 5),
                   Text(order['delivery_address_snapshot'].toString(),
-                    style: const TextStyle(color: Color(0xFF33283A), fontSize: 11, height: 1.35)),
+                    style: const TextStyle(color: Color(0xFF443448), fontSize: 11, height: 1.35)),
                   if (order['delivery_latitude'] is num && order['delivery_longitude'] is num)
                     Align(
                       alignment: Alignment.centerLeft,
@@ -1960,9 +1960,9 @@ class _OrderCard extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 8),
             child: Row(children: [
-              Icon(Icons.lock_outline_rounded, size: 15, color: Color(0xFF8B5CF6)),
+              Icon(Icons.lock_outline_rounded, size: 15, color: Color(0xFF59345F)),
               SizedBox(width: 5),
-              Text('Teslim edildi · adres gizlendi', style: TextStyle(color: Color(0xFF8B5CF6), fontSize: 10, fontWeight: FontWeight.w800)),
+              Text('Teslim edildi · adres gizlendi', style: TextStyle(color: Color(0xFF59345F), fontSize: 10, fontWeight: FontWeight.w800)),
             ]),
           ),
         ],
@@ -1989,8 +1989,8 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 12),
           Wrap(spacing: 7, runSpacing: 7, children: nextStatuses.map((s) => FilledButton.tonal(
             style: FilledButton.styleFrom(
-              backgroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFE6007E) : const Color(0xFFE6007E),
-              foregroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFE6007E) : const Color(0xFFF5C451),
+              backgroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFB85A91) : const Color(0xFFB85A91),
+              foregroundColor: s == 'rejected' || s == 'cancelled' ? const Color(0xFFB85A91) : const Color(0xFFD9AD65),
               visualDensity: VisualDensity.compact,
             ),
             onPressed: busy ? null : () => onStatus(s),
@@ -2080,7 +2080,7 @@ class _BusinessRatingCard extends StatelessWidget {
         ? 0.0
         : reviews.fold<int>(0, (sum, review) => sum + (review['rating'] as int)) / reviews.length;
     return Card(
-      color: const Color(0xFFFFF1F8),
+      color: const Color(0xFFFCF1F6),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
@@ -2091,10 +2091,10 @@ class _BusinessRatingCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3DCEB),
+                color: const Color(0xFFE9DDE7),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.star_rounded, color: Color(0xFFF5C451), size: 34),
+              child: const Icon(Icons.star_rounded, color: Color(0xFFD9AD65), size: 34),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -2107,19 +2107,19 @@ class _BusinessRatingCard extends StatelessWidget {
                   Row(children: [
                     ...List.generate(5, (i) => Icon(
                       i < avg.round() ? Icons.star_rounded : Icons.star_outline_rounded,
-                      size: 17, color: const Color(0xFFF5C451))),
+                      size: 17, color: const Color(0xFFD9AD65))),
                     const SizedBox(width: 7),
                     Text(reviews.isEmpty ? 'Puan bekleniyor' : '${avg.toStringAsFixed(1)} / 5',
                       style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w700, fontSize: 12)),
                   ]),
                   const SizedBox(height: 3),
                   Text('${reviews.length} müşteri değerlendirmesi',
-                    style: const TextStyle(color: Color(0xFF786B80), fontSize: 12)),
+                    style: const TextStyle(color: Color(0xFF766A78), fontSize: 12)),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF786B80), size: 25),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF766A78), size: 25),
           ]),
         ),
       ),
@@ -2158,14 +2158,14 @@ class _DeliveryZoneCard extends StatelessWidget {
       color: const Color(0xFFFFFFFF),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: Color(0xFFF3DCEB)),
+        side: const BorderSide(color: Color(0xFFE9DDE7)),
       ),
       child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFFFFFF), Color(0xFFFFF7FC)],
+            colors: [Color(0xFFFFFFFF), Color(0xFFFFF7F8)],
           ),
         ),
         padding: const EdgeInsets.all(15),
@@ -2180,7 +2180,7 @@ class _DeliveryZoneCard extends StatelessWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFE6007E), Color(0xFFE6007E)],
+                      colors: [Color(0xFFB85A91), Color(0xFFB85A91)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -2212,7 +2212,7 @@ class _DeliveryZoneCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xFF786B80),
+                          color: Color(0xFF766A78),
                           fontSize: 11,
                           height: 1.35,
                         ),
@@ -2225,8 +2225,8 @@ class _DeliveryZoneCard extends StatelessWidget {
                   onPressed: onEdit,
                   visualDensity: VisualDensity.compact,
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFE5F1),
-                    foregroundColor: const Color(0xFFE6007E),
+                    backgroundColor: const Color(0xFFF7EAF1),
+                    foregroundColor: const Color(0xFFB85A91),
                   ),
                   icon: const Icon(Icons.edit_rounded, size: 19),
                 ),
@@ -2244,7 +2244,7 @@ class _DeliveryZoneCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFF3DCEB)),
+            const Divider(height: 1, color: Color(0xFFE9DDE7)),
             const SizedBox(height: 7),
             Row(
               children: [
@@ -2252,7 +2252,7 @@ class _DeliveryZoneCard extends StatelessWidget {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: active ? const Color(0xFF8B5CF6) : const Color(0xFF9B8CA3),
+                    color: active ? const Color(0xFF59345F) : const Color(0xFF9A8D9A),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -2262,8 +2262,8 @@ class _DeliveryZoneCard extends StatelessWidget {
                     active ? 'Teslimat bölgesi aktif' : 'Teslimat bölgesi pasif',
                     style: TextStyle(
                       color: active
-                          ? const Color(0xFF8B5CF6)
-                          : const Color(0xFF786B80),
+                          ? const Color(0xFF59345F)
+                          : const Color(0xFF766A78),
                       fontWeight: FontWeight.w800,
                       fontSize: 12,
                     ),
@@ -2271,7 +2271,7 @@ class _DeliveryZoneCard extends StatelessWidget {
                 ),
                 Switch.adaptive(
                   value: active,
-                  activeTrackColor: const Color(0xFFE6007E),
+                  activeTrackColor: const Color(0xFFB85A91),
                   onChanged: onToggle,
                 ),
               ],
@@ -2294,17 +2294,17 @@ class _ZoneInfoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFEBD7F6),
+        color: const Color(0xFFEEE7F2),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFFF3DCEB)),
+        border: Border.all(color: const Color(0xFFE9DDE7)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: const Color(0xFFE6007E)),
+          Icon(icon, size: 13, color: const Color(0xFFB85A91)),
           const SizedBox(width: 5),
           Text(label, style: const TextStyle(
-            color: Color(0xFF21172B),
+            color: Color(0xFF59345F),
             fontSize: 10,
             fontWeight: FontWeight.w800,
           )),

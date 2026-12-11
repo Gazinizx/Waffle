@@ -253,7 +253,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                   child: Row(
                     children: [
                       const Icon(Icons.admin_panel_settings_outlined,
-                          color: Color(0xFFEBD7F6), size: 34),
+                          color: Color(0xFFEEE7F2), size: 34),
                       const SizedBox(width: 13),
                       Expanded(
                         child: Column(
@@ -335,7 +335,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                               Text(
                                 application['application_note'] as String,
                                 style: const TextStyle(
-                                    color: Color(0xFF786B80), height: 1.4),
+                                    color: Color(0xFF766A78), height: 1.4),
                               ),
                             ],
                             if (isPending) ...[
@@ -424,7 +424,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(ticket['subject'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
                             const SizedBox(height: 5),
-                            Text(ticket['message'] as String, style: const TextStyle(color: Color(0xFF786B80))),
+                            Text(ticket['message'] as String, style: const TextStyle(color: Color(0xFF766A78))),
                             DropdownButtonFormField<String>(
                               initialValue: ticket['status'] as String,
                               decoration: const InputDecoration(labelText: 'Talep durumu'),
@@ -462,12 +462,12 @@ class _InfoLine extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 16, color: const Color(0xFFE6007E)),
+            Icon(icon, size: 16, color: const Color(0xFFB85A91)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(value,
                   style: const TextStyle(
-                      color: Color(0xFF786B80), fontSize: 12)),
+                      color: Color(0xFF766A78), fontSize: 12)),
             ),
           ],
         ),
@@ -489,15 +489,15 @@ class _StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: status == 'approved'
-            ? const Color(0xFFEBD7F6)
+            ? const Color(0xFFEEE7F2)
             : status == 'rejected'
-                ? const Color(0xFFFFE5F1)
-                : const Color(0xFFFFE5F1),
+                ? const Color(0xFFF7EAF1)
+                : const Color(0xFFF7EAF1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(label,
           style: const TextStyle(
-              color: Color(0xFFE6007E),
+              color: Color(0xFFB85A91),
               fontSize: 10,
               fontWeight: FontWeight.w800)),
     );

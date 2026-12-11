@@ -90,7 +90,7 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
             const SizedBox(height: 8),
             const Text(
               'Başvurun platform ekibi tarafından incelenir. Onaylandıktan sonra mağazan yayına alınır.',
-              style: TextStyle(color: Color(0xFF786B80), height: 1.5),
+              style: TextStyle(color: Color(0xFF766A78), height: 1.5),
             ),
             const SizedBox(height: 20),
             _field(_name, 'İşletme adı', Icons.storefront_outlined),
