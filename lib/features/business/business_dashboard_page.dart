@@ -92,7 +92,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           .eq('business_id', widget.businessId).order('city'),
       Backend.client.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id', widget.businessId).order('created_at', ascending: false) ,
       Backend.client.from('coupons')
-          .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active')
+          .select('id,code,discount_type,discount_value,minimum_order,usage_limit,usage_count,is_active,starts_at,ends_at')
           .eq('business_id', widget.businessId).order('created_at', ascending: false),
     ]);
     return _DashboardData(
@@ -750,68 +750,130 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     minimum.dispose();
   }
 
-  Future<void> _addCoupon() async {
-    final code = TextEditingController();
-    final value = TextEditingController();
-    final minimum = TextEditingController(text: '0');
-    final usageLimit = TextEditingController();
-    var type = 'fixed';
+  Future<void> _addCoupon({Map<String, dynamic>? coupon}) async {
+    final isEditing = coupon != null;
+    final code = TextEditingController(text: coupon?['code'] as String? ?? '');
+    final value = TextEditingController(text: coupon?['discount_value']?.toString() ?? '');
+    final minimum = TextEditingController(text: (coupon?['minimum_order'] ?? 0).toString());
+    final usageLimit = TextEditingController(text: coupon?['usage_limit']?.toString() ?? '');
+    var type = coupon?['discount_type'] as String? ?? 'fixed';
+    DateTime? startsAt = DateTime.tryParse(coupon?['starts_at']?.toString() ?? '');
+    DateTime? endsAt = DateTime.tryParse(coupon?['ends_at']?.toString() ?? '');
+
+    String dateLabel(DateTime? date) => date == null
+        ? 'Sınır yok'
+        : '\${date.day.toString().padLeft(2, '0')}.\${date.month.toString().padLeft(2, '0')}.\${date.year}';
+
     final saved = await showDialog<bool>(
       context: context,
       builder: (d) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Yeni kupon oluştur'),
-          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: code, textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Kupon kodu')),
-            DropdownButtonFormField<String>(
-              initialValue: type,
-              decoration: const InputDecoration(labelText: 'İndirim türü'),
-              items: const [
-                DropdownMenuItem(value: 'fixed', child: Text('Sabit tutar (₺)')),
-                DropdownMenuItem(value: 'percentage', child: Text('Yüzde (%)')),
-              ],
-              onChanged: (v) => setDialogState(() => type = v ?? 'fixed'),
-            ),
-            TextField(controller: value, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: type == 'fixed' ? 'İndirim tutarı (₺)' : 'İndirim oranı (%)')),
-            TextField(controller: minimum, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
-            TextField(controller: usageLimit, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Kullanım limiti (boş = sınırsız)')),
-          ])),
+          title: Text(isEditing ? 'Kuponu düzenle' : 'Yeni kupon oluştur'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: code, enabled: !isEditing,
+                textCapitalization: TextCapitalization.characters,
+                decoration: const InputDecoration(labelText: 'Kupon kodu')),
+              DropdownButtonFormField<String>(
+                initialValue: type,
+                decoration: const InputDecoration(labelText: 'İndirim türü'),
+                items: const [
+                  DropdownMenuItem(value: 'fixed', child: Text('Sabit tutar (₺)')),
+                  DropdownMenuItem(value: 'percentage', child: Text('Yüzde (%)')),
+                ],
+                onChanged: (v) => setDialogState(() => type = v ?? 'fixed'),
+              ),
+              TextField(controller: value,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: type == 'fixed' ? 'İndirim tutarı (₺)' : 'İndirim oranı (%)')),
+              TextField(controller: minimum,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Minimum sepet (₺)')),
+              TextField(controller: usageLimit, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Kullanım limiti (boş = sınırsız)')),
+              const SizedBox(height: 12),
+              Align(alignment: Alignment.centerLeft,
+                child: Text('Geçerlilik tarihleri', style: Theme.of(context).textTheme.titleSmall)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: OutlinedButton.icon(
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text('Başlangıç: \${dateLabel(startsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  onPressed: () async {
+                    final selected = await showDatePicker(
+                      context: context, initialDate: startsAt ?? DateTime.now(),
+                      firstDate: DateTime(2024), lastDate: DateTime(2100));
+                    if (selected != null) setDialogState(() => startsAt = selected);
+                  },
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: OutlinedButton.icon(
+                  icon: const Icon(Icons.event_busy_outlined),
+                  label: Text('Bitiş: \${dateLabel(endsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  onPressed: () async {
+                    final selected = await showDatePicker(
+                      context: context, initialDate: endsAt ?? startsAt ?? DateTime.now(),
+                      firstDate: startsAt ?? DateTime(2024), lastDate: DateTime(2100));
+                    if (selected != null) setDialogState(() => endsAt = selected);
+                  },
+                )),
+              ]),
+              Align(alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => setDialogState(() { startsAt = null; endsAt = null; }),
+                  child: const Text('Tarih sınırlarını kaldır'))),
+            ]),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Oluştur')),
+            FilledButton(onPressed: () => Navigator.pop(d, true),
+              child: Text(isEditing ? 'Kaydet' : 'Oluştur')),
           ],
         ),
       ),
     );
+
     if (saved == true) {
       final normalized = code.text.trim().toUpperCase();
       final discount = double.tryParse(value.text.trim().replaceAll(',', '.'));
       final minValue = double.tryParse(minimum.text.trim().replaceAll(',', '.'));
       final limit = usageLimit.text.trim().isEmpty ? null : int.tryParse(usageLimit.text.trim());
       final validCode = RegExp(r'^[A-Z0-9_-]{3,20}$').hasMatch(normalized);
+      final validDates = startsAt == null || endsAt == null || !endsAt!.isBefore(startsAt!);
       if (!validCode || discount == null || discount <= 0 ||
-          (type == 'percentage' && discount > 100) ||
-          minValue == null || minValue < 0 ||
-          (usageLimit.text.trim().isNotEmpty && (limit == null || limit < 1))) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kupon bilgilerini kontrol et.')));
+          (type == 'percentage' && discount > 100) || minValue == null || minValue < 0 ||
+          (usageLimit.text.trim().isNotEmpty && (limit == null || limit < 1)) || !validDates) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kupon bilgilerini ve geçerlilik tarihlerini kontrol et.')));
       } else {
+        final payload = <String, dynamic>{
+          'discount_type': type,
+          'discount_value': discount,
+          'minimum_order': minValue,
+          'usage_limit': limit,
+          'starts_at': startsAt == null ? null : DateTime(startsAt!.year, startsAt!.month, startsAt!.day).toIso8601String(),
+          'ends_at': endsAt == null ? null : DateTime(endsAt!.year, endsAt!.month, endsAt!.day, 23, 59, 59).toIso8601String(),
+        };
+        if (!isEditing) payload.addAll({
+          'business_id': widget.businessId, 'code': normalized, 'is_active': true,
+        });
         try {
-          await Backend.client.from('coupons').insert({
-            'business_id': widget.businessId, 'code': normalized,
-            'discount_type': type, 'discount_value': discount,
-            'minimum_order': minValue, 'usage_limit': limit, 'is_active': true,
-          });
+          if (isEditing) {
+            await Backend.client.from('coupons').update(payload).eq('id', coupon['id'] as String);
+          } else {
+            await Backend.client.from('coupons').insert(payload);
+          }
           _reload();
         } catch (e) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Kupon oluşturulamadı: ' + e.toString())));
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Kupon kaydedilemedi: $e')));
         }
       }
     }
-    code.dispose(); value.dispose(); minimum.dispose(); usageLimit.dispose();
+    code.dispose();
+    value.dispose();
+    minimum.dispose();
+    usageLimit.dispose();
   }
 
   Future<void> _settings(_DashboardData data) async {
@@ -1215,26 +1277,64 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   },
                 )),
                 const SizedBox(height: 18),
-                _SectionTitle(title: 'Kampanyalar', action: '+ Kupon oluştur', onAction: _addCoupon),
-                if (data.coupons.isEmpty) const _EmptyPanel('Henüz kampanya veya kupon oluşturmadın.')
-                else ...data.coupons.map((coupon) {
-                  final label = coupon['discount_type'] == 'percentage'
-                    ? coupon['discount_value'].toString() + '% indirim'
-                    : (coupon['discount_value'] as num).toStringAsFixed(2) + ' ₺ indirim';
-                  final limit = coupon['usage_limit'];
-                  final usage = coupon['usage_count'].toString() + (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
-                  final minimumLabel = (coupon['minimum_order'] as num? ?? 0).toDouble();
-                  final conditions = minimumLabel > 0 ? ' · Min. sepet ${minimumLabel.toStringAsFixed(0)} ₺' : ' · Minimum sepet yok';
-                  return Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                    activeColor: const Color(0xFFB85A91),
-                    secondary: const Icon(Icons.local_offer_rounded, color: Color(0xFFD9AD65)),
-                    title: Text(coupon['code'] as String, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w800)),
-                    subtitle: Text(label + conditions + '\n' + usage, style: const TextStyle(color: Color(0xFF766A78), height: 1.45)),
-                    value: coupon['is_active'] as bool,
-                    onChanged: (v) async { await Backend.client.from('coupons').update({'is_active': v}).eq('id', coupon['id'] as String); _reload(); },
-                  ));
-                }),
+                _SectionTitle(title: 'Kampanyalar', action: '+ Kupon oluştur', onAction: () => _addCoupon()),
+                if (data.coupons.isEmpty)
+                  const _EmptyPanel('Henüz kampanya veya kupon oluşturmadın.')
+                else
+                  ...data.coupons.map((coupon) {
+                    final percentage = coupon['discount_type'] == 'percentage';
+                    final amount = (coupon['discount_value'] as num).toDouble();
+                    final minimum = (coupon['minimum_order'] as num? ?? 0).toDouble();
+                    final usageCount = (coupon['usage_count'] as num? ?? 0).toInt();
+                    final usageLimit = coupon['usage_limit'] as int?;
+                    final start = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
+                    final end = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
+                    final active = coupon['is_active'] as bool? ?? false;
+                    final period = start == null && end == null
+                        ? 'Süresiz'
+                        : '\${start == null ? 'Başlangıç yok' : '\${start.day}.\${start.month}.\${start.year}'} – \${end == null ? 'Bitiş yok' : '\${end.day}.\${end.month}.\${end.year}'}';
+                    return Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFE9DDE7))),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Container(width: 42, height: 42,
+                            decoration: BoxDecoration(color: const Color(0xFFFFF1F7),
+                              borderRadius: BorderRadius.circular(13)),
+                            child: const Icon(Icons.confirmation_number_rounded, color: Color(0xFFB85A91))),
+                          const SizedBox(width: 11),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(coupon['code'] as String, style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF17131C))),
+                            Text(percentage ? '%\${amount.toStringAsFixed(0)} indirim' : '\${amount.toStringAsFixed(2)} ₺ indirim',
+                              style: const TextStyle(color: Color(0xFFB85A91), fontSize: 13, fontWeight: FontWeight.w800)),
+                          ])),
+                          IconButton(tooltip: 'Kuponu düzenle',
+                            onPressed: () => _addCoupon(coupon: coupon),
+                            icon: const Icon(Icons.edit_outlined)),
+                          Switch(value: active, activeColor: const Color(0xFFB85A91),
+                            onChanged: (value) async {
+                              await Backend.client.from('coupons').update({'is_active': value})
+                                .eq('id', coupon['id'] as String);
+                              _reload();
+                            }),
+                        ]),
+                        const Divider(height: 18),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          _InfoChip(icon: Icons.shopping_basket_outlined,
+                            label: minimum > 0 ? 'Min. sepet \${minimum.toStringAsFixed(0)} ₺' : 'Alt limit yok'),
+                          _InfoChip(icon: Icons.people_alt_outlined,
+                            label: usageLimit == null ? '\$usageCount kullanım · sınırsız' : '\$usageCount / \$usageLimit kullanım'),
+                          _InfoChip(icon: Icons.calendar_month_outlined, label: period),
+                          _InfoChip(icon: active ? Icons.check_circle_outline : Icons.pause_circle_outline,
+                            label: active ? 'Yayında' : 'Pasif'),
+                        ]),
+                      ]),
+                    );
+                  }),
                 const SizedBox(height: 18),
                 _ManagementTile(icon: Icons.star_rounded, title: 'Değerlendirmeler', subtitle: 'Müşteri yorumlarını görüntüle',
                   action: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BusinessReviewsPage(businessId: widget.businessId))).then((_) => _reload())),
