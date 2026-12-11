@@ -434,6 +434,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
  Future<void> rateBusiness(_OrderDetailData data) async {
+  if (data.review != null) return;
   var rating=data.review?['rating'] as int? ?? 5;
   final comment=TextEditingController(text:data.review?['comment'] as String? ?? '');
   final chosen=await showDialog<int>(context:context,builder:(d)=>StatefulBuilder(builder:(context,setD)=>AlertDialog(
@@ -441,7 +442,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
    content:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Deneyimini 5 yıldız üzerinden puanla.'),Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(5,(i)=>IconButton(onPressed:()=>setD(()=>rating=i+1),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFB85A91),size:34)))),TextField(controller:comment,maxLength:500,maxLines:3,decoration:const InputDecoration(labelText:'Yorumun (isteğe bağlı)'))]),
    actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text('Vazgeç')),FilledButton(onPressed:()=>Navigator.pop(d,rating),child:const Text('Gönder'))]
   )));
-  if(chosen!=null){try{final user=Backend.client.auth.currentUser;if(user==null)throw Exception('Giriş yapmalısın.');await Backend.client.from('business_reviews').upsert({'business_id':data.order['business_id'],'order_id':widget.orderId,'customer_id':user.id,'rating':chosen,'comment':comment.text.trim().isEmpty?null:comment.text.trim()},onConflict:'order_id');if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Değerlendirmen kaydedildi.')));setState(()=>_detailFuture=_loadDetail());}}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Değerlendirme kaydedilemedi: $e')));}}
+  if(chosen!=null){try{final user=Backend.client.auth.currentUser;if(user==null)throw Exception('Giriş yapmalısın.');await Backend.client.from('business_reviews').insert({'business_id':data.order['business_id'],'order_id':widget.orderId,'customer_id':user.id,'rating':chosen,'comment':comment.text.trim().isEmpty?null:comment.text.trim()});if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Değerlendirmen kaydedildi.')));setState(()=>_detailFuture=_loadDetail());}}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Değerlendirme kaydedilemedi: $e')));}}
   comment.dispose();
  }
 
@@ -586,7 +587,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               ),
               const SizedBox(height: 10),
-              if(order['status']=='completed') ...[const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>rateBusiness(data),icon:const Icon(Icons.star_rounded),label:Text(data.review==null?'İşletmeyi değerlendir':'Değerlendirmeni düzenle')))],
+              if(order['status']=='completed') ...[const SizedBox(height:12),SizedBox(width:double.infinity,child:data.review==null?FilledButton.icon(onPressed:()=>rateBusiness(data),icon:const Icon(Icons.star_rounded),label:const Text('İşletmeyi değerlendir')):OutlinedButton.icon(onPressed:null,icon:const Icon(Icons.check_circle_outline_rounded),label:const Text('Değerlendirmen alındı')))],
               Card(
                 child: Column(
                   children: [
