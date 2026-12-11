@@ -2386,6 +2386,27 @@ class _DeliveryZoneCard extends StatelessWidget {
   }
 }
 
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF1F7),
+      borderRadius: BorderRadius.circular(30),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 13, color: const Color(0xFFB85A91)),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(
+        color: Color(0xFF59345F), fontSize: 10, fontWeight: FontWeight.w700)),
+    ]),
+  );
+}
+
 class _ZoneInfoPill extends StatelessWidget {
   const _ZoneInfoPill({required this.icon, required this.label});
 
