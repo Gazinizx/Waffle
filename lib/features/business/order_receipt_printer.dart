@@ -531,3 +531,5 @@ class _PrinterSelection {
   final PrinterDevice device;
   final PaperSize paperSize;
 }
+
+// Android compileSdk 36 compatibility build trigger.
