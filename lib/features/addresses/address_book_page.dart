@@ -77,78 +77,110 @@ class _AddressBookPageState extends State<AddressBookPage> {
             data: Theme.of(dialogContext).copyWith(
               inputDecorationTheme: InputDecorationTheme(
                 filled: true,
-                fillColor: const Color(0xFFF8F1F6),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                labelStyle: const TextStyle(color: Color(0xFF887B89), fontSize: 13),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFEDE2EA))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFB85A91), width: 1.5)),
+                fillColor: const Color(0xFFFCF7FA),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
+                labelStyle: const TextStyle(color: Color(0xFF766A78), fontSize: 12, fontWeight: FontWeight.w600),
+                prefixIconColor: const Color(0xFFB85A91),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE9DDE7))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFB85A91), width: 1.6)),
               ),
             ),
             child: SizedBox(
-            width: 460,
-            child: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextFormField(controller: label, decoration: const InputDecoration(labelText: 'Adres başlığı (Ev, İş...)'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Başlık gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: name, textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Teslim alacak kişi'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Ad soyad gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: phone, keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Telefon'),
-                    validator: (v) => v == null || v.trim().length < 10 ? 'Geçerli telefon gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: city, textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'İl'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'İl gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: district, textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'İlçe'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'İlçe gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: neighborhood, textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Mahalle'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Mahalle gerekli' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: line, maxLines: 3,
-                    decoration: const InputDecoration(labelText: 'Cadde, sokak, bina ve daire no'),
-                    validator: (v) => v == null || v.trim().length < 5 ? 'Açık adres gerekli' : null),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final point = await MapLocationPicker.pick(
-                          dialogContext,
-                          latitude: latitude,
-                          longitude: longitude,
-                        );
-                        if (point != null) {
-                          setDialogState(() {
-                            latitude = point.latitude;
-                            longitude = point.longitude;
-                          });
-                        }
+              width: 460,
+              child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF59345F), Color(0xFFB85A91)]),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(children: [
+                        Container(width: 42, height: 42,
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
+                          child: const Icon(Icons.location_on_rounded, color: Colors.white)),
+                        const SizedBox(width: 11),
+                        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Teslimat konumun', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 3),
+                          Text('Siparişinin doğru adrese ulaşması için haritada işaretle.',
+                            style: TextStyle(color: Color(0xFFF8EAF2), fontSize: 10, height: 1.3)),
+                        ])),
+                      ]),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('ADRES BİLGİLERİ', style: TextStyle(color: Color(0xFF59345F), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 9),
+                    TextFormField(controller: label, textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Adres adı · Ev, İş, Diğer', prefixIcon: Icon(Icons.bookmark_outline_rounded)),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Başlık gerekli' : null),
+                    const SizedBox(height: 10),
+                    TextFormField(controller: name, textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Teslim alacak kişi', prefixIcon: Icon(Icons.person_outline_rounded)),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Ad soyad gerekli' : null),
+                    const SizedBox(height: 10),
+                    TextFormField(controller: phone, keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(labelText: 'Telefon numarası', prefixIcon: Icon(Icons.phone_outlined)),
+                      validator: (v) => v == null || v.trim().length < 10 ? 'Geçerli telefon gerekli' : null),
+                    const SizedBox(height: 17),
+                    const Text('AÇIK ADRES', style: TextStyle(color: Color(0xFF59345F), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 9),
+                    TextFormField(controller: city, textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'İl', prefixIcon: Icon(Icons.location_city_outlined)),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'İl gerekli' : null),
+                    const SizedBox(height: 10),
+                    TextFormField(controller: district, textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'İlçe', prefixIcon: Icon(Icons.map_outlined)),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'İlçe gerekli' : null),
+                    const SizedBox(height: 10),
+                    TextFormField(controller: neighborhood, textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Mahalle', prefixIcon: Icon(Icons.near_me_outlined)),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Mahalle gerekli' : null),
+                    const SizedBox(height: 10),
+                    TextFormField(controller: line, maxLines: 2, textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(labelText: 'Cadde, sokak, bina ve daire no', prefixIcon: Icon(Icons.signpost_outlined), alignLabelWithHint: true),
+                      validator: (v) => v == null || v.trim().length < 5 ? 'Açık adres gerekli' : null),
+                    const SizedBox(height: 14),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(17),
+                      onTap: () async {
+                        final point = await MapLocationPicker.pick(dialogContext, latitude: latitude, longitude: longitude);
+                        if (point != null) setDialogState(() { latitude = point.latitude; longitude = point.longitude; });
                       },
-                      icon: const Icon(Icons.map_outlined),
-                      label: Text(latitude == null
-                          ? 'Haritadan tam konum seç'
-                          : 'Konum seçildi · ${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}'),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: latitude == null ? const Color(0xFFFCF1F6) : const Color(0xFFF1F7F1),
+                          borderRadius: BorderRadius.circular(17),
+                          border: Border.all(color: latitude == null ? const Color(0xFFE9DDE7) : const Color(0xFFB8D9BF)),
+                        ),
+                        child: Row(children: [
+                          Container(width: 42, height: 42,
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+                            child: Icon(latitude == null ? Icons.add_location_alt_rounded : Icons.check_circle_rounded,
+                              color: latitude == null ? const Color(0xFFB85A91) : const Color(0xFF438A54))),
+                          const SizedBox(width: 11),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(latitude == null ? 'Haritadan konum seç' : 'Konum başarıyla seçildi',
+                              style: const TextStyle(color: Color(0xFF241B28), fontSize: 12, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 3),
+                            Text(latitude == null ? 'Teslimat için tam konum zorunludur.' : '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}',
+                              style: const TextStyle(color: Color(0xFF766A78), fontSize: 10)),
+                          ])),
+                          const Icon(Icons.chevron_right_rounded, color: Color(0xFF766A78)),
+                        ]),
+                      ),
                     ),
-                  ),
-                  if (latitude == null)
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('Sipariş için harita konumu zorunludur.',
-                        style: TextStyle(color: Color(0xFFB85A91), fontSize: 12)),
-                    ),
-                ]),
+                    if (latitude == null)
+                      const Padding(padding: EdgeInsets.only(top: 7), child: Text('Sipariş verebilmek için harita konumunu seçmelisin.',
+                        style: TextStyle(color: Color(0xFFB85A91), fontSize: 10, fontWeight: FontWeight.w600))),
+                  ]),
+                ),
               ),
-            ),
             ),
           ),
           actions: [
