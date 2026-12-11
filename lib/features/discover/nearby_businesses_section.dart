@@ -296,7 +296,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                   right: 5,
                                   child: DecoratedBox(
                                     decoration: const BoxDecoration(
-                                      color: Color(0xE6FFFDF9),
+                                      color: Color(0xE6FFF7F8),
                                       shape: BoxShape.circle,
                                     ),
                                     child: FavoriteButton(

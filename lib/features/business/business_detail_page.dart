@@ -119,7 +119,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                         color: const Color(0xFFFFFFFF),
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(color: const Color(0xFFE9DDE7)),
-                        boxShadow: const [BoxShadow(color: Color(0x108D5A45), blurRadius: 18, offset: Offset(0, 7))],
+                        boxShadow: const [BoxShadow(color: Color(0x1017131C), blurRadius: 18, offset: Offset(0, 7))],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -470,7 +470,7 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         clipBehavior: Clip.antiAlias,
         elevation: 2,
-        shadowColor: const Color(0x2225213A),
+        shadowColor: const Color(0x2217131C),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: Color(0xFFE9DDE7)),
@@ -840,7 +840,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: const Color(0xFFE9DDE7)),
         boxShadow: const [
-          BoxShadow(color: Color(0x0A3A251F), blurRadius: 10, offset: Offset(0, 3)),
+          BoxShadow(color: Color(0x0A17131C), blurRadius: 10, offset: Offset(0, 3)),
         ],
       ),
       child: Column(

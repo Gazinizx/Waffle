@@ -253,7 +253,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFE9DDE7),
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0xFFE3D5E1)),
+                              border: Border.all(color: const Color(0xFFE9DDE7)),
                             ),
                             child: image.text.trim().isEmpty
                                 ? const Column(
@@ -1906,7 +1906,7 @@ class _OrderCard extends StatelessWidget {
         }),
         if (order['customer_note'] != null && (order['customer_note'] as String).isNotEmpty) ...[
           const SizedBox(height: 7),
-          Text('Not: ' + order['customer_note'].toString(), style: const TextStyle(color: Color(0xFFD5B99D), fontSize: 11)),
+          Text('Not: ' + order['customer_note'].toString(), style: const TextStyle(color: Color(0xFFD9AD65), fontSize: 11)),
         ],
         const SizedBox(height: 10),
         Row(children: [
