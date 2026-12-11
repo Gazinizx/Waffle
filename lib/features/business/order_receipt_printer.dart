@@ -27,14 +27,16 @@ abstract final class OrderReceiptPrinter {
         .map((item) => Map<String, dynamic>.from(item as Map))
         .toList();
     final document = pw.Document();
+    final regularFont = await PdfGoogleFonts.notoSansRegular();
+    final boldFont = await PdfGoogleFonts.notoSansBold();
 
     document.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.roll80,
         margin: const pw.EdgeInsets.fromLTRB(18, 20, 18, 20),
         theme: pw.ThemeData.withFont(
-          base: pw.Font.helvetica(),
-          bold: pw.Font.helveticaBold(),
+          base: regularFont,
+          bold: boldFont,
         ),
         build: (context) => [
           pw.Center(
@@ -45,16 +47,16 @@ abstract final class OrderReceiptPrinter {
             ),
           ),
           pw.SizedBox(height: 5),
-          pw.Center(child: pw.Text('SIPARIS FISI', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))),
+          pw.Center(child: pw.Text('SİPARİŞ FİŞİ', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))),
           pw.Divider(),
-          _line('Siparis No', '#${order['order_number'] ?? '-'}'),
+          _line('Sipariş No', '#${order['order_number'] ?? '-'}'),
           _line('Tarih', _date(order['created_at'])),
-          _line('Musteri', _printable(order['customer_name_snapshot']?.toString() ?? '-')),
+          _line('Müşteri', _printable(order['customer_name_snapshot']?.toString() ?? '-')),
           _line('Telefon', order['customer_phone_snapshot']?.toString() ?? '-'),
           _line('Teslimat', isDelivery ? 'Paket servis' : 'Gel-al'),
-          _line('Odeme', _paymentLabel(order['payment_method']?.toString())),
+          _line('Ödeme', _paymentLabel(order['payment_method']?.toString())),
           pw.Divider(),
-          pw.Text('URUNLER', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+          pw.Text('ÜRÜNLER', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 7),
           ...items.map((item) {
             final quantity = item['quantity'] ?? 1;
@@ -87,7 +89,7 @@ abstract final class OrderReceiptPrinter {
           pw.Divider(),
           _line('Ara toplam', '${_money(order['subtotal'])} TL'),
           _line('Teslimat', '${_money(order['delivery_fee'])} TL'),
-          _line('Indirim', '-${_money(order['coupon_discount'])} TL'),
+          _line('İndirim', '-${_money(order['coupon_discount'])} TL'),
           pw.SizedBox(height: 4),
           pw.Container(
             padding: const pw.EdgeInsets.symmetric(vertical: 7),
@@ -96,24 +98,24 @@ abstract final class OrderReceiptPrinter {
           ),
           if (isDelivery) ...[
             pw.SizedBox(height: 9),
-            pw.Text('TESLIMAT ADRESI', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+            pw.Text('TESLİMAT ADRESİ', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 3),
             pw.Text(
               status == 'completed'
-                  ? 'Teslimat tamamlandi.'
+                  ? 'Teslimat tamamlandı.'
                   : _printable(order['delivery_address_snapshot']?.toString() ?? 'Adres bilgisi yok'),
               style: const pw.TextStyle(fontSize: 8, lineSpacing: 2),
             ),
           ],
           if ((order['customer_note']?.toString().trim().isNotEmpty ?? false)) ...[
             pw.SizedBox(height: 8),
-            pw.Text('Musteri notu: ${_printable(order['customer_note'].toString())}', style: const pw.TextStyle(fontSize: 8)),
+            pw.Text('Müşteri notu: ${_printable(order['customer_note'].toString())}', style: const pw.TextStyle(fontSize: 8)),
           ],
           pw.SizedBox(height: 12),
           if (locationUrl != null) ...[
             pw.SizedBox(height: 10),
-            pw.Center(child: pw.Text('Adres konumu icin okutun', style: const pw.TextStyle(fontSize: 8))),
-            pw.Center(child: pw.Text('Teslim edilene kadar gecerlidir', style: const pw.TextStyle(fontSize: 7))),
+            pw.Center(child: pw.Text('Adres konumu için okutun', style: const pw.TextStyle(fontSize: 8))),
+            pw.Center(child: pw.Text('Teslim edilene kadar geçerlidir', style: const pw.TextStyle(fontSize: 7))),
             pw.SizedBox(height: 5),
             pw.Center(
               child: pw.BarcodeWidget(
@@ -125,8 +127,8 @@ abstract final class OrderReceiptPrinter {
               ),
             ),
           ] else if (isDelivery) ...[
-            pw.Center(child: pw.Text('TESLIMAT TAMAMLANDI', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold))),
-            pw.Center(child: pw.Text('Adres QR erisimi kapatildi.', style: const pw.TextStyle(fontSize: 8))),
+            pw.Center(child: pw.Text('TESLİMAT TAMAMLANDI', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold))),
+            pw.Center(child: pw.Text('Adres QR erişimi kapatıldı.', style: const pw.TextStyle(fontSize: 8))),
           ],
         ],
       ),
@@ -202,11 +204,5 @@ abstract final class OrderReceiptPrinter {
     return const [];
   }
 
-  static String _printable(String value) => value
-      .replaceAll('ğ', 'g').replaceAll('Ğ', 'G')
-      .replaceAll('ü', 'u').replaceAll('Ü', 'U')
-      .replaceAll('ş', 's').replaceAll('Ş', 'S')
-      .replaceAll('ı', 'i').replaceAll('İ', 'I')
-      .replaceAll('ö', 'o').replaceAll('Ö', 'O')
-      .replaceAll('ç', 'c').replaceAll('Ç', 'C');
+  static String _printable(String value) => value;
 }
