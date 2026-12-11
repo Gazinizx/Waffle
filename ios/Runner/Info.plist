@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Fiş yazıcısını bulmak ve Bluetooth üzerinden yazdırmak için Bluetooth erişimi gerekir.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Aynı ağdaki fiş yazıcısını bulmak ve yazdırmak için yerel ağ erişimi gerekir.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Teslimat adresini haritada tam konumunda seçebilmen için konum erişimi gerekiyor.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

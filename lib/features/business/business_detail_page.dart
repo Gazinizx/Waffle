@@ -64,10 +64,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
   @override
   Widget build(BuildContext context) {
     final business = widget.business;
-    const ink = Color(0xFF382319);
-    const muted = Color(0xFF8A7464);
-    const cream = Color(0xFFFFF8EF);
-    const caramel = Color(0xFFC77B3D);
+    const ink = Color(0xFF281A30);
+    const muted = Color(0xFF796D82);
+    const cream = Color(0xFFF7F1F8);
+    const caramel = Color(0xFF8A477D);
     return Scaffold(
       backgroundColor: cream,
       appBar: AppBar(
@@ -115,10 +115,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
-                        height: 224, width: double.infinity, clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
-                          color: const Color(0xFFEAD7C2),
-                          boxShadow: const [BoxShadow(color: Color(0x1C382319), blurRadius: 22, offset: Offset(0, 9))]),
+                        height: 244, width: double.infinity, clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(30),
+                          color: const Color(0xFFE8D9EB),
+                          boxShadow: const [BoxShadow(color: Color(0x1C281A30), blurRadius: 22, offset: Offset(0, 9))]),
                         child: Stack(fit: StackFit.expand, children: [
                           if (business.coverUrl?.isNotEmpty == true)
                             Image.network(business.coverUrl!, fit: BoxFit.cover,
@@ -126,12 +126,12 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                           else const _StoreCoverFallback(),
                           const DecoratedBox(decoration: BoxDecoration(
                             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                              colors: [Color(0x08000000), Color(0xAA21150E)]))),
+                              colors: [Color(0x08000000), Color(0xAA1D1024)]))),
                           Positioned(left: 18, right: 18, bottom: 18, child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end, children: [
                               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(color: const Color(0xD9FFF8EF), borderRadius: BorderRadius.circular(30)),
+                                  decoration: BoxDecoration(color: const Color(0xE6F7F1F8), borderRadius: BorderRadius.circular(30)),
                                   child: const Text('WAFFLECIM · LEZZET DURAĞI',
                                     style: TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
                                 const SizedBox(height: 9),
@@ -153,7 +153,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       const SizedBox(height: 14),
                       Material(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(24),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(22),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -161,10 +161,10 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: const Color(0xFFEDE0D2))),
+                              border: Border.all(color: const Color(0xFFE6D9EB))),
                             child: Row(children: [
                               Container(width: 48, height: 48, decoration: BoxDecoration(
-                                color: const Color(0xFFFFF1D9), borderRadius: BorderRadius.circular(15)),
+                                color: const Color(0xFFF0E4F3), borderRadius: BorderRadius.circular(15)),
                                 child: const Icon(Icons.star_rounded, color: caramel, size: 29)),
                               const SizedBox(width: 12),
                               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -204,8 +204,8 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                       child: Container(
                         padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(color: const Color(0xFFFFF1DD), borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFF0DFC5))),
+                        decoration: BoxDecoration(color: const Color(0xFFF0E7F4), borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFE6D9EB))),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             const Expanded(child: Text('Misafirlerimiz ne diyor?',
@@ -308,20 +308,15 @@ class _StoreProductGrid extends StatelessWidget {
   final ValueChanged<_StoreProduct> onOpen;
 
   @override
-  Widget build(BuildContext context) => GridView.builder(
+  Widget build(BuildContext context) => ListView.separated(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     itemCount: products.length,
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      crossAxisSpacing: 11,
-      mainAxisSpacing: 12,
-      childAspectRatio: 0.78,
-    ),
     itemBuilder: (context, index) => _ProductCard(
       product: products[index],
       onTap: () => onOpen(products[index]),
     ),
+    separatorBuilder: (_, __) => const SizedBox(height: 10),
   );
 }
 
@@ -421,76 +416,108 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         clipBehavior: Clip.antiAlias,
-        elevation: 2,
-        shadowColor: const Color(0x2217131C),
+        elevation: 0,
+        color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE9DDE7)),
+          borderRadius: BorderRadius.circular(21),
+          side: const BorderSide(color: Color(0xFFE6D9EB)),
         ),
         child: InkWell(
           onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 116,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    product.imageUrl == null || product.imageUrl!.isEmpty
-                        ? const ColoredBox(
-                            color: Color(0xFFFCF1F6),
-                            child: Icon(Icons.icecream_rounded, color: Color(0xFFB85A91), size: 42),
-                          )
-                        : Image.network(
-                            product.imageUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const ColoredBox(
-                              color: Color(0xFFFCF1F6),
-                              child: Icon(Icons.icecream_rounded, color: Color(0xFFB85A91), size: 42),
-                            ),
-                          ),
-                    Positioned(
-                      top: 7,
-                      right: 7,
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
-                        child: FavoriteButton(productId: product.id),
-                      ),
-                    ),
-
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: SizedBox(
+            height: 132,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 124,
+                  height: 132,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 13)),
-                      if (product.description?.isNotEmpty == true) ...[
-                        const SizedBox(height: 3),
-                        Text(product.description!, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF766A78), fontSize: 10, height: 1.25)),
-                      ],
-                      const Spacer(),
-                      Row(children: [
-                        Expanded(child: Text('₺${product.price.toStringAsFixed(0)}',
-                          style: const TextStyle(color: Color(0xFFB85A91), fontWeight: FontWeight.w900, fontSize: 16))),
-                        Container(
-                          width: 31, height: 31,
-                          decoration: const BoxDecoration(color: Color(0xFFB85A91), shape: BoxShape.circle),
-                          child: const Icon(Icons.add_rounded, color: Colors.white, size: 21),
+                      product.imageUrl == null || product.imageUrl!.isEmpty
+                          ? const ColoredBox(
+                              color: Color(0xFFF0E7F4),
+                              child: Icon(Icons.icecream_rounded, color: Color(0xFF8A477D), size: 42),
+                            )
+                          : Image.network(
+                              product.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                color: Color(0xFFF0E7F4),
+                                child: Icon(Icons.icecream_rounded, color: Color(0xFF8A477D), size: 42),
+                              ),
+                            ),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
+                          child: FavoriteButton(productId: product.id),
                         ),
-                      ]),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF281A30),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            height: 1.15,
+                          ),
+                        ),
+                        if (product.description?.isNotEmpty == true) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            product.description!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF796D82), fontSize: 10, height: 1.25),
+                          ),
+                        ],
+                        const Spacer(),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '₺${product.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Color(0xFF8A477D),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 17,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF59345F), Color(0xFF8A477D)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -508,11 +535,11 @@ class _StoreNotice extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Icons.storefront_outlined,
-                    color: Color(0xFFB85A91)),
+                    color: Color(0xFF8A477D)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(message,
-                        style: const TextStyle(color: Color(0xFF766A78)))),
+                        style: const TextStyle(color: Color(0xFF796D82)))),
                 if (action != null) action!,
               ],
             ),
@@ -721,32 +748,32 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             width: double.infinity,
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFCF1F6),
+                              color: const Color(0xFFF0E7F4),
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: widget.product.imageUrl == null || widget.product.imageUrl!.isEmpty
-                                ? const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFFB85A91))
+                                ? const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFF8A477D))
                                 : Image.network(widget.product.imageUrl!, fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFFB85A91))),
+                                    errorBuilder: (_, __, ___) => const Icon(Icons.icecream_rounded, size: 52, color: Color(0xFF8A477D))),
                           ),
                           const SizedBox(height: 14),
                           Text(widget.product.name,
-                              style: const TextStyle(color: Color(0xFF17131C), fontSize: 22, fontWeight: FontWeight.w900)),
+                              style: const TextStyle(color: Color(0xFF281A30), fontSize: 22, fontWeight: FontWeight.w900)),
                           if (widget.product.description?.isNotEmpty == true)
                             Padding(
                               padding: const EdgeInsets.only(top: 5),
-                              child: Text(widget.product.description!, style: const TextStyle(color: Color(0xFF766A78), height: 1.35)),
+                              child: Text(widget.product.description!, style: const TextStyle(color: Color(0xFF796D82), height: 1.35)),
                             ),
                           const SizedBox(height: 8),
                           Text('Baz fiyat · ${widget.product.price.toStringAsFixed(2)} ₺',
-                            style: const TextStyle(color: Color(0xFFB85A91), fontWeight: FontWeight.w900, fontSize: 13)),
+                            style: const TextStyle(color: Color(0xFF8A477D), fontWeight: FontWeight.w900, fontSize: 13)),
                           if (groups.isNotEmpty) ...[
                             const SizedBox(height: 18),
                             const Text('Nasıl hazırlayalım?',
-                              style: TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900)),
+                              style: TextStyle(color: Color(0xFF281A30), fontSize: 18, fontWeight: FontWeight.w900)),
                             const SizedBox(height: 4),
                             const Text('Dilediğin sosları ve lezzetleri seç; fiyat anında güncellensin.',
-                              style: TextStyle(color: Color(0xFF766A78), fontSize: 12)),
+                              style: TextStyle(color: Color(0xFF796D82), fontSize: 12)),
                           ],
                           const SizedBox(height: 12),
                           ...groups.map(_groupWidget),
@@ -762,7 +789,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                             child: Text(
                               '${_price(groups).toStringAsFixed(2)} ₺',
                               style: const TextStyle(
-                                  color: Color(0xFF17131C),
+                                  color: Color(0xFF281A30),
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900),
                             ),
@@ -790,7 +817,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE9DDE7)),
+        border: Border.all(color: const Color(0xFFE6D9EB)),
         boxShadow: const [
           BoxShadow(color: Color(0x0A17131C), blurRadius: 10, offset: Offset(0, 3)),
         ],
@@ -802,17 +829,17 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
             children: [
               Expanded(
                 child: Text(group.title, style: const TextStyle(
-                  color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 15,
+                  color: Color(0xFF281A30), fontWeight: FontWeight.w900, fontSize: 15,
                 )),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
-                  color: selected.isEmpty ? const Color(0xFFEEE7F2) : const Color(0xFFF7EAF1),
+                  color: selected.isEmpty ? const Color(0xFFE8E0EF) : const Color(0xFFEDE3F1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text('${selected.length}/${group.maxSelect}',
-                  style: const TextStyle(color: Color(0xFFB85A91), fontWeight: FontWeight.w900, fontSize: 11)),
+                  style: const TextStyle(color: Color(0xFF8A477D), fontWeight: FontWeight.w900, fontSize: 11)),
               ),
             ],
           ),
@@ -821,7 +848,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
             group.minSelect == 0
                 ? 'İsteğe bağlı · En fazla ${group.maxSelect} seçim yapabilirsin'
                 : 'Zorunlu · En az ${group.minSelect}, en fazla ${group.maxSelect} seçim',
-            style: const TextStyle(color: Color(0xFF766A78), fontSize: 11),
+            style: const TextStyle(color: Color(0xFF796D82), fontSize: 11),
           ),
           const SizedBox(height: 10),
           ...group.choices.map((choice) {
@@ -829,7 +856,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
             return Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Material(
-                color: checked ? const Color(0xFFF7EAF1) : const Color(0xFFFFFFFF),
+                color: checked ? const Color(0xFFEDE3F1) : const Color(0xFFFFFFFF),
                 borderRadius: BorderRadius.circular(13),
                 child: InkWell(
                   onTap: () => _toggle(group, choice),
@@ -839,7 +866,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(
-                        color: checked ? const Color(0xFFB85A91) : const Color(0xFFE9DDE7),
+                        color: checked ? const Color(0xFF8A477D) : const Color(0xFFE6D9EB),
                       ),
                     ),
                     child: Row(
@@ -848,13 +875,13 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                           group.maxSelect == 1
                               ? (checked ? Icons.radio_button_checked : Icons.radio_button_off)
                               : (checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded),
-                          color: checked ? const Color(0xFFB85A91) : const Color(0xFF9A8D9A),
+                          color: checked ? const Color(0xFF8A477D) : const Color(0xFF9A8D9A),
                           size: 21,
                         ),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(choice.label, style: TextStyle(
-                            color: const Color(0xFF17131C),
+                            color: const Color(0xFF281A30),
                             fontWeight: checked ? FontWeight.w900 : FontWeight.w600,
                             fontSize: 13,
                           )),
@@ -862,7 +889,7 @@ class _ProductOptionsSheetState extends State<_ProductOptionsSheet> {
                         Text(
                           choice.extraPrice == 0 ? 'Dahil' : '+${choice.extraPrice.toStringAsFixed(2)} ₺',
                           style: TextStyle(
-                            color: choice.extraPrice == 0 ? const Color(0xFF766A78) : const Color(0xFFB85A91),
+                            color: choice.extraPrice == 0 ? const Color(0xFF796D82) : const Color(0xFF8A477D),
                             fontWeight: FontWeight.w900,
                             fontSize: 11,
                           ),

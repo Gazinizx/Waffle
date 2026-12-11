@@ -21,6 +21,7 @@ dependencies:
   geolocator: ^14.0.2
   pdf: ^3.11.3
   printing: ^5.14.2
+  unified_esc_pos_printer: ^3.4.0
 
 dev_dependencies:
   flutter_test:

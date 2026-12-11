@@ -127,7 +127,14 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
 }
 
 class FeaturedProductsSection extends StatefulWidget {
-  const FeaturedProductsSection({super.key});
+  const FeaturedProductsSection({
+    this.categoryName,
+    this.onClearCategory,
+    super.key,
+  });
+
+  final String? categoryName;
+  final VoidCallback? onClearCategory;
 
   @override
   State<FeaturedProductsSection> createState() => _FeaturedProductsSectionState();
@@ -144,16 +151,24 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
   }
 
   @override
+  void didUpdateWidget(covariant FeaturedProductsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categoryName != widget.categoryName) {
+      _productsFuture = _loadProducts(widget.categoryName);
+    }
+  }
+
+  @override
   void dispose() {
     DeliveryAvailability.revision.removeListener(_onAddressChanged);
     super.dispose();
   }
 
   void _onAddressChanged() {
-    if (mounted) setState(() => _productsFuture = _loadProducts());
+    if (mounted) setState(() => _productsFuture = _loadProducts(widget.categoryName));
   }
 
-  Future<List<Map<String, dynamic>>> _loadProducts() async {
+  Future<List<Map<String, dynamic>>> _loadProducts([String? categoryName]) async {
     if (!Backend.isInitialized) return [];
     final availableIds = await DeliveryAvailability.deliverableBusinessIdsForDefaultAddress();
     if (availableIds.isEmpty) return [];
@@ -182,14 +197,37 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
     }
     if (businessById.isEmpty) return [];
 
-    final rows = await Backend.client
+    var productQuery = Backend.client
         .from('products')
-        .select('id,name,description,image_url,price,business_id')
+        .select('id,name,description,image_url,price,business_id,category_id')
         .eq('is_available', true)
         .inFilter('business_id', businessById.keys.toList());
 
+    final normalizedCategory = categoryName?.trim();
+    Set<String> matchingCategoryIds = {};
+    if (normalizedCategory != null && normalizedCategory.isNotEmpty) {
+      final categoryRows = await Backend.client
+          .from('business_categories')
+          .select('id')
+          .eq('is_active', true)
+          .ilike('name', '%$normalizedCategory%');
+      matchingCategoryIds = categoryRows
+          .map((row) => row['id'] as String)
+          .toSet();
+    }
+
+    final rows = await productQuery;
     final products = rows
-        .where((row) => businessById.containsKey(row['business_id']))
+        .where((row) {
+          if (!businessById.containsKey(row['business_id'])) return false;
+          if (normalizedCategory == null || normalizedCategory.isEmpty) return true;
+          final name = (row['name'] as String? ?? '').toLowerCase();
+          final description = (row['description'] as String? ?? '').toLowerCase();
+          final categoryId = row['category_id'] as String?;
+          return name.contains(normalizedCategory.toLowerCase()) ||
+              description.contains(normalizedCategory.toLowerCase()) ||
+              (categoryId != null && matchingCategoryIds.contains(categoryId));
+        })
         .map((row) {
           final business = businessById[row['business_id']]!;
           return <String, dynamic>{
@@ -214,16 +252,32 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedCategory = widget.categoryName?.trim();
+    final hasCategory = selectedCategory != null && selectedCategory.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Öne çıkan lezzetler',
-              style: TextStyle(
-                  color: Color(0xFF17131C),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hasCategory ? '$selectedCategory ürünleri' : 'Öne çıkan lezzetler',
+                  style: const TextStyle(
+                    color: Color(0xFF17131C),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              if (hasCategory)
+                TextButton(
+                  onPressed: widget.onClearCategory,
+                  child: const Text('Tümünü göster'),
+                ),
+            ],
+          ),
           const SizedBox(height: 12),
           FutureBuilder<List<Map<String, dynamic>>>(
             future: _productsFuture,
@@ -239,7 +293,20 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                     message: 'Popüler ürünler şu anda yüklenemedi.');
               }
               final products = snapshot.data ?? const <Map<String, dynamic>>[];
-              if (products.isEmpty) return const SizedBox.shrink();
+              if (products.isEmpty) {
+                return _MessageCard(
+                  icon: Icons.search_off_rounded,
+                  message: hasCategory
+                      ? 'Bu kategoride teslimat yapabilen işletmelerde ürün bulamadık.'
+                      : 'Şu anda öne çıkan ürün bulunmuyor.',
+                  action: hasCategory && widget.onClearCategory != null
+                      ? TextButton(
+                          onPressed: widget.onClearCategory,
+                          child: const Text('Tüm ürünleri göster'),
+                        )
+                      : null,
+                );
+              }
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

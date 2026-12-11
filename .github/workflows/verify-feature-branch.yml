@@ -1,0 +1,56 @@
+name: Wafflecim feature branch verification
+
+on:
+  push:
+    branches:
+      - fix/home-dessert-category-products
+    paths:
+      - .github/workflows/verify-feature-branch.yml
+      - lib/**
+      - test/**
+      - pubspec.yaml
+      - pubspec.lock
+      - android/**
+      - ios/**
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Commit updated dependency lockfile
+        run: |
+          if ! git diff --quiet -- pubspec.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pubspec.lock
+            git commit -m "Update pubspec lockfile for printer support"
+            git push
+          fi
+
+      - name: Analyze Flutter code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter tests
+        run: flutter test
