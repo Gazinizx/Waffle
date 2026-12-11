@@ -806,7 +806,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     child: FilledButton(
                       onPressed: _saving ? null : () => _submit(footerData),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: const Color(0xFF5C3768),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(54),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
