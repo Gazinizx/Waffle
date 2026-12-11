@@ -672,7 +672,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         const Text('Genel toplam',
                             style: TextStyle(color: Color(0xFF766F7E), fontSize: 12)),
                         const SizedBox(height: 2),
-                        Text('\${amount.toStringAsFixed(2)} ₺',
+                        Text('${amount.toStringAsFixed(2)} ₺',
                             style: const TextStyle(
                               color: Color(0xFF25213A),
                               fontSize: 19,
