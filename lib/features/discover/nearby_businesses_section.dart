@@ -99,7 +99,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
                 return const _MessageCard(
                   icon: Icons.storefront_outlined,
                   message:
-                      'Henüz yayında işletme yok. Yeni waffle noktaları eklendikçe burada görünecek.',
+                      'Henüz bu bölgeye gelmedik. Yakında burada olacağız!',
                 );
               }
               return Column(
