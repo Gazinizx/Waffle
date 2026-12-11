@@ -2075,7 +2075,7 @@ class _OrderCard extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () async {
               try {
-                await OrderReceiptPrinter.printOrder(order: order, businessName: businessName);
+                await OrderReceiptPrinter.printOrder(context: context, order: order, businessName: businessName);
               } catch (error) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
