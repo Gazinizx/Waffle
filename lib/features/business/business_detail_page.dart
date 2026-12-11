@@ -149,6 +149,29 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                                   ),
                                 ),
                                 Positioned(
+                                  top: 14,
+                                  right: 14,
+                                  child: Material(
+                                    color: Colors.white.withValues(alpha: .96),
+                                    borderRadius: BorderRadius.circular(30),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                        const Icon(Icons.star_rounded, color: Color(0xFFD9AD65), size: 17),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          data.rating == null ? 'Yeni işletme' : (data.rating!['average_rating'] as num).toStringAsFixed(1),
+                                          style: const TextStyle(color: Color(0xFF59345F), fontSize: 11, fontWeight: FontWeight.w900),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Container(width: 1, height: 13, color: Color(0xFFE9DDE7)),
+                                        const SizedBox(width: 5),
+                                        Text('$reviewCount yorum', style: const TextStyle(color: Color(0xFF766A78), fontSize: 10, fontWeight: FontWeight.w700)),
+                                      ]),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
                                   left: 16, right: 16, bottom: 14,
                                   child: Row(children: [
                                     Expanded(child: Text(business.name, maxLines: 2, overflow: TextOverflow.ellipsis,
