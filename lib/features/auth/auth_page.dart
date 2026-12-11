@@ -71,7 +71,7 @@ class _AuthPageState extends State<AuthPage> {
     } on AuthException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
+          SnackBar(content: Text(_localizedAuthError(error))),
         );
       }
     } catch (_) {
@@ -109,7 +109,7 @@ class _AuthPageState extends State<AuthPage> {
     } on AuthException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
+          SnackBar(content: Text(_localizedAuthError(error))),
         );
       }
     } catch (_) {
@@ -288,4 +288,27 @@ class _AuthPageState extends State<AuthPage> {
       ),
     );
   }
+}
+
+String _localizedAuthError(AuthException error) {
+  final code = error.code?.toLowerCase() ?? '';
+  final message = error.message.toLowerCase();
+
+  if (code == 'invalid_credentials' ||
+      message.contains('invalid login credentials') ||
+      message.contains('invalid email or password')) {
+    return 'E-posta veya şifre hatalı. Bilgilerini kontrol edip tekrar dene.';
+  }
+  if (code == 'email_not_confirmed' ||
+      message.contains('email not confirmed')) {
+    return 'Giriş yapmadan önce e-posta adresini doğrulamalısın.';
+  }
+  if (message.contains('user already registered') ||
+      message.contains('already registered')) {
+    return 'Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı dene.';
+  }
+  if (message.contains('password should be at least')) {
+    return 'Şifre en az 8 karakter olmalı.';
+  }
+  return 'Giriş veya kayıt işlemi tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.';
 }
