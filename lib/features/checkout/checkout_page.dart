@@ -612,6 +612,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             final type = coupon['discount_type']?.toString();
                             final value = (coupon['discount_value'] as num?)?.toDouble() ?? 0;
                             final minimum = (coupon['minimum_order'] as num?)?.toDouble() ?? 0;
+                            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
+                            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
+                            String shortDate(DateTime? date) => date == null
+                                ? 'Süresiz'
+                                : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
                             final discountText = type == 'percentage'
                                 ? '%${value.toStringAsFixed(0)} indirim'
                                 : '${value.toStringAsFixed(0)} ₺ indirim';
@@ -640,6 +645,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                         Text(code, style: const TextStyle(color: Color(0xFF5C3768), fontWeight: FontWeight.w900)),
                                         Text('$discountText · Min. sepet ${minimum.toStringAsFixed(0)} ₺',
                                           style: const TextStyle(color: Color(0xFF796D82), fontSize: 10)),
+                                        Text('Geçerlilik: ${shortDate(startsAt)} – ${shortDate(endsAt)}',
+                                          style: const TextStyle(color: Color(0xFF9A8AA1), fontSize: 9)),
                                       ])),
                                       const Text('Kullan', style: TextStyle(color: Color(0xFF8A477D), fontSize: 11, fontWeight: FontWeight.w900)),
                                     ]),
