@@ -156,7 +156,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Ara', style: TextStyle(fontWeight: FontWeight.w900)),
+      title: Text(widget.categorySearch ? '${widget.initialQuery} keşfet' : 'Ara', style: const TextStyle(fontWeight: FontWeight.w900)),
       actions: [
         IconButton(
           tooltip: 'Aramayı temizle',
@@ -304,7 +304,7 @@ class _SearchPageState extends State<SearchPage> {
                         if (index == 0) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 3),
-                            child: Text('${businesses.length} işletme bulundu',
+                            child: Text(widget.categorySearch ? '${_query.text} seçimine uygun ${businesses.length} yakındaki işletme' : '${businesses.length} işletme bulundu',
                               style: const TextStyle(color: Color(0xFF766A78), fontSize: 12, fontWeight: FontWeight.w700)),
                           );
                         }
