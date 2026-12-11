@@ -186,6 +186,7 @@ abstract final class OrderReceiptPrinter {
                     const SizedBox(height: 8),
                     TextField(
                       controller: ipController,
+                      onChanged: (_) => setDialogState(() {}),
                       keyboardType: TextInputType.url,
                       decoration: const InputDecoration(labelText: 'Yazıcı IP adresi', hintText: '192.168.1.100'),
                     ),
