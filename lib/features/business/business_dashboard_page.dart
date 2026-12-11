@@ -12,7 +12,6 @@ import 'product_options_management_page.dart';
 import 'business_reviews_page.dart';
 import 'business_categories_management_page.dart';
 import '../addresses/map_location_picker.dart';
-import 'order_receipt_printer.dart';
 
 class BusinessDashboardPage extends StatefulWidget {
   const BusinessDashboardPage({required this.businessId, required this.businessName, this.isOwner = true, super.key});
@@ -1220,7 +1219,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const SizedBox(height: 22),
                 _SectionTitle(title: 'Son siparişler', action: 'Tümünü gör', onAction: () => setState(() => _selectedTab = 1)),
                 if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş gelmedi. Yeni siparişlerin burada görünecek.')
-                else ...data.orders.take(3).map((o) => _OrderCard(order: o, businessName: widget.businessName, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                else ...data.orders.take(3).map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
                 if (widget.isOwner) ...[
                   const SizedBox(height: 18),
                   const _SectionTitle(title: 'Mağaza performansı'),
@@ -1859,9 +1858,8 @@ class _EmptyPanel extends StatelessWidget {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.businessName, required this.busy, required this.onStatus});
+  const _OrderCard({required this.order, required this.busy, required this.onStatus});
   final Map<String, dynamic> order;
-  final String businessName;
   final bool busy;
   final ValueChanged<String> onStatus;
 
@@ -1982,6 +1980,11 @@ class _OrderCard extends StatelessWidget {
                 Text(item['quantity'].toString() + ' × ', style: const TextStyle(color: Color(0xFFD9AD65), fontWeight: FontWeight.w900)),
                 Expanded(child: Text(item['product_name_snapshot'] as String? ?? 'Ürün',
                   style: const TextStyle(color: Color(0xFF17131C), fontSize: 12, fontWeight: FontWeight.w800))),
+                if ((item['unit_price'] ?? item['unit_price_snapshot'] ?? item['price']) is num)
+                  Text(
+                    '${((item['unit_price'] ?? item['unit_price_snapshot'] ?? item['price']) as num).toStringAsFixed(2)} ₺',
+                    style: const TextStyle(color: Color(0xFF59345F), fontSize: 11, fontWeight: FontWeight.w800),
+                  ),
               ]),
               if (options.isNotEmpty)
                 Padding(
@@ -2070,22 +2073,24 @@ class _OrderCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 9),
-        SizedBox(
+        Container(
           width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              try {
-                await OrderReceiptPrinter.printOrder(context: context, order: order, businessName: businessName);
-              } catch (error) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Fiş yazdırılamadı: $error')),
-                  );
-                }
-              }
-            },
-            icon: const Icon(Icons.print_outlined, size: 18),
-            label: const Text('Siparişi yazdır'),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFCF1F6),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.restaurant_menu_rounded, color: Color(0xFF59345F), size: 18),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Sipariş detayları burada. Ürünleri hazırlayıp aşağıdan durumu güncelle.',
+                  style: TextStyle(color: Color(0xFF59345F), fontSize: 10, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
           ),
         ),
         if (nextStatuses.isNotEmpty) ...[
