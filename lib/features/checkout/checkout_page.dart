@@ -89,6 +89,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .eq('user_id', user.id)
           .order('is_default', ascending: false)
           .order('created_at', ascending: false),
+      Backend.client
+          .from('coupons')
+          .select('code,discount_type,discount_value,minimum_order,usage_limit,usage_count,starts_at,ends_at')
+          .eq('business_id', businessId)
+          .eq('is_active', true),
     ]);
 
     final profile = results[0] as Map<String, dynamic>?;
@@ -124,6 +129,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
       zones: zones,
       addresses: addresses,
       defaultAddress: defaultAddress,
+      availableCoupons: (results[4] as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .where((coupon) {
+            final now = DateTime.now();
+            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
+            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
+            final limit = (coupon['usage_limit'] as num?)?.toInt();
+            final used = (coupon['usage_count'] as num?)?.toInt() ?? 0;
+            return (startsAt == null || !startsAt.isAfter(now)) &&
+                (endsAt == null || endsAt.isAfter(now)) &&
+                (limit == null || used < limit);
+          }).toList(),
     );
   }
 
@@ -351,7 +368,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Siparişi tamamla'), backgroundColor: const Color(0xFFF7F1F8)),
+      backgroundColor: const Color(0xFFF7F1F8),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF7F1F8),
+        foregroundColor: const Color(0xFF281A30),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text('Siparişi tamamla', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.3)),
+      ),
       body: FutureBuilder<_CheckoutData>(
         future: _dataFuture,
         builder: (context, snapshot) {
@@ -579,6 +603,53 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           ])),
                         ]),
                         const SizedBox(height: 14),
+                        if (data.availableCoupons.isNotEmpty) ...[
+                          const Text('Bu işletmenin aktif kuponları', style: TextStyle(
+                            color: Color(0xFF281A30), fontSize: 12, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 8),
+                          ...data.availableCoupons.map((coupon) {
+                            final code = coupon['code']?.toString() ?? '';
+                            final type = coupon['discount_type']?.toString();
+                            final value = (coupon['discount_value'] as num?)?.toDouble() ?? 0;
+                            final minimum = (coupon['minimum_order'] as num?)?.toDouble() ?? 0;
+                            final discountText = type == 'percentage'
+                                ? '%${value.toStringAsFixed(0)} indirim'
+                                : '${value.toStringAsFixed(0)} ₺ indirim';
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 7),
+                              child: Material(
+                                color: const Color(0xFFF7F1F8),
+                                borderRadius: BorderRadius.circular(13),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(13),
+                                  onTap: () {
+                                    _couponCode.text = code;
+                                    setState(() {
+                                      _couponDiscount = 0;
+                                      _validatedCouponCode = null;
+                                      _couponValidationMessage = null;
+                                    });
+                                    _validateCoupon(data);
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    child: Row(children: [
+                                      const Icon(Icons.local_offer_rounded, color: Color(0xFF8A477D), size: 19),
+                                      const SizedBox(width: 9),
+                                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                        Text(code, style: const TextStyle(color: Color(0xFF5C3768), fontWeight: FontWeight.w900)),
+                                        Text('$discountText · Min. sepet ${minimum.toStringAsFixed(0)} ₺',
+                                          style: const TextStyle(color: Color(0xFF796D82), fontSize: 10)),
+                                      ])),
+                                      const Text('Kullan', style: TextStyle(color: Color(0xFF8A477D), fontSize: 11, fontWeight: FontWeight.w900)),
+                                    ]),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                          const SizedBox(height: 5),
+                        ],
                 const Text('Kupon kodun var mı?',
                     style: TextStyle(
                         color: Color(0xFF281A30),
@@ -803,6 +874,7 @@ class _CheckoutData {
     required this.zones,
     required this.addresses,
     required this.defaultAddress,
+    required this.availableCoupons,
   });
   final String businessName;
   final bool deliveryEnabled;
@@ -814,6 +886,7 @@ class _CheckoutData {
   final List<_DeliveryZone> zones;
   final List<Map<String, dynamic>> addresses;
   final Map<String, dynamic>? defaultAddress;
+  final List<Map<String, dynamic>> availableCoupons;
 }
 
 class _DeliveryZone {
