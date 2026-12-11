@@ -1242,7 +1242,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 _OrderFilterSummary(total: data.orders.length, pending: pending),
                 const SizedBox(height: 12),
                 if (data.orders.isEmpty) const _EmptyPanel('Henüz sipariş yok. Sipariş geldiğinde buradan yönetebilirsin.')
-                else ...data.orders.map((o) => _OrderCard(order: o, businessName: widget.businessName, busy: _busy, onStatus: (s) => _setStatus(o, s))),
+                else ...data.orders.map((o) => _OrderCard(order: o, busy: _busy, onStatus: (s) => _setStatus(o, s))),
               ],
               if (_selectedTab == 2 && widget.isOwner) ...[
                 _SectionTitle(title: 'Ürünlerin', action: '+ Ürün ekle', onAction: _editProduct),
