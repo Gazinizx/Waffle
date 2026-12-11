@@ -73,7 +73,19 @@ class _AddressBookPageState extends State<AddressBookPage> {
                 style: TextStyle(color: Color(0xFF887B89), fontSize: 11, fontWeight: FontWeight.w500)),
             ])),
           ]),
-          content: SizedBox(
+          content: Theme(
+            data: Theme.of(dialogContext).copyWith(
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: const Color(0xFFF8F1F6),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                labelStyle: const TextStyle(color: Color(0xFF887B89), fontSize: 13),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFEDE2EA))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFB85A91), width: 1.5)),
+              ),
+            ),
+            child: SizedBox(
             width: 460,
             child: Form(
               key: formKey,
@@ -81,24 +93,31 @@ class _AddressBookPageState extends State<AddressBookPage> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   TextFormField(controller: label, decoration: const InputDecoration(labelText: 'Adres başlığı (Ev, İş...)'),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Başlık gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: name, textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(labelText: 'Teslim alacak kişi'),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Ad soyad gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: phone, keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(labelText: 'Telefon'),
                     validator: (v) => v == null || v.trim().length < 10 ? 'Geçerli telefon gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: city, textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(labelText: 'İl'),
                     validator: (v) => v == null || v.trim().isEmpty ? 'İl gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: district, textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(labelText: 'İlçe'),
                     validator: (v) => v == null || v.trim().isEmpty ? 'İlçe gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: neighborhood, textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(labelText: 'Mahalle'),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Mahalle gerekli' : null),
+                  const SizedBox(height: 10),
                   TextFormField(controller: line, maxLines: 3,
                     decoration: const InputDecoration(labelText: 'Cadde, sokak, bina ve daire no'),
                     validator: (v) => v == null || v.trim().length < 5 ? 'Açık adres gerekli' : null),
+                  const SizedBox(height: 10),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -130,6 +149,7 @@ class _AddressBookPageState extends State<AddressBookPage> {
                     ),
                 ]),
               ),
+            ),
             ),
           ),
           actions: [
