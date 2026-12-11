@@ -515,7 +515,6 @@ class DiscoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
@@ -563,7 +562,7 @@ class DiscoverPage extends StatelessWidget {
                 IconButton(
                   tooltip: 'Bildirimler',
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const OrdersHomePage()),
+                    MaterialPageRoute(builder: (_) => const OrdersPage()),
                   ),
                   icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF17131C)),
                 ),
@@ -636,58 +635,6 @@ class DiscoverPage extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 2, 18, 14),
-          sliver: SliverToBoxAdapter(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(19, 18, 14, 18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(23),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF59345F), Color(0xFF754A72), Color(0xFFB85A91)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                border: Border.all(color: const Color(0xFFB85A91).withValues(alpha: .65)),
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('TATLI BİR MOLA VER', style: TextStyle(
-                          color: Color(0xFFD9AD65), fontSize: 10,
-                          letterSpacing: 1.25, fontWeight: FontWeight.w900,
-                        )),
-                        SizedBox(height: 8),
-                        Text('Mutluluk\nbir waffle uzağında.', style: TextStyle(
-                          color: Colors.white, fontSize: 22, height: 1.12,
-                          fontWeight: FontWeight.w900, letterSpacing: -.4,
-                        )),
-                        SizedBox(height: 8),
-                        Text('Favori lezzetini keşfet, kolayca sipariş ver.', style: TextStyle(
-                          color: Color(0xFFEEE7F2), fontSize: 11, height: 1.4,
-                        )),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    width: width < 370 ? 82 : 104,
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFB85A91).withValues(alpha: .12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.icecream_rounded, color: Color(0xFFD9AD65), size: 65),
-                  ),
-                ],
               ),
             ),
           ),
