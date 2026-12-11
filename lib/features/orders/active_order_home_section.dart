@@ -121,7 +121,7 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
                         const Icon(Icons.delivery_dining_rounded,
                             color: Color(0xFFD9AD65), size: 25),
                         const SizedBox(width: 9),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             _headline(status),
                             style: TextStyle(
