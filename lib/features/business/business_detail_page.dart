@@ -413,19 +413,6 @@ class _PremiumInfoPill extends StatelessWidget {
   );
 }
 
-class _ServiceChip extends StatelessWidget {
-  const _ServiceChip({required this.label});
-  final String label;
-  @override
-  Widget build(BuildContext context) => Chip(
-        label: Text(label,
-            style: const TextStyle(color: Colors.white, fontSize: 11)),
-        backgroundColor: Colors.white.withValues(alpha: 0.13),
-        side: BorderSide.none,
-        visualDensity: VisualDensity.compact,
-      );
-}
-
 class _ProductCard extends StatelessWidget {
   const _ProductCard({required this.product, required this.onTap});
   final _StoreProduct product;
