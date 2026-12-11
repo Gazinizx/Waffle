@@ -351,7 +351,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Siparişi tamamla')),
+      appBar: AppBar(title: const Text('Siparişi tamamla'), backgroundColor: const Color(0xFFFFF7F8)),
       body: FutureBuilder<_CheckoutData>(
         future: _dataFuture,
         builder: (context, snapshot) {
@@ -389,7 +389,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           return Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
               children: [
                 Card(
                   elevation: 0,
@@ -536,6 +536,22 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       prefixIcon: Icon(Icons.notes_outlined)),
                 ),
                 const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFFFCF1F6), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.local_offer_rounded, color: Color(0xFFB85A91))),
+                          const SizedBox(width: 10),
+                          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Kupon ve kampanya', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900, fontSize: 15)),
+                            SizedBox(height: 3),
+                            Text('Kodunu gir, indirimini sipariş toplamında gör.', style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
+                          ])),
+                        ]),
+                        const SizedBox(height: 14),
                 const Text('Kupon kodun var mı?',
                     style: TextStyle(
                         color: Color(0xFF17131C),
@@ -590,13 +606,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                     ),
                   ),
+
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 18),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
-                        _PriceRow(label: 'Ürünler', value: CartController.subtotal),
+                        _PriceRow(label: 'Ürünler ara toplamı', value: CartController.subtotal),
                         const SizedBox(height: 8),
                         _PriceRow(label: 'Teslimat', value: deliveryFee),
                         if (appliedCouponDiscount > 0)
