@@ -389,8 +389,28 @@ class _CheckoutPageState extends State<CheckoutPage> {
           return Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
               children: [
+                Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: const BorderSide(color: Color(0xFFECE8EF)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    child: Row(
+                      children: [
+                        _CheckoutStep(number: '1', label: 'Adres', active: true),
+                        Expanded(child: Container(height: 2, color: const Color(0xFFD94C68))),
+                        _CheckoutStep(number: '2', label: 'Ödeme', active: true),
+                        Expanded(child: Container(height: 2, color: const Color(0xFFECE8EF))),
+                        _CheckoutStep(number: '3', label: 'Onay', active: false),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.storefront_outlined,
@@ -610,21 +630,117 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     subtitle: Text('İlk sürümde yalnızca nakit ödeme kabul edilir.'),
                   ),
                 ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _saving ? null : () => _submit(data),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(_saving ? 'Sipariş oluşturuluyor...' : 'Siparişi ver'),
-                  ),
-                ),
               ],
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: FutureBuilder<_CheckoutData>(
+        future: _dataFuture,
+        builder: (context, footerSnapshot) {
+          if (!footerSnapshot.hasData) return const SizedBox.shrink();
+          final footerData = footerSnapshot.data!;
+          final footerZone = _selectedZone(footerData);
+          final discount = _validatedCouponCode ==
+                  _couponCode.text.trim().toUpperCase()
+              ? _couponDiscount
+              : 0.0;
+          final amount = CartController.subtotal +
+              (footerZone?.deliveryFee ?? 0) - discount;
+          return SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFECE8EF))),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x12000000),
+                    blurRadius: 18,
+                    offset: Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Genel toplam',
+                            style: TextStyle(color: Color(0xFF766F7E), fontSize: 12)),
+                        const SizedBox(height: 2),
+                        Text('\${amount.toStringAsFixed(2)} ₺',
+                            style: const TextStyle(
+                              color: Color(0xFF25213A),
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                            )),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton(
+                      onPressed: _saving ? null : () => _submit(footerData),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                      child: Text(_saving ? 'Sipariş hazırlanıyor...' : 'Siparişi onayla'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
       ),
     );
   }
+}
+
+class _CheckoutStep extends StatelessWidget {
+  const _CheckoutStep({
+    required this.number,
+    required this.label,
+    required this.active,
+  });
+
+  final String number;
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 29,
+            height: 29,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: active ? const Color(0xFFD94C68) : const Color(0xFFF1EEF3),
+              shape: BoxShape.circle,
+            ),
+            child: Text(number, style: TextStyle(
+              color: active ? Colors.white : const Color(0xFF766F7E),
+              fontWeight: FontWeight.w800,
+            )),
+          ),
+          const SizedBox(height: 5),
+          Text(label, style: TextStyle(
+            color: active ? const Color(0xFF25213A) : const Color(0xFF9A94A0),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          )),
+        ],
+      );
 }
 
 class _CheckoutData {
