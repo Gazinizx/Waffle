@@ -133,8 +133,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
           .map((row) => Map<String, dynamic>.from(row as Map))
           .where((coupon) {
             final now = DateTime.now();
-            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
-            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
+            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '')?.toLocal();
+            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '')?.toLocal();
             final limit = (coupon['usage_limit'] as num?)?.toInt();
             final used = (coupon['usage_count'] as num?)?.toInt() ?? 0;
             return (startsAt == null || !startsAt.isAfter(now)) &&
