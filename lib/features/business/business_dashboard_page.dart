@@ -1223,11 +1223,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     : (coupon['discount_value'] as num).toStringAsFixed(2) + ' ₺ indirim';
                   final limit = coupon['usage_limit'];
                   final usage = coupon['usage_count'].toString() + (limit == null ? ' kullanım' : ' / ' + limit.toString() + ' kullanım');
+                  final minimumLabel = (coupon['minimum_order'] as num? ?? 0).toDouble();
+                  final conditions = minimumLabel > 0 ? ' · Min. sepet ${minimumLabel.toStringAsFixed(0)} ₺' : ' · Minimum sepet yok';
                   return Card(margin: const EdgeInsets.only(top: 8), child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                     activeColor: const Color(0xFFB85A91),
                     secondary: const Icon(Icons.local_offer_rounded, color: Color(0xFFD9AD65)),
                     title: Text(coupon['code'] as String, style: const TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w800)),
-                    subtitle: Text(label + ' · ' + usage, style: const TextStyle(color: Color(0xFF766A78))),
+                    subtitle: Text(label + conditions + '\n' + usage, style: const TextStyle(color: Color(0xFF766A78), height: 1.45)),
                     value: coupon['is_active'] as bool,
                     onChanged: (v) async { await Backend.client.from('coupons').update({'is_active': v}).eq('id', coupon['id'] as String); _reload(); },
                   ));
