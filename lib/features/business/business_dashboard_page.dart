@@ -762,7 +762,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
     String dateLabel(DateTime? date) => date == null
         ? 'Sınır yok'
-        : '\${date.day.toString().padLeft(2, '0')}.\${date.month.toString().padLeft(2, '0')}.\${date.year}';
+        : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
 
     final saved = await showDialog<bool>(
       context: context,
@@ -798,7 +798,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               Row(children: [
                 Expanded(child: OutlinedButton.icon(
                   icon: const Icon(Icons.event_available_outlined),
-                  label: Text('Başlangıç: \${dateLabel(startsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: Text('Başlangıç: ${dateLabel(startsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                   onPressed: () async {
                     final selected = await showDatePicker(
                       context: context, initialDate: startsAt ?? DateTime.now(),
@@ -809,7 +809,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const SizedBox(width: 8),
                 Expanded(child: OutlinedButton.icon(
                   icon: const Icon(Icons.event_busy_outlined),
-                  label: Text('Bitiş: \${dateLabel(endsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: Text('Bitiş: ${dateLabel(endsAt)}', maxLines: 1, overflow: TextOverflow.ellipsis),
                   onPressed: () async {
                     final selected = await showDatePicker(
                       context: context, initialDate: endsAt ?? startsAt ?? DateTime.now(),
@@ -1292,7 +1292,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     final active = coupon['is_active'] as bool? ?? false;
                     final period = start == null && end == null
                         ? 'Süresiz'
-                        : '\${start == null ? 'Başlangıç yok' : '\${start.day}.\${start.month}.\${start.year}'} – \${end == null ? 'Bitiş yok' : '\${end.day}.\${end.month}.\${end.year}'}';
+                        : '${start == null ? 'Başlangıç yok' : '${start.day}.${start.month}.${start.year}'} – ${end == null ? 'Bitiş yok' : '${end.day}.${end.month}.${end.year}'}';
                     return Container(
                       margin: const EdgeInsets.only(top: 10),
                       padding: const EdgeInsets.all(15),
@@ -1309,7 +1309,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(coupon['code'] as String, style: const TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF17131C))),
-                            Text(percentage ? '%\${amount.toStringAsFixed(0)} indirim' : '\${amount.toStringAsFixed(2)} ₺ indirim',
+                            Text(percentage ? '%${amount.toStringAsFixed(0)} indirim' : '${amount.toStringAsFixed(2)} ₺ indirim',
                               style: const TextStyle(color: Color(0xFFB85A91), fontSize: 13, fontWeight: FontWeight.w800)),
                           ])),
                           IconButton(tooltip: 'Kuponu düzenle',
@@ -1325,9 +1325,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                         const Divider(height: 18),
                         Wrap(spacing: 8, runSpacing: 8, children: [
                           _InfoChip(icon: Icons.shopping_basket_outlined,
-                            label: minimum > 0 ? 'Min. sepet \${minimum.toStringAsFixed(0)} ₺' : 'Alt limit yok'),
+                            label: minimum > 0 ? 'Min. sepet ${minimum.toStringAsFixed(0)} ₺' : 'Alt limit yok'),
                           _InfoChip(icon: Icons.people_alt_outlined,
-                            label: usageLimit == null ? '\$usageCount kullanım · sınırsız' : '\$usageCount / \$usageLimit kullanım'),
+                            label: usageLimit == null ? '$usageCount kullanım · sınırsız' : '$usageCount / $usageLimit kullanım'),
                           _InfoChip(icon: Icons.calendar_month_outlined, label: period),
                           _InfoChip(icon: active ? Icons.check_circle_outline : Icons.pause_circle_outline,
                             label: active ? 'Yayında' : 'Pasif'),
