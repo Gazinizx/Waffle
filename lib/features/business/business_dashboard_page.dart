@@ -757,8 +757,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final minimum = TextEditingController(text: (coupon?['minimum_order'] ?? 0).toString());
     final usageLimit = TextEditingController(text: coupon?['usage_limit']?.toString() ?? '');
     var type = coupon?['discount_type'] as String? ?? 'fixed';
-    DateTime? startsAt = DateTime.tryParse(coupon?['starts_at']?.toString() ?? '');
-    DateTime? endsAt = DateTime.tryParse(coupon?['ends_at']?.toString() ?? '');
+    DateTime? startsAt = DateTime.tryParse(coupon?['starts_at']?.toString() ?? '')?.toLocal();
+    DateTime? endsAt = DateTime.tryParse(coupon?['ends_at']?.toString() ?? '')?.toLocal();
 
     String dateLabel(DateTime? date) => date == null
         ? 'Sınır yok'
@@ -851,8 +851,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           'discount_value': discount,
           'minimum_order': minValue,
           'usage_limit': limit,
-          'starts_at': startsAt == null ? null : DateTime(startsAt!.year, startsAt!.month, startsAt!.day).toIso8601String(),
-          'ends_at': endsAt == null ? null : DateTime(endsAt!.year, endsAt!.month, endsAt!.day, 23, 59, 59).toIso8601String(),
+          'starts_at': startsAt == null ? null : DateTime(startsAt!.year, startsAt!.month, startsAt!.day).toUtc().toIso8601String(),
+          'ends_at': endsAt == null ? null : DateTime(endsAt!.year, endsAt!.month, endsAt!.day, 23, 59, 59).toUtc().toIso8601String(),
         };
         if (!isEditing) payload.addAll({
           'business_id': widget.businessId, 'code': normalized, 'is_active': true,
@@ -1287,8 +1287,8 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     final minimum = (coupon['minimum_order'] as num? ?? 0).toDouble();
                     final usageCount = (coupon['usage_count'] as num? ?? 0).toInt();
                     final usageLimit = coupon['usage_limit'] as int?;
-                    final start = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
-                    final end = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
+                    final start = DateTime.tryParse(coupon['starts_at']?.toString() ?? '')?.toLocal();
+                    final end = DateTime.tryParse(coupon['ends_at']?.toString() ?? '')?.toLocal();
                     final active = coupon['is_active'] as bool? ?? false;
                     final period = start == null && end == null
                         ? 'Süresiz'
