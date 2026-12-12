@@ -88,7 +88,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final ordersQuery = _loadAllBusinessOrders();
 
     if (!widget.isOwner) {
-      final rows = await Future.wait([businessQuery, ordersQuery]);
+      final rows = await Future.wait<dynamic>([businessQuery, ordersQuery]);
       return _DashboardData(
         business: Map<String, dynamic>.from(rows[0] as Map),
         orders: (rows[1] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
