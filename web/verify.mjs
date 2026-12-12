@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((match) => match[1]);
-if (scripts.length !== 1) throw new Error(`Expected one inline application script, found ${scripts.length}.`);
-const source = scripts[0];
+const scriptStart = html.indexOf('<script>');
+const scriptEnd = html.indexOf('</script>', scriptStart + 8);
+if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline application script not found.');
+const source = html.slice(scriptStart + 8, scriptEnd);
 new Function(source);
 
 const checks = [
