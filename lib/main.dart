@@ -57,7 +57,11 @@ Future<void> main() async {
     if (state.event == AuthChangeEvent.initialSession ||
         state.event == AuthChangeEvent.signedIn ||
         state.event == AuthChangeEvent.tokenRefreshed) {
-      unawaited(NotificationService.registerCurrentDevice());
+      if (state.event == AuthChangeEvent.initialSession || state.event == AuthChangeEvent.signedIn) {
+        unawaited(NotificationService.refreshCurrentDeviceToken());
+      } else {
+        unawaited(NotificationService.registerCurrentDevice());
+      }
     }
     if (state.event == AuthChangeEvent.passwordRecovery) {
       _appNavigatorKey.currentState?.push(
