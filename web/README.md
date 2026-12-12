@@ -17,13 +17,14 @@ Panel yerel `file://` adresinden açılacak şekilde hazırlanmıştır; web sun
 - Genel bakış, günlük satış ve sipariş özeti.
 - Siparişleri görüntüleme, detayları inceleme ve durum güncelleme.
 - Ürün, stok, kategori, fotoğraf ve fiyat yönetimi.
+- İşletme adı, iletişim bilgileri, açıklama, logo ve kapak görseli yönetimi; logo/kapak için JPG, PNG veya WebP dosya yükleme (5 MB sınırı).
 - Kuponlar ve teslimat bölgeleri.
 - Müşteri özeti, değerlendirmeler ve CSV satış raporu.
 - Supabase Realtime ile sipariş güncellemeleri.
 - Sipariş fişleri için iki yazdırma biçimi:
   - **Üç ayrı fiş:** mutfak/hazırlık, müşteri ve teslimat fişi ayrı sayfalar halinde.
   - **Tek fiş:** müşteri, mutfak, ürünler, adres, ödeme, not ve toplam tek fişte.
-- Yazdırma, bilgisayara bağlı termal veya standart yazıcı üzerinden tarayıcının yazdırma penceresinden yapılır. Yazıcı kağıt boyutunu (ör. 58 mm / 80 mm) yazdırma ayarından seç.
+- Yazdırma, bilgisayara bağlı termal veya standart yazıcı üzerinden tarayıcının yazdırma penceresinden yapılır. Panel fiş basmadan önce 58 mm veya 80 mm genişlik seçtirir.
 
 ## Güvenlik
 
@@ -36,4 +37,4 @@ Panel yerel `file://` adresinden açılacak şekilde hazırlanmıştır; web sun
 
 ## Bilinen sınır
 
-Panelin kaynak kodu yerel dosyadan açılmaya göre düzenlendi. Farklı işletme bilgisayarlarında Chrome/Edge ile gerçek giriş ve yazıcı testi yapılmadan dağıtımı tamamlanmış kabul etme. Supabase erişimi için internet şarttır.
+Panelin kaynak kodu yerel dosyadan açılmaya göre düzenlendi. Farklı işletme bilgisayarlarında Chrome/Edge ile gerçek giriş, masaüstü bildirim izni, sesli alarm ve 58/80 mm yazıcı testi yapılmadan dağıtımı tamamlanmış kabul etme. Sipariş alarmının çalması için kullanıcı paneldeyken “Bildirimleri aç” düğmesine bir kez basmalı; tarayıcı izin sorarsa onaylamalıdır. Supabase erişimi için internet şarttır.
