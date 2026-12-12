@@ -188,11 +188,28 @@ Deno.serve(async (request: Request) => {
           },
         }),
       });
-      return response.ok;
+      let payload: { error?: { code?: number; status?: string } } = {};
+      try { payload = await response.json(); } catch { /* FCM may return an empty body. */ }
+      const invalid = payload.error?.status === "UNREGISTERED" ||
+        (payload.error?.status === "INVALID_ARGUMENT" && response.status === 400);
+      if (invalid) {
+        const { error: deleteError } = await admin.from("device_tokens")
+          .delete().eq("user_id", device.user_id).eq("token", device.token);
+        if (deleteError) console.error("Invalid device token cleanup failed.");
+      }
+      return { ok: response.ok, invalid };
     }));
 
-    const sent = results.filter(Boolean).length;
-    return jsonResponse({ sent, attempted: results.length });
+    const sent = results.filter((result) => result.ok).length;
+    const invalidRemoved = results.filter((result) => result.invalid).length;
+    const failed = results.length - sent;
+    return jsonResponse({
+      sent,
+      attempted: results.length,
+      failed,
+      invalidRemoved,
+      message: sent === 0 ? "No notifications were accepted by Firebase." : undefined,
+    });
   } catch (error) {
     console.error("send-order-notification failed", error);
     return jsonResponse({ error: "Notification delivery failed." }, 500);
