@@ -42,6 +42,19 @@ abstract final class NotificationService {
     }
   }
 
+  static Future<void> refreshCurrentDeviceToken() async {
+    if (!_available || Backend.client.auth.currentUser == null) return;
+    try {
+      // Revoke a possibly stale FCM registration and request a fresh token.
+      await FirebaseMessaging.instance.deleteToken();
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) await _storeToken(token);
+    } catch (error) {
+      debugPrint('Wafflecim fresh device token registration failed: $error');
+      await registerCurrentDevice();
+    }
+  }
+
   static Future<void> registerCurrentDevice() async {
     if (!_available) return;
     try {
