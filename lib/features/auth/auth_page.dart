@@ -78,6 +78,10 @@ class _AuthPageState extends State<AuthPage> {
       }
     } on AuthException catch (error) {
       if (mounted) {
+        if (error.code == 'email_not_confirmed' ||
+            error.message.toLowerCase().contains('email not confirmed')) {
+          setState(() => _confirmationPending = true);
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_localizedAuthError(error))),
         );
