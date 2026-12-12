@@ -190,8 +190,9 @@ Deno.serve(async (request: Request) => {
       });
       let payload: { error?: { code?: number; status?: string } } = {};
       try { payload = await response.json(); } catch { /* FCM may return an empty body. */ }
-      const invalid = payload.error?.status === "UNREGISTERED" ||
-        (payload.error?.status === "INVALID_ARGUMENT" && response.status === 400);
+      // INVALID_ARGUMENT can describe a malformed message payload, not only a stale token.
+      // Delete a token only when FCM explicitly identifies it as unregistered.
+      const invalid = payload.error?.status === "UNREGISTERED";
       if (invalid) {
         const { error: deleteError } = await admin.from("device_tokens")
           .delete().eq("user_id", device.user_id).eq("token", device.token);
