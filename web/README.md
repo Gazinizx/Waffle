@@ -1,38 +1,39 @@
-# Wafflecım İşletme Web Paneli
+# Wafflecım İşletme Paneli
 
-Bu klasör, Wafflecım mobil uygulamasıyla aynı Supabase projesini kullanan tarayıcı tabanlı işletme panelini içerir.
+Bu klasördeki `index.html`, işletmelerin bilgisayarlarından kullanacağı tek dosyalık yönetim panelidir. Ayrı bir web sitesi veya hosting gerekmez.
 
-## İçerik
+## İşletme bilgisayarında açma
 
-- `index.html`: responsive web paneli; masaüstü ve mobil tarayıcı düzeni.
-- E-posta/şifre ile Supabase Auth girişi.
-- Oturum açan kullanıcının yalnızca `businesses.owner_id = auth.uid()` olan ve `status = active` işletmelerini gösterir.
-- Birden fazla işletme varsa panel içinden işletme değiştirme.
-- Genel bakış, sipariş takibi ve durum güncelleme, ürün/stok/fotoğraf yönetimi, kategoriler, kuponlar, teslimat bölgeleri, değerlendirmeler, satış dökümü ve işletme ayarları.
-- Siparişlerde Supabase Realtime güncellemeleri.
+1. `index.html` dosyasını işletme sahibine gönder.
+2. Bilgisayarda dosyaya çift tıklayıp Google Chrome veya Microsoft Edge ile aç.
+3. İnternet bağlantısı açık olmalı; panel Supabase'e ve Supabase JS kütüphanesinin CDN adresine bağlanır.
+4. Mobil uygulamada kullandığı işletme hesabının e-posta ve şifresiyle giriş yapar.
+5. Birden fazla aktif işletmesi varsa üst bölümden işletmesini seçer.
 
-## Yerel önizleme
+Panel yerel `file://` adresinden açılacak şekilde hazırlanmıştır; web sunucusuna veya Cloudflare Pages'e yükleme adımı yoktur. Yazdırma penceresi açılmazsa tarayıcıda bu dosya için açılır pencerelere izin ver.
 
-```sh
-cd web
-python -m http.server 8080
-```
+## Özellikler
 
-Ardından `http://localhost:8080` adresini aç.
-
-## Yayına alma
-
-Bu klasör statik web uygulamasıdır; derleme adımı gerektirmez. Cloudflare Pages gibi statik site barındırma hizmetinde:
-- Root directory: `web`
-- Build command: boş
-- Build output directory: `.`
-
-Kendi alan adın kullanıldığında Supabase Dashboard > Authentication > URL Configuration bölümüne web panelinin gerçek URL'si de eklenmelidir. Bu depo değişikliği tek başına bir alan adı veya canlı yayın oluşturmaz.
+- Genel bakış, günlük satış ve sipariş özeti.
+- Siparişleri görüntüleme, detayları inceleme ve durum güncelleme.
+- Ürün, stok, kategori, fotoğraf ve fiyat yönetimi.
+- Kuponlar ve teslimat bölgeleri.
+- Müşteri özeti, değerlendirmeler ve CSV satış raporu.
+- Supabase Realtime ile sipariş güncellemeleri.
+- Sipariş fişleri için iki yazdırma biçimi:
+  - **Üç ayrı fiş:** mutfak/hazırlık, müşteri ve teslimat fişi ayrı sayfalar halinde.
+  - **Tek fiş:** müşteri, mutfak, ürünler, adres, ödeme, not ve toplam tek fişte.
+- Yazdırma, bilgisayara bağlı termal veya standart yazıcı üzerinden tarayıcının yazdırma penceresinden yapılır. Yazıcı kağıt boyutunu (ör. 58 mm / 80 mm) yazdırma ayarından seç.
 
 ## Güvenlik
 
-- Tarayıcıda yalnızca Supabase publishable/anon anahtarı bulunur; service-role anahtarı veya Firebase servis hesabı kullanılmaz.
-- İşletme seçimi istemci tarafında `owner_id` ile sınırlandırılır; asıl yetki kontrolü Supabase RLS politikaları tarafından yapılmalıdır.
-- Sipariş/ürün/kupon/bölge yazma işlemleri mevcut mobil panelin kullandığı tabloları ve alanları kullanır.
-- Canlı kullanımdan önce işletme tablolarının RLS politikaları, Auth redirect URL'si ve gerçek sipariş durum geçişleri Supabase projesinde doğrulanmalıdır.
-- Bu panel ana yönetici paneli değildir. Çalışan/personel yönetimi mevcut ürün kararında kapsam dışıdır.
+- Tarayıcıda yalnızca Supabase publishable anahtarı kullanılır. Service-role anahtarı veya Firebase servis hesabı dosyada bulunmaz.
+- İşletme listesi oturum açan kullanıcının `owner_id` alanına göre filtrelenir.
+- Canlı Supabase projesinde `businesses`, `orders`, `order_items`, `products`, `business_categories`, `coupons`, `delivery_zones` ve `business_reviews` tablolarında RLS etkin olduğu doğrulandı.
+- Sipariş ve sipariş kalemleri işletme sahibinin kendi işletmesine ait siparişlerle sınırlandırılmıştır. Ürün, kategori, kupon ve teslimat bölgesi yazma politikaları da işletme sahipliği kontrolü yapar.
+- Bu panel platform ana yönetici paneli değildir; personel yönetimi kapsam dışıdır.
+- Oturum bilgisayarın tarayıcı profilinde saklanabilir. Ortak kullanılan bilgisayarlarda oturumu kapat ve tarayıcı profilini başkalarıyla paylaşma.
+
+## Bilinen sınır
+
+Panelin kaynak kodu yerel dosyadan açılmaya göre düzenlendi. Farklı işletme bilgisayarlarında Chrome/Edge ile gerçek giriş ve yazıcı testi yapılmadan dağıtımı tamamlanmış kabul etme. Supabase erişimi için internet şarttır.
