@@ -64,13 +64,28 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     super.dispose();
   }
 
+  Future<List<Map<String, dynamic>>> _loadAllBusinessOrders() async {
+    final all = <Map<String, dynamic>>[];
+    const pageSize = 500;
+    var offset = 0;
+    while (true) {
+      final rows = await Backend.client.from('orders')
+          .select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,coupon_discount,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,delivery_location_token,customer_note,order_items(*)')
+          .eq('business_id', widget.businessId)
+          .order('created_at', ascending: false)
+          .range(offset, offset + pageSize - 1);
+      all.addAll(rows.map((row) => Map<String, dynamic>.from(row)));
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return all;
+  }
+
   Future<_DashboardData> _load() async {
     final businessQuery = Backend.client.from('businesses')
         .select('id,name,description,logo_url,cover_url,phone,address,pickup_enabled,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes')
         .eq('id', widget.businessId).single();
-    final ordersQuery = Backend.client.from('orders')
-        .select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,coupon_discount,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,delivery_latitude,delivery_longitude,delivery_location_token,customer_note,order_items(*)')
-        .eq('business_id', widget.businessId).order('created_at', ascending: false).limit(100);
+    final ordersQuery = _loadAllBusinessOrders();
 
     if (!widget.isOwner) {
       final rows = await Future.wait([businessQuery, ordersQuery]);
@@ -113,17 +128,27 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     try {
       await Backend.client.from('orders').update({'status': status})
           .eq('id', order['id'] as String).eq('business_id', widget.businessId);
+      var notice = 'Sipariş: ' + _statusLabel(status);
       try {
-        await Backend.client.functions.invoke('send-order-notification', body: {
+        final push = await Backend.client.functions.invoke('send-order-notification', body: {
           'order_id': order['id'],
           'event': status,
         });
-      } catch (_) {
-        // Order status updates must succeed even before Firebase is configured.
+        final data = push.data;
+        final sent = data is Map ? (data['sent'] as num?)?.toInt() ?? 0 : 0;
+        if (sent > 0) {
+          notice += ' · Müşteriye $sent bildirim gönderildi.';
+        } else {
+          notice += ' · Müşteri bildirimi gönderilemedi.';
+          debugPrint('Wafflecim customer push not delivered: $data');
+        }
+      } catch (error) {
+        notice += ' · Bildirim hatası oluştu.';
+        debugPrint('Wafflecim customer push invocation failed: $error');
       }
       _reload();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sipariş: ' + _statusLabel(status))),
+        SnackBar(content: Text(notice)),
       );
     } on PostgrestException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
