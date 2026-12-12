@@ -21,6 +21,7 @@ class _AuthPageState extends State<AuthPage> {
   String _accountType = 'customer';
   bool _busy = false;
   bool _obscurePassword = true;
+  bool _confirmationPending = false;
 
   @override
   void dispose() {
@@ -40,6 +41,7 @@ class _AuthPageState extends State<AuthPage> {
         final response = await Backend.client.auth.signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text,
+          emailRedirectTo: Backend.authRedirectUrl,
           data: {
             'full_name': _nameController.text.trim(),
             'phone': _phoneController.text.trim(),
@@ -57,7 +59,10 @@ class _AuthPageState extends State<AuthPage> {
                   : 'Hesabını doğrulamak için e-postanı kontrol et.'),
             ),
           );
-          setState(() => _isRegister = false);
+          setState(() {
+            _isRegister = false;
+            _confirmationPending = true;
+          });
         } else {
           Navigator.of(context).pop(true);
         }
@@ -66,7 +71,10 @@ class _AuthPageState extends State<AuthPage> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-        if (mounted) Navigator.of(context).pop(true);
+        if (mounted) {
+          setState(() => _confirmationPending = false);
+          Navigator.of(context).pop(true);
+        }
       }
     } on AuthException catch (error) {
       if (mounted) {
@@ -98,7 +106,7 @@ class _AuthPageState extends State<AuthPage> {
     try {
       await Backend.client.auth.resetPasswordForEmail(
         email,
-        redirectTo: 'com.gazinizx.wafflecim://auth-callback',
+        redirectTo: Backend.authRedirectUrl,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -116,6 +124,43 @@ class _AuthPageState extends State<AuthPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Şifre yenileme isteği gönderilemedi.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resendConfirmation() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Geçerli e-posta adresini gir.')),
+      );
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      await Backend.client.auth.resend(
+        type: OtpType.signup,
+        email: email,
+        emailRedirectTo: Backend.authRedirectUrl,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Doğrulama bağlantısını yeniden gönderdik. Gelen kutunu ve spam klasörünü kontrol et.')),
+      );
+    } on AuthException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_localizedAuthError(error))),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Doğrulama e-postası gönderilemedi. Biraz sonra tekrar dene.')),
         );
       }
     } finally {
@@ -270,6 +315,12 @@ class _AuthPageState extends State<AuthPage> {
                       onPressed: _busy ? null : _sendPasswordReset,
                       child: const Text('Şifremi unuttum'),
                     ),
+                  if (!_isRegister && _confirmationPending)
+                    TextButton.icon(
+                      onPressed: _busy ? null : _resendConfirmation,
+                      icon: const Icon(Icons.mark_email_unread_outlined),
+                      label: const Text('Doğrulama e-postasını tekrar gönder'),
+                    ),
                   TextButton(
                     onPressed: _busy
                         ? null
@@ -307,8 +358,20 @@ String _localizedAuthError(AuthException error) {
       message.contains('already registered')) {
     return 'Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı dene.';
   }
-  if (message.contains('password should be at least')) {
+  if (message.contains('password should be at least') ||
+      code == 'weak_password') {
     return 'Şifre en az 8 karakter olmalı.';
+  }
+  if (code == 'over_email_send_rate_limit' ||
+      message.contains('rate limit') ||
+      message.contains('email rate limit')) {
+    return 'Çok sık e-posta isteği gönderildi. Birkaç dakika bekleyip tekrar dene.';
+  }
+  if (code == 'otp_expired' || message.contains('expired')) {
+    return 'Bu bağlantının süresi dolmuş. Yeni bir doğrulama veya şifre yenileme bağlantısı iste.';
+  }
+  if (code == 'email_address_invalid' || message.contains('invalid email')) {
+    return 'E-posta adresi geçersiz görünüyor. Kontrol edip tekrar dene.';
   }
   return 'Giriş veya kayıt işlemi tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.';
 }
