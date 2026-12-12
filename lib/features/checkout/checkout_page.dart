@@ -314,12 +314,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
       final orderId = result.toString();
       try {
-        await Backend.client.functions.invoke('send-order-notification', body: {
+        final push = await Backend.client.functions.invoke('send-order-notification', body: {
           'order_id': orderId,
           'event': 'created',
         });
-      } catch (_) {
-        // Push setup is optional until the Firebase project credentials are connected.
+        if (push.status >= 400 || push.data is! Map || (push.data as Map)['sent'] == 0) {
+          debugPrint('Wafflecim order created; business push was not delivered: ${push.data}');
+        }
+      } catch (error) {
+        // Order creation remains successful; record push failure for diagnostics.
+        debugPrint('Wafflecim order created; business push invocation failed: $error');
       }
       var orderNumber = '';
       var couponCode = '';
