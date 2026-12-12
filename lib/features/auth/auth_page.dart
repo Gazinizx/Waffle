@@ -362,6 +362,10 @@ String _localizedAuthError(AuthException error) {
       code == 'weak_password') {
     return 'Şifre en az 8 karakter olmalı.';
   }
+  if (code == 'email_address_not_authorized' ||
+      message.contains('email address not authorized')) {
+    return 'E-posta gönderimi henüz yapılandırılmamış. Biraz sonra tekrar dene veya destekle iletişime geç.';
+  }
   if (code == 'over_email_send_rate_limit' ||
       message.contains('rate limit') ||
       message.contains('email rate limit')) {
