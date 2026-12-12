@@ -41,7 +41,7 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on AuthException catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
+        SnackBar(content: Text(_recoveryError(error))),
       );
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -98,4 +98,16 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
       ),
     ),
   );
+}
+
+String _recoveryError(AuthException error) {
+  final code = error.code?.toLowerCase() ?? '';
+  final message = error.message.toLowerCase();
+  if (code == 'otp_expired' || message.contains('expired') || message.contains('invalid token')) {
+    return 'Şifre yenileme bağlantısı geçersiz veya süresi dolmuş. Giriş ekranından yeni bağlantı iste.';
+  }
+  if (code == 'weak_password' || message.contains('password should be at least')) {
+    return 'Şifre en az 8 karakter olmalı.';
+  }
+  return 'Şifre güncellenemedi. Yeni bir bağlantı isteyip tekrar dene.';
 }
