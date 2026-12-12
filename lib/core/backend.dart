@@ -5,6 +5,8 @@ abstract final class Backend {
   static bool get isInitialized => _initialized;
 
   static const projectUrl = 'https://fgspbfjjxpjryicoqwsw.supabase.co';
+  static const authRedirectUrl = 'com.gazinizx.wafflecim://auth-callback';
+
   static const publishableKey =
       'sb_publishable_WVq8vNuywDxQc33Yx1TMWw_2vNVnxff';
 
