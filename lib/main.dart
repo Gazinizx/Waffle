@@ -69,7 +69,7 @@ Future<void> main() async {
       );
     }
   });
-  runApp(const WafflecimApp());
+  runApp(const TatliKrizimApp());
   if (initialNotification != null) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openOrderNotification(initialNotification);
@@ -77,8 +77,8 @@ Future<void> main() async {
   }
 }
 
-class WafflecimApp extends StatelessWidget {
-  const WafflecimApp({super.key});
+class TatliKrizimApp extends StatelessWidget {
+  const TatliKrizimApp({super.key});
 
   // Shared Tatlı Krizim palette: ink, muted berry, champagne gold, porcelain, blush and plum.
   static const _berry = Color(0xFFB85A91);
