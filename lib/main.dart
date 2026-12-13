@@ -44,7 +44,7 @@ Future<void> main() async {
     NotificationService.openedMessages.listen(_openOrderNotification);
     NotificationService.foregroundMessages.listen((message) {
     final context = _appNavigatorKey.currentContext;
-    final title = message.notification?.title ?? 'Wafflecım';
+    final title = message.notification?.title ?? 'Tatlı Krizim';
     final body = message.notification?.body ?? 'Sipariş durumunda güncelleme var.';
     if (context != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +80,7 @@ Future<void> main() async {
 class WafflecimApp extends StatelessWidget {
   const WafflecimApp({super.key});
 
-  // Shared Wafflecım palette: ink, muted berry, champagne gold, porcelain, blush and plum.
+  // Shared Tatlı Krizim palette: ink, muted berry, champagne gold, porcelain, blush and plum.
   static const _berry = Color(0xFFB85A91);
   static const _caramel = Color(0xFFD9AD65);
   static const _cream = Color(0xFFFFF7F8);
@@ -99,7 +99,7 @@ class WafflecimApp extends StatelessWidget {
 
     return MaterialApp(
       navigatorKey: _appNavigatorKey,
-      title: 'Wafflecım',
+      title: 'Tatlı Krizim',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -444,7 +444,7 @@ class _AccountAccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wafflecım'),
+        title: const Text('Tatlı Krizim'),
         actions: [
           IconButton(
             tooltip: 'Çıkış yap',
@@ -557,7 +557,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
             ),
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Wafflecım', style: TextStyle(color: Color(0xFF17131C), fontSize: 23,
+              Text('Tatlı Krizim', style: TextStyle(color: Color(0xFF17131C), fontSize: 23,
                 fontWeight: FontWeight.w900, letterSpacing: -.7)),
               SizedBox(height: 2),
               Text('Bugün kendini tatlıyla şımart.',
