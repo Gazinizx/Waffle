@@ -1,10 +1,10 @@
-# Wafflecım
+# Tatlı Krizim
 
-A Flutter-based, multi-business waffle ordering marketplace for Android and iOS.
+A Flutter-based, multi-business dessert ordering marketplace for Android and iOS.
 
 ## Product decisions
 
-- Marketplace: multiple independent waffle businesses can join.
+- Marketplace: multiple independent dessert businesses can join.
 - Business onboarding: applications require platform-admin approval.
 - Orders: business-managed delivery only; pickup is temporarily disabled.
 - Payment in the first release: cash on delivery; no online payments.
