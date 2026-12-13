@@ -37,7 +37,7 @@ Telefon/SMS doğrulaması şimdilik kapsam dışı bırakıldı. Mevcut Supabase
 
 ## iOS
 
-iOS için App Store'a gönderilecek IPA ayrıca Apple Distribution sertifikası, provisioning profile ve App Store Connect yapılandırması ister. Bu gizli imzalama varlıkları hesap sahibinin Apple Developer hesabından oluşturulmalı ve güvenli CI secrets olarak tanımlanmalıdır. Bu depodaki bundle ID: `com.gazinizx.wafflecim`.
+iOS Podfile eklendi. Pull request'te macOS runner üzerinde analiz, test ve imzasız iOS release derlemesi otomatik doğrulanır. Bu yalnızca derlenebilirliği kontrol eder; App Store'a yüklenebilir IPA için Apple Distribution sertifikası, provisioning profile ve App Store Connect yapılandırması gerekir. Bu gizli imzalama varlıkları hesap sahibinin Apple Developer hesabından oluşturulmalıdır. Bundle ID: `com.gazinizx.wafflecim`.
 
 ## Yayın öncesi manuel kabul testleri
 
