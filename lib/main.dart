@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -553,7 +554,13 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 boxShadow: [BoxShadow(color: const Color(0xFFB85A91).withValues(alpha: .22),
                   blurRadius: 18, offset: const Offset(0, 6))],
               ),
-              child: const Icon(Icons.icecream_rounded, color: Color(0xFFFFFFFF), size: 28),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: SvgPicture.asset(
+                  'assets/brand/tatli_krizim.svg',
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
