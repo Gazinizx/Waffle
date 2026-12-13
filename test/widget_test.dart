@@ -4,9 +4,9 @@ import 'package:wafflecim/main.dart';
 void main() {
   testWidgets('customer navigation exposes the five primary sections',
       (tester) async {
-    await tester.pumpWidget(const WafflecimApp());
+    await tester.pumpWidget(const TatliKrizimApp());
 
-    expect(find.text('Wafflecım'), findsOneWidget);
+    expect(find.text('Tatlı Krizim'), findsOneWidget);
     expect(find.text('Bugün kendini tatlıyla şımart.'), findsOneWidget);
     expect(find.text('Canın ne çekti?'), findsOneWidget);
     expect(find.text('Ana Sayfa'), findsOneWidget);
