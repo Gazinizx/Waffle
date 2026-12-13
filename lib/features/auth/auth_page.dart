@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
@@ -185,10 +186,12 @@ class _AuthPageState extends State<AuthPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.icecream_rounded,
-                    color: Color(0xFFB85A91),
-                    size: 58,
+                  SizedBox(
+                    height: 132,
+                    child: SvgPicture.asset(
+                      'assets/brand/tatli_krizim.svg',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
