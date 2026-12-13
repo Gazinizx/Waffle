@@ -46,3 +46,26 @@ Telefon/SMS doğrulaması şimdilik kapsam dışı bırakıldı. Mevcut Supabase
 - KVKK, gizlilik politikası, kullanıcı/işletme sözleşmeleri ve Play Store veri beyanlarını tamamla.
 
 Bu kontrol listesi kod derlemesinin yerine geçmez; gerçek cihaz ve hesap sahibi kabul testleri gereklidir.
+
+
+## Android ve iOS izin denetimi — Tatlı Krizim
+
+İzinler yalnızca ilgili özellik kullanıcı tarafından başlatıldığında istenir. Uygulama arka planda konum toplamaz.
+
+| Amaç | Android | iOS | Beyan / kullanım |
+|---|---|---|---|
+| İnternet ve harita/sipariş servisleri | `INTERNET` | Ayrı kullanıcı izni yok | Ağ üzerinden servis bağlantısı |
+| Ağ durumunu kontrol etme | `ACCESS_NETWORK_STATE` | Ayrı kullanıcı izni yok | Bağlantı durumunu kontrol etme |
+| Teslimat konumu | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | `NSLocationWhenInUseUsageDescription` | Yalnızca kullanıcı haritada “Konumum” seçeneğine dokunduğunda; elle harita seçimi alternatifi var |
+| Sipariş bildirimleri | `POST_NOTIFICATIONS` (Android 13+) | Firebase bildirim izni istemi | Sipariş durum güncellemeleri; kullanıcı reddederse uygulama çalışmaya devam eder |
+| Fotoğraf seçimi | Sistem fotoğraf seçici | `NSPhotoLibraryUsageDescription` | Profil/ürün/işletme görseli seçimi; kamera ve mikrofon izni talep edilmez |
+
+### Bilinçli olarak eklenmeyen izinler
+- Arka plan konumu ve sürekli konum takibi yok.
+- Kamera, mikrofon, rehber, SMS ve telefon arama izni yok.
+- Mevcut bağımlılıklarda Bluetooth/USB yazıcı entegrasyonu bulunmadığından Bluetooth ve USB izinleri kaldırıldı. Yazıcı bağlantısı gerçekten uygulamaya eklendiğinde, kullanılan yönteme göre ayrı izin denetimi yapılmalı; şu an mağaza beyanında Bluetooth yazdırma özelliği varmış gibi gösterilmemeli.
+
+### Google Play Console beyanı için notlar
+- Data safety yanıtları yalnızca manifest izinlerinden çıkarılmamalı; Supabase tabloları, Firebase Messaging, görsel yükleme depolaması ve üçüncü taraf servislerin veri akışları birlikte incelenmeli.
+- Konum, profil fotoğrafı, ad/soyad, telefon, e-posta, sipariş ve cihaz bildirim belirteci veri akışları ayrıca doğrulanmalı.
+- Gizlilik politikası, uygulama içi hesap silme akışı ve mağaza beyanları gerçek uygulama davranışıyla aynı olmalı.
