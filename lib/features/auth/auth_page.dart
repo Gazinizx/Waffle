@@ -192,7 +192,7 @@ class _AuthPageState extends State<AuthPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _isRegister ? 'Wafflecım’a katıl' : 'Tekrar hoş geldin',
+                    _isRegister ? 'Tatlı Krizim’e katıl' : 'Tekrar hoş geldin',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Color(0xFF17131C),
