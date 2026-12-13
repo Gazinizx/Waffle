@@ -232,7 +232,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
   Widget build(BuildContext context) {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
     final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
-    final displayName = user?.userMetadata?['full_name'] as String? ?? 'Wafflecım üyesi';
+    final displayName = user?.userMetadata?['full_name'] as String? ?? 'Tatlı Krizim üyesi';
 
     if (user == null) {
       return Center(
@@ -253,7 +253,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
                 ),
                 child: const Icon(Icons.person_rounded, color: Colors.white, size: 40)),
               const SizedBox(height: 15),
-              const Text('Wafflecım’a hoş geldin', style: TextStyle(
+              const Text('Tatlı Krizim’a hoş geldin', style: TextStyle(
                 color: Color(0xFF17131C), fontSize: 21, fontWeight: FontWeight.w900)),
               const SizedBox(height: 7),
               const Text('Hesabına giriş yap, siparişlerini ve adreslerini tek yerden yönet.',
@@ -382,7 +382,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FavoritesPage())),
         ),
         const SizedBox(height: 14),
-        const _ProfileSectionTitle(title: 'DESTEK VE BİLGİ', subtitle: 'Wafflecım hakkında ve yardım'),
+        const _ProfileSectionTitle(title: 'DESTEK VE BİLGİ', subtitle: 'Tatlı Krizim hakkında ve yardım'),
         const SizedBox(height: 9),
         _ProfileMenuTile(
           icon: Icons.local_offer_rounded,
@@ -409,7 +409,7 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.storefront_rounded, color: Color(0xFFB85A91), size: 25),
-            title: const Text('İşletmeni Wafflecım’a ekle', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900)),
+            title: const Text('İşletmeni Tatlı Krizim’a ekle', style: TextStyle(color: Color(0xFF17131C), fontWeight: FontWeight.w900)),
             subtitle: const Text('İşletme başvurusu oluştur', style: TextStyle(color: Color(0xFF766A78), fontSize: 11)),
             trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFB85A91)),
             onTap: _openBusinessApplication,
