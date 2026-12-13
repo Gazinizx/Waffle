@@ -1,10 +1,10 @@
-# Wafflecım – son kurulum adımları
+# Tatlı Krizim – son kurulum adımları
 
 Uygulama kodu Supabase'e bağlanacak şekilde hazırlanmıştır. Aşağıdaki adımlar, yalnızca hesap sahibinin erişebildiği Firebase/Supabase ayarları gerektirir.
 
 ## Firebase Cloud Messaging
 
-1. Firebase Console'da Wafflecım için Android uygulaması oluştur:
+1. Firebase Console'da Tatlı Krizim için Android uygulaması oluştur:
    - Android package ID: `com.gazinizx.wafflecim`
    - `google-services.json` dosyasını indir ve `android/app/google-services.json` konumuna koy.
 2. Aynı Firebase projesine iOS uygulaması ekle:
