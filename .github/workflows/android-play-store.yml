@@ -58,13 +58,19 @@ jobs:
           set -euo pipefail
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wafflecim-upload.jks"
           test -s "$RUNNER_TEMP/wafflecim-upload.jks"
-          keytool -list -storetype JKS -keystore "$RUNNER_TEMP/wafflecim-upload.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "Decoded keystore size: $(wc -c < "$RUNNER_TEMP/wafflecim-upload.jks") bytes"
+          echo "Decoded keystore SHA-256:"
+          sha256sum "$RUNNER_TEMP/wafflecim-upload.jks"
+          echo "Validating source keystore (auto-detect format)..."
+          keytool -list -keystore "$RUNNER_TEMP/wafflecim-upload.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
+          echo "Converting source keystore to PKCS12..."
           keytool -importkeystore -noprompt \
-            -srckeystore "$RUNNER_TEMP/wafflecim-upload.jks" -srcstoretype JKS \
+            -srckeystore "$RUNNER_TEMP/wafflecim-upload.jks" \
             -srcstorepass "$KEYSTORE_PASSWORD" -srcalias "$KEY_ALIAS" -srckeypass "$KEY_PASSWORD" \
             -destkeystore "$RUNNER_TEMP/wafflecim-upload.p12" -deststoretype PKCS12 \
             -deststorepass "$KEYSTORE_PASSWORD" -destkeypass "$KEY_PASSWORD"
-          keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/wafflecim-upload.p12" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "Validating converted PKCS12 keystore..."
+          keytool -list -keystore "$RUNNER_TEMP/wafflecim-upload.p12" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
 
       - name: Analyze and test
         run: |
