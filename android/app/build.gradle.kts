@@ -42,7 +42,7 @@ android {
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(releaseStorePath!!)
-                storeType = "JKS"
+                storeType = "PKCS12"
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
