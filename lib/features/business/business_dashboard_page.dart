@@ -140,11 +140,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           notice += ' · Müşteriye $sent bildirim gönderildi.';
         } else {
           notice += ' · Müşteri bildirimi gönderilemedi.';
-          debugPrint('Wafflecim customer push not delivered: $data');
+          debugPrint('Tatlı Krizim customer push not delivered: $data');
         }
       } catch (error) {
         notice += ' · Bildirim hatası oluştu.';
-        debugPrint('Wafflecim customer push invocation failed: $error');
+        debugPrint('Tatlı Krizim customer push invocation failed: $error');
       }
       _reload();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -1199,7 +1199,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             child: const Icon(Icons.bakery_dining_rounded, color: Color(0xFFFCF1F6), size: 23)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Wafflecım', style: TextStyle(color: Color(0xFFD9AD65), fontWeight: FontWeight.w900, fontSize: 17)),
+            const Text('Tatlı Krizim', style: TextStyle(color: Color(0xFFD9AD65), fontWeight: FontWeight.w900, fontSize: 17)),
             Text(widget.businessName, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF17131C), fontSize: 11)),
           ])),
