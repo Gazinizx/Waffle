@@ -132,7 +132,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(color: const Color(0xE6F7F1F8), borderRadius: BorderRadius.circular(30)),
-                                  child: const Text('WAFFLECIM · LEZZET DURAĞI',
+                                  child: const Text('TATLI KRİZİM · LEZZET DURAĞI',
                                     style: TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
                                 const SizedBox(height: 9),
                                 Text(business.name, maxLines: 2, overflow: TextOverflow.ellipsis,
