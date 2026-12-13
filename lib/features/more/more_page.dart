@@ -89,7 +89,7 @@ class _MorePageState extends State<MorePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Wafflecım',
+                        Text('Tatlı Krizim',
                             style: TextStyle(
                                 color: Color(0xFF17131C),
                                 fontSize: 21,
@@ -115,7 +115,7 @@ class _MorePageState extends State<MorePage> {
               ),
               child: Row(children: [
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('WAFFLECIM FIRSATLARI', style: TextStyle(
+                  Text('TATLI KRİZİM FIRSATLARI', style: TextStyle(
                     color: Color(0xFFF7EAF1), fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
                   SizedBox(height: 8),
                   Text('Tatlı fırsatları\nkaçırma!', style: TextStyle(
@@ -216,7 +216,7 @@ class _MorePageState extends State<MorePage> {
               title: 'Kullanım Koşulları',
               subtitle: 'Uygulama kullanım esasları',
               onTap: () => _showInfo('Kullanım Koşulları',
-                  'Wafflecım, bağımsız işletmelerin ürünlerini müşterilere ulaştırmasına yardımcı olan bir sipariş platformudur. Siparişin hazırlanması ve teslimatı ilgili işletmenin sorumluluğundadır.'),
+                  'Tatlı Krizim, bağımsız işletmelerin ürünlerini müşterilere ulaştırmasına yardımcı olan bir sipariş platformudur. Siparişin hazırlanması ve teslimatı ilgili işletmenin sorumluluğundadır.'),
             ),
             _MoreTile(
               icon: Icons.lock_outline_rounded,
@@ -235,9 +235,9 @@ class _MorePageState extends State<MorePage> {
             _MoreTile(
               icon: Icons.info_outline_rounded,
               title: 'Uygulama Hakkında',
-              subtitle: 'Wafflecım hakkında',
-              onTap: () => _showInfo('Wafflecım',
-                  'Wafflecım, farklı işletmelerin lezzetlerini tek uygulamada keşfetmeni ve sipariş vermeni sağlar.'),
+              subtitle: 'Tatlı Krizim hakkında',
+              onTap: () => _showInfo('Tatlı Krizim',
+                  'Tatlı Krizim, farklı işletmelerin lezzetlerini tek uygulamada keşfetmeni ve sipariş vermeni sağlar.'),
             ),
           ],
             );
