@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="48%" cy="38%" r="75%"><stop offset="0" stop-color="#35170c"/><stop offset="1" stop-color="#100704"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b9"/><stop offset=".28" stop-color="#d89b3c"/><stop offset=".58" stop-color="#fff0bc"/><stop offset="1" stop-color="#a9681e"/></linearGradient>
+ <linearGradient id="choc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6b3218"/><stop offset="1" stop-color="#2b1008"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="265" r="207" fill="none" stroke="#8c531d" stroke-width="12" opacity=".5"/>
+<circle cx="256" cy="265" r="198" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<path d="M104 150 Q140 113 171 130 Q194 142 201 168 Q216 132 245 127 Q275 121 294 151 Q318 111 355 119 Q394 128 405 171 L398 207 Q380 190 368 211 Q354 235 338 209 Q321 184 306 211 Q286 241 267 211 Q248 185 230 211 Q209 241 190 210 Q174 185 153 211 Q130 237 112 210Z" fill="url(#choc)" stroke="#a96632" stroke-width="4"/>
+<path d="M167 116 L187 59 L231 95 L256 42 L282 95 L327 59 L346 117 Q256 150 167 116Z" fill="url(#gold)" stroke="#8b541e" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="187" cy="58" r="10" fill="#ffe6a2"/><circle cx="256" cy="42" r="11" fill="#ffe6a2"/><circle cx="327" cy="58" r="10" fill="#ffe6a2"/>
+<text x="256" y="282" text-anchor="middle" fill="#fff0cb" font-family="Georgia,serif" font-size="87" font-style="italic" font-weight="bold" letter-spacing="-4">Tatlı</text>
+<text x="256" y="365" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="82" font-style="italic" font-weight="bold" letter-spacing="-3">Krizim</text>
+<path d="M130 399 Q256 430 382 399" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+<path d="M246 423 C226 405 208 430 246 456 C284 430 266 405 246 423Z" fill="none" stroke="url(#gold)" stroke-width="4"/>
+</svg>
