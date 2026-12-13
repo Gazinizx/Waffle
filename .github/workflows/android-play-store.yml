@@ -48,12 +48,23 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Restore private upload keystore
+      - name: Restore and convert private upload keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.WAFFLE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WAFFLE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WAFFLE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WAFFLE_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wafflecim-upload.jks"
           test -s "$RUNNER_TEMP/wafflecim-upload.jks"
+          keytool -list -storetype JKS -keystore "$RUNNER_TEMP/wafflecim-upload.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -importkeystore -noprompt \
+            -srckeystore "$RUNNER_TEMP/wafflecim-upload.jks" -srcstoretype JKS \
+            -srcstorepass "$KEYSTORE_PASSWORD" -srcalias "$KEY_ALIAS" -srckeypass "$KEY_PASSWORD" \
+            -destkeystore "$RUNNER_TEMP/wafflecim-upload.p12" -deststoretype PKCS12 \
+            -deststorepass "$KEYSTORE_PASSWORD" -destkeypass "$KEY_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/wafflecim-upload.p12" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
 
       - name: Analyze and test
         run: |
@@ -63,7 +74,7 @@ jobs:
       - name: Build signed Play Store AAB
         env:
           WAFFLE_RELEASE_SIGNING_REQUIRED: "true"
-          WAFFLE_KEYSTORE_PATH: ${{ runner.temp }}/wafflecim-upload.jks
+          WAFFLE_KEYSTORE_PATH: ${{ runner.temp }}/wafflecim-upload.p12
           WAFFLE_KEYSTORE_PASSWORD: ${{ secrets.WAFFLE_KEYSTORE_PASSWORD }}
           WAFFLE_KEY_ALIAS: ${{ secrets.WAFFLE_KEY_ALIAS }}
           WAFFLE_KEY_PASSWORD: ${{ secrets.WAFFLE_KEY_PASSWORD }}
