@@ -1,4 +1,4 @@
-# Wafflecım mağaza derlemesi
+# Wafflecım Google Play hazırlığı
 
 ## Android — imzalı Google Play AAB
 
@@ -35,18 +35,14 @@ Her yeni Play yüklemesinden önce `pubspec.yaml` içindeki `version: 1.0.0+1` d
 
 Telefon/SMS doğrulaması şimdilik kapsam dışı bırakıldı. Mevcut Supabase e-posta/şifre giriş ve e-posta bağlantılı şifre kurtarma akışı korunuyor. SMS için Firebase Blaze veya harici SMS sağlayıcısı açılmadı.
 
-## iOS
-
-iOS Podfile eklendi. Pull request'te macOS runner üzerinde analiz, test ve imzasız iOS release derlemesi otomatik doğrulanır. Bu yalnızca derlenebilirliği kontrol eder; App Store'a yüklenebilir IPA için Apple Distribution sertifikası, provisioning profile ve App Store Connect yapılandırması gerekir. Bu gizli imzalama varlıkları hesap sahibinin Apple Developer hesabından oluşturulmalıdır. Bundle ID: `com.gazinizx.wafflecim`.
-
 ## Yayın öncesi manuel kabul testleri
 
 - Gerçek Android cihazda temiz kurulum, kayıt, giriş, çıkış ve şifre sıfırlama bağlantısı.
 - Müşteri: adres, teslimat bölgesi, sepet, kupon, sipariş ve sipariş takibi.
 - İşletme: yeni sipariş bildirimi, kabul/red, hazırlama ve teslimat durumları.
 - Müşteri/işletme/çalışan/ana yönetici yetkilerinin birbirinden ayrıldığını doğrula.
-- FCM bildirimleri hem Android hem iOS gerçek cihazında test et.
+- FCM bildirimlerini gerçek Android cihazda test et.
 - 58/80 mm yazıcıda tek fiş ve üç ayrı fiş çıktısını doğrula.
-- KVKK, gizlilik politikası, kullanıcı/işletme sözleşmeleri ve mağaza veri beyanlarını tamamla.
+- KVKK, gizlilik politikası, kullanıcı/işletme sözleşmeleri ve Play Store veri beyanlarını tamamla.
 
 Bu kontrol listesi kod derlemesinin yerine geçmez; gerçek cihaz ve hesap sahibi kabul testleri gereklidir.
