@@ -1,4 +1,4 @@
-# Wafflecım Google Play hazırlığı
+# Tatlı Krizim Google Play hazırlığı
 
 ## Android — imzalı Google Play AAB
 
