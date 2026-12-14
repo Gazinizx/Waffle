@@ -82,7 +82,7 @@ class TatliKrizimApp extends StatelessWidget {
   const TatliKrizimApp({super.key});
 
   // Shared Tatlı Krizim palette: dark chocolate, champagne gold and warm ivory.
-  static const _berry = Color(0xFFB88A45);
+  static const _gold = Color(0xFFB88A45);
   static const _caramel = Color(0xFFD6B36A);
   static const _cream = Color(0xFFF8F1E6);
   static const _cocoa = Color(0xFF21140F);
@@ -134,7 +134,7 @@ class TatliKrizimApp extends StatelessWidget {
           iconTheme: WidgetStateProperty.resolveWith(
             (states) => IconThemeData(
               color: states.contains(WidgetState.selected)
-                  ? _berry
+                  ? _gold
                   : const Color(0xFF786B5B),
             ),
           ),
