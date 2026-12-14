@@ -247,13 +247,13 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF17131C),
+                    color: const Color(0xFF21140F),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.admin_panel_settings_outlined,
-                          color: Color(0xFFEEE7F2), size: 34),
+                          color: Color(0xFFEDE3D5), size: 34),
                       const SizedBox(width: 13),
                       Expanded(
                         child: Column(
@@ -268,7 +268,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                             Text(
                               '${pending.length} bekleyen başvuru · $reviewed değerlendirilmiş',
                               style: const TextStyle(
-                                  color: Color(0xFF17131C), fontSize: 12),
+                                  color: Color(0xFF21140F), fontSize: 12),
                             ),
                           ],
                         ),
@@ -279,7 +279,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                 const SizedBox(height: 20),
                 const Text('İşletme başvuruları',
                     style: TextStyle(
-                        color: Color(0xFF17131C),
+                        color: Color(0xFF21140F),
                         fontSize: 18,
                         fontWeight: FontWeight.w900)),
                 const SizedBox(height: 10),
@@ -315,7 +315,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                                   child: Text(
                                     application['business_name'] as String,
                                     style: const TextStyle(
-                                        color: Color(0xFF17131C),
+                                        color: Color(0xFF21140F),
                                         fontSize: 16,
                                         fontWeight: FontWeight.w900),
                                   ),
@@ -335,7 +335,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                               Text(
                                 application['application_note'] as String,
                                 style: const TextStyle(
-                                    color: Color(0xFF766A78), height: 1.4),
+                                    color: Color(0xFF786B5B), height: 1.4),
                               ),
                             ],
                             if (isPending) ...[
@@ -370,7 +370,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                   builder: (context, snapshot) {
                     final rows = snapshot.data ?? const <Map<String, dynamic>>[];
                     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('İşletme yönetimi', style: TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900)),
+                      const Text('İşletme yönetimi', style: TextStyle(color: Color(0xFF21140F), fontSize: 18, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       if (snapshot.hasError) const Text('İşletmeler yüklenemedi.'),
                       ...rows.map((business) => Card(
@@ -392,7 +392,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                     final rows = snapshot.data ?? const <Map<String, dynamic>>[];
                     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const Expanded(child: Text('Platform kampanyaları', style: TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900))),
+                        const Expanded(child: Text('Platform kampanyaları', style: TextStyle(color: Color(0xFF21140F), fontSize: 18, fontWeight: FontWeight.w900))),
                         TextButton.icon(onPressed: _addPromotion, icon: const Icon(Icons.add), label: const Text('Kampanya ekle')),
                       ]),
                       if (snapshot.hasError) const Text('Kampanyalar yüklenemedi.'),
@@ -414,7 +414,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                   builder: (context, snapshot) {
                     final rows = snapshot.data ?? const <Map<String, dynamic>>[];
                     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Destek talepleri', style: TextStyle(color: Color(0xFF17131C), fontSize: 18, fontWeight: FontWeight.w900)),
+                      const Text('Destek talepleri', style: TextStyle(color: Color(0xFF21140F), fontSize: 18, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       if (snapshot.hasError) const Text('Destek talepleri yüklenemedi.'),
                       ...rows.map((ticket) => Card(
@@ -424,7 +424,7 @@ class _BusinessAdminPageState extends State<BusinessAdminPage> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(ticket['subject'] as String, style: const TextStyle(fontWeight: FontWeight.w800)),
                             const SizedBox(height: 5),
-                            Text(ticket['message'] as String, style: const TextStyle(color: Color(0xFF766A78))),
+                            Text(ticket['message'] as String, style: const TextStyle(color: Color(0xFF786B5B))),
                             DropdownButtonFormField<String>(
                               initialValue: ticket['status'] as String,
                               decoration: const InputDecoration(labelText: 'Talep durumu'),
@@ -462,12 +462,12 @@ class _InfoLine extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 16, color: const Color(0xFFB85A91)),
+            Icon(icon, size: 16, color: const Color(0xFFB88A45)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(value,
                   style: const TextStyle(
-                      color: Color(0xFF766A78), fontSize: 12)),
+                      color: Color(0xFF786B5B), fontSize: 12)),
             ),
           ],
         ),
@@ -489,15 +489,15 @@ class _StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: status == 'approved'
-            ? const Color(0xFFEEE7F2)
+            ? const Color(0xFFEDE3D5)
             : status == 'rejected'
-                ? const Color(0xFFF7EAF1)
-                : const Color(0xFFF7EAF1),
+                ? const Color(0xFFEDE1CC)
+                : const Color(0xFFEDE1CC),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(label,
           style: const TextStyle(
-              color: Color(0xFFB85A91),
+              color: Color(0xFFB88A45),
               fontSize: 10,
               fontWeight: FontWeight.w800)),
     );
