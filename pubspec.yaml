@@ -25,8 +25,17 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
   assets:
     - assets/brand/tatli_krizim.svg
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/tatli_krizim_launcher.png
+  adaptive_icon_background: "#100704"
+  adaptive_icon_foreground: assets/brand/tatli_krizim_launcher.png
+  remove_alpha_ios: true
