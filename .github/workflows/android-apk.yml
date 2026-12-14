@@ -48,6 +48,15 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Generate branded launcher icons from the approved SVG
+        run: |
+          python3 -m pip install --quiet cairosvg
+          python3 - <<'PY'
+          import cairosvg
+          cairosvg.svg2png(url='assets/brand/tatli_krizim.svg', write_to='assets/brand/tatli_krizim_launcher.png', output_width=1024, output_height=1024)
+          PY
+          dart run flutter_launcher_icons
+
       - name: Patch legacy usb_serial repository for modern Gradle
         run: |
           USB_SERIAL_GRADLE="$HOME/.pub-cache/hosted/pub.dev/usb_serial-0.5.2/android/build.gradle"
