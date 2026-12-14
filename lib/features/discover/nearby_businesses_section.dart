@@ -69,7 +69,7 @@ class _NearbyBusinessesSectionState extends State<NearbyBusinessesSection> {
           const Text(
             'Popüler işletmeler',
             style: TextStyle(
-              color: Color(0xFF17131C),
+              color: Color(0xFF21140F),
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -265,7 +265,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                 child: Text(
                   hasCategory ? '$selectedCategory ürünleri' : 'Öne çıkan lezzetler',
                   style: const TextStyle(
-                    color: Color(0xFF17131C),
+                    color: Color(0xFF21140F),
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -346,16 +346,16 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                   width: double.infinity,
                                   child: imageUrl == null || imageUrl.isEmpty
                                       ? const ColoredBox(
-                                          color: Color(0xFFFCF1F6),
+                                          color: Color(0xFFF2E8D8),
                                           child: Icon(Icons.icecream_rounded,
-                                              color: Color(0xFFB85A91), size: 42))
+                                              color: Color(0xFFB88A45), size: 42))
                                       : Image.network(imageUrl,
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, __, ___) =>
                                               const ColoredBox(
-                                            color: Color(0xFFFCF1F6),
+                                            color: Color(0xFFF2E8D8),
                                             child: Icon(Icons.icecream_rounded,
-                                                color: Color(0xFFB85A91), size: 42),
+                                                color: Color(0xFFB88A45), size: 42),
                                           )),
                                 ),
                                 Positioned(
@@ -363,7 +363,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                   right: 5,
                                   child: DecoratedBox(
                                     decoration: const BoxDecoration(
-                                      color: Color(0xE6FFF7F8),
+                                      color: Color(0xE6F8F1E6),
                                       shape: BoxShape.circle,
                                     ),
                                     child: FavoriteButton(
@@ -383,7 +383,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        color: Color(0xFF17131C),
+                                        color: Color(0xFF21140F),
                                         fontWeight: FontWeight.w800,
                                         fontSize: 12)),
                                 const SizedBox(height: 3),
@@ -391,19 +391,19 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        color: Color(0xFF766A78), fontSize: 10)),
+                                        color: Color(0xFF786B5B), fontSize: 10)),
                                 const SizedBox(height: 3),
                                 Row(
                                   children: [
                                     const Icon(Icons.star_rounded,
-                                        color: Color(0xFFD9AD65), size: 14),
+                                        color: Color(0xFFD6B36A), size: 14),
                                     const SizedBox(width: 2),
                                     Text(
                                       (product['business_rating_count'] as int) == 0
                                           ? 'Yeni işletme'
                                           : (product['business_rating'] as double).toStringAsFixed(1),
                                       style: const TextStyle(
-                                        color: Color(0xFFB85A91),
+                                        color: Color(0xFFB88A45),
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -413,7 +413,7 @@ class _FeaturedProductsSectionState extends State<FeaturedProductsSection> {
                                 const SizedBox(height: 5),
                                 Text('₺${(product['price'] as num).toStringAsFixed(0)}',
                                     style: const TextStyle(
-                                        color: Color(0xFFB85A91),
+                                        color: Color(0xFFB88A45),
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15)),
                               ],
@@ -460,10 +460,10 @@ class _BusinessCard extends StatelessWidget {
                 height: 76,
                 child: business.logoUrl == null || business.logoUrl!.isEmpty
                     ? const ColoredBox(
-                        color: Color(0xFFFCF1F6),
+                        color: Color(0xFFF2E8D8),
                         child: Icon(
                           Icons.storefront_rounded,
-                          color: Color(0xFFB85A91),
+                          color: Color(0xFFB88A45),
                           size: 34,
                         ),
                       )
@@ -471,10 +471,10 @@ class _BusinessCard extends StatelessWidget {
                         business.logoUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Color(0xFFFCF1F6),
+                          color: Color(0xFFF2E8D8),
                           child: Icon(
                             Icons.storefront_rounded,
-                            color: Color(0xFFB85A91),
+                            color: Color(0xFFB88A45),
                             size: 34,
                           ),
                         ),
@@ -489,7 +489,7 @@ class _BusinessCard extends StatelessWidget {
                   Text(
                     business.name,
                     style: const TextStyle(
-                      color: Color(0xFF17131C),
+                      color: Color(0xFF21140F),
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                     ),
@@ -499,7 +499,7 @@ class _BusinessCard extends StatelessWidget {
                     Text(
                       location,
                       style: const TextStyle(
-                        color: Color(0xFF766A78),
+                        color: Color(0xFF786B5B),
                         fontSize: 11,
                       ),
                     ),
@@ -507,14 +507,14 @@ class _BusinessCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFD9AD65)),
+                      const Icon(Icons.star_rounded, size: 16, color: Color(0xFFD6B36A)),
                       const SizedBox(width: 3),
                       Text(
                         business.ratingCount == 0
                             ? 'Yeni işletme'
                             : '${business.averageRating.toStringAsFixed(1)} · ${business.ratingCount} değerlendirme',
                         style: const TextStyle(
-                          color: Color(0xFFB85A91),
+                          color: Color(0xFFB88A45),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -541,7 +541,7 @@ class _BusinessCard extends StatelessWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFFB85A91),
+              color: Color(0xFFB88A45),
             ),
           ],
         ),
@@ -561,12 +561,12 @@ class _ServiceLabel extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: const Color(0xFFB85A91)),
+          Icon(icon, size: 13, color: const Color(0xFFB88A45)),
           const SizedBox(width: 3),
           Text(
             label,
             style: const TextStyle(
-              color: Color(0xFF766A78),
+              color: Color(0xFF786B5B),
               fontSize: 10,
             ),
           ),
@@ -591,13 +591,13 @@ class _MessageCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(icon, color: const Color(0xFFB85A91), size: 26),
+              Icon(icon, color: const Color(0xFFB88A45), size: 26),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   message,
                   style: const TextStyle(
-                    color: Color(0xFF766A78),
+                    color: Color(0xFF786B5B),
                     fontSize: 12,
                     height: 1.4,
                   ),
