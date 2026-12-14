@@ -48,6 +48,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate Android launcher icons from Tatlı Krizim logo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 assets/brand/tatli_krizim.svg -o assets/brand/tatli_krizim_launcher.png
+          dart run flutter_launcher_icons
+
       - name: Restore and convert private upload keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.WAFFLE_KEYSTORE_BASE64 }}
