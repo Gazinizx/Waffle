@@ -98,3 +98,5 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
+
+# Trigger signed AAB build after user confirmation (2026-12-14).
