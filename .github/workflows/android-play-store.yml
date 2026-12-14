@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wafflecim-play-bundle
+  group: wafflecim-play-bundle-security-hardening
   cancel-in-progress: false
 
 jobs:
