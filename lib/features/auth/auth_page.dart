@@ -198,7 +198,7 @@ class _AuthPageState extends State<AuthPage> {
                     _isRegister ? 'Tatlı Krizim’e katıl' : 'Tekrar hoş geldin',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Color(0xFF21140F),
+                      color: Color(0xFF40202D),
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                     ),
@@ -208,7 +208,7 @@ class _AuthPageState extends State<AuthPage> {
                     const Text(
                       'Nasıl kayıt olmak istiyorsun?',
                       style: TextStyle(
-                        color: Color(0xFF21140F),
+                        color: Color(0xFF40202D),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -238,7 +238,7 @@ class _AuthPageState extends State<AuthPage> {
                       _accountType == 'business'
                           ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
                           : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
-                      style: const TextStyle(color: Color(0xFF786B5B), fontSize: 12, height: 1.4),
+                      style: const TextStyle(color: Color(0xFF8D6875), fontSize: 12, height: 1.4),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
