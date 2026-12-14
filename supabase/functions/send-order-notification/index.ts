@@ -75,6 +75,7 @@ const statusText: Record<string, { title: string; body: string }> = {
   accepted: { title: "Siparişin onaylandı", body: "İşletme siparişini kabul etti." },
   rejected: { title: "Siparişin reddedildi", body: "İşletme siparişini kabul edemedi." },
   preparing: { title: "Siparişin hazırlanıyor", body: "Waffle keyfin için hazırlık başladı." },
+  ready_for_pickup: { title: "Siparişin hazır", body: "Gel-al siparişini işletmeden teslim alabilirsin." },
   out_for_delivery: { title: "Siparişin yola çıktı", body: "Siparişin adresine doğru geliyor." },
   completed: { title: "Sipariş tamamlandı", body: "Afiyet olsun! İşletmeni 5 yıldız üzerinden değerlendirebilirsin." },
   cancelled: { title: "Sipariş iptal edildi", body: "Siparişin iptal edildi." },
@@ -108,8 +109,10 @@ Deno.serve(async (request: Request) => {
     if (userError || !userData.user) return jsonResponse({ error: "Unauthorized" }, 401);
 
     const { order_id, event } = await request.json();
-    if (typeof order_id !== "string" || typeof event !== "string") {
-      return jsonResponse({ error: "Invalid notification request." }, 400);
+    if (typeof order_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(order_id) ||
+        typeof event !== "string" || event.length > 32 ||
+        (event !== "created" && !Object.prototype.hasOwnProperty.call(statusText, event))) {
+      return jsonResponse({ error: "Invalid notification event or order identifier." }, 400);
     }
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
@@ -148,10 +151,7 @@ Deno.serve(async (request: Request) => {
         return jsonResponse({ error: "Forbidden" }, 403);
       }
       recipientIds = [order.customer_id];
-      notification = statusText[event] ?? {
-        title: "Siparişin güncellendi",
-        body: "Sipariş durumunu Wafflecım'dan takip edebilirsin.",
-      };
+      notification = statusText[event];
     }
 
     const uniqueRecipients = [...new Set(recipientIds)];
