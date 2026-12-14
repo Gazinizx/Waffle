@@ -106,7 +106,7 @@ class TatliKrizimApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: colorScheme,
-        scaffoldBackgroundColor: _cream,
+        scaffoldBackgroundColor: const Color(0xFFF0E6FF),
         dividerColor: const Color(0xFFF2D5DE),
         textTheme: ThemeData.light().textTheme.apply(
           bodyColor: _berry,
