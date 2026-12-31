@@ -24,11 +24,24 @@ for (const [name, needle] of checks) {
   if (!source.includes(needle) && !html.includes(needle)) {
     throw new Error(`Missing web panel requirement: ${name}`);
   }
-  process.stdout.write(`✓ ${name}\\n`);
+  process.stdout.write(`✓ ${name}\n`);
 }
 
 for (const forbidden of ['service_role', 'FIREBASE_SERVICE_ACCOUNT']) {
   if (html.includes(forbidden)) throw new Error(`Forbidden secret material found: ${forbidden}`);
 }
-process.stdout.write('✓ no service-role or Firebase service-account secret in web panel\\n');
-process.stdout.write('Web panel static checks passed.\\n');
+process.stdout.write('✓ no service-role or Firebase service-account secret in web panel\n');
+for (const page of [html, readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')]) {
+  new Function(page.slice(page.indexOf('<script>') + 8, page.lastIndexOf('</script>')));
+  if (!page.includes('Tatlı Krizim İşletme Paneli') || !page.includes('Tatlı Krizim Sipariş Fişi')) {
+    throw new Error('Missing panel or receipt branding');
+  }
+  if (page.includes('prompt(') || !page.includes('data-size="58"') || !page.includes('data-size="80"')) {
+    throw new Error('Missing printer width dialog');
+  }
+  if (!page.includes('aria-modal="true"') || !page.includes("e.key==='Escape'")) {
+    throw new Error('Missing dialog keyboard support');
+  }
+}
+process.stdout.write('✓ both panels have consistent branding, paper sizes and dialog controls\n');
+process.stdout.write('Web panel static checks passed.\n');

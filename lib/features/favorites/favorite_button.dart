@@ -48,7 +48,9 @@ class _FavoriteButtonState extends State<FavoriteButton> {
     final user = Backend.isInitialized ? Backend.client.auth.currentUser : null;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Favorilere eklemek için giriş yapmalısın.')),
+        const SnackBar(
+          content: Text('Favorilere eklemek için giriş yapmalısın.'),
+        ),
       );
       return;
     }
@@ -77,7 +79,9 @@ class _FavoriteButtonState extends State<FavoriteButton> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Favori güncellenemedi: $error')),
+          const SnackBar(
+            content: Text('Favori güncellenemedi. Lütfen tekrar dene.'),
+          ),
         );
       }
     }
@@ -85,18 +89,20 @@ class _FavoriteButtonState extends State<FavoriteButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: _isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
-        visualDensity: VisualDensity.compact,
-        onPressed: _loading ? null : _toggle,
-        icon: _loading
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : Icon(
-                _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: const Color(0xFFB85A91),
-              ),
-      );
+    tooltip: _isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
+    visualDensity: VisualDensity.compact,
+    onPressed: _loading ? null : _toggle,
+    icon: _loading
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Icon(
+            _isFavorite
+                ? Icons.favorite_rounded
+                : Icons.favorite_border_rounded,
+            color: const Color(0xFFB62651),
+          ),
+  );
 }

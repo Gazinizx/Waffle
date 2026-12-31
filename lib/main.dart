@@ -1,10 +1,15 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'features/more/privacy_page.dart';
+import 'features/auth/auth_page.dart';
+import 'features/favorites/favorites_page.dart';
 import 'core/backend.dart';
+import 'core/presentation.dart';
 import 'core/cart_controller.dart';
 import 'core/user_access.dart';
 import 'core/notification_service.dart';
@@ -24,6 +29,7 @@ import 'features/orders/active_order_home_section.dart';
 final _appNavigatorKey = GlobalKey<NavigatorState>();
 
 void _openOrderNotification(RemoteMessage message) {
+  if (Backend.client.auth.currentUser == null) return;
   final orderId = message.data['order_id'];
   final navigator = _appNavigatorKey.currentState;
   if (orderId is String && orderId.isNotEmpty && navigator != null) {
@@ -37,44 +43,55 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CartController.initialize();
   await Backend.initialize();
-  await NotificationService.initialize();
-  final initialNotification = NotificationService.isAvailable
-      ? await NotificationService.getInitialMessage()
-      : null;
-  if (NotificationService.isAvailable) {
-    NotificationService.openedMessages.listen(_openOrderNotification);
-    NotificationService.foregroundMessages.listen((message) {
-    final context = _appNavigatorKey.currentContext;
-    final title = message.notification?.title ?? 'Tatlı Krizim';
-    final body = message.notification?.body ?? 'Sipariş durumunda güncelleme var.';
-    if (context != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$title · $body')),
-      );
-    }
-    });
-  }
-  Backend.client.auth.onAuthStateChange.listen((state) {
-    if (state.event == AuthChangeEvent.initialSession ||
-        state.event == AuthChangeEvent.signedIn ||
-        state.event == AuthChangeEvent.tokenRefreshed) {
-      if (state.event == AuthChangeEvent.initialSession || state.event == AuthChangeEvent.signedIn) {
-        unawaited(NotificationService.refreshCurrentDeviceToken());
-      } else {
+  Backend.client.auth.onAuthStateChange.listen(
+    (state) {
+      if (state.event == AuthChangeEvent.signedIn ||
+          state.event == AuthChangeEvent.tokenRefreshed) {
         unawaited(NotificationService.registerCurrentDevice());
       }
-    }
-    if (state.event == AuthChangeEvent.passwordRecovery) {
-      _appNavigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => const PasswordRecoveryPage()),
-      );
+      if (state.event == AuthChangeEvent.passwordRecovery) {
+        void openRecovery() => _appNavigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => const PasswordRecoveryPage()),
+        );
+        if (_appNavigatorKey.currentState == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => openRecovery());
+        } else {
+          openRecovery();
+        }
+      }
+    },
+    onError: (Object error) {
+      debugPrint('Oturum bağlantısı kesildi.');
+    },
+  );
+  runApp(const TatliKrizimApp());
+  // Permission prompts and push delivery must not delay the first frame.
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => unawaited(_startNotifications()),
+  );
+}
+
+Future<void> _startNotifications() async {
+  await NotificationService.initialize();
+  if (!NotificationService.isAvailable) return;
+  NotificationService.openedMessages.listen(_openOrderNotification);
+  NotificationService.foregroundMessages.listen((message) {
+    final context = _appNavigatorKey.currentContext;
+    final title = message.notification?.title ?? 'Tatlı Krizim';
+    final body =
+        message.notification?.body ?? 'Sipariş durumunda güncelleme var.';
+    if (context != null &&
+        context.mounted &&
+        Backend.client.auth.currentUser != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$title · $body')));
     }
   });
-  runApp(const TatliKrizimApp());
-  if (initialNotification != null) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _openOrderNotification(initialNotification);
-    });
+  try {
+    final message = await NotificationService.getInitialMessage();
+    if (message != null) _openOrderNotification(message);
+  } catch (_) {
+    debugPrint('Açılış bildirimi okunamadı.');
   }
 }
 
@@ -82,9 +99,9 @@ class TatliKrizimApp extends StatelessWidget {
   const TatliKrizimApp({super.key});
 
   // Shared Tatlı Krizim palette: strawberry pink, cream and deep berry.
-  static const _strawberry = Color(0xFFE94B70);
-  static const _raspberry = Color(0xFFFF7898);
-  static const _cream = Color(0xFFFFF4F0);
+  static const _strawberry = Color(0xFFB62651);
+  static const _raspberry = Color(0xFF943F66);
+  static const _cream = Color(0xFFFFF8F5);
   static const _berry = Color(0xFF40202D);
 
   @override
@@ -103,12 +120,127 @@ class TatliKrizimApp extends StatelessWidget {
       navigatorKey: _appNavigatorKey,
       title: 'Tatlı Krizim',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('tr', 'TR'),
+      supportedLocales: const [Locale('tr', 'TR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Manrope',
+        dialogTheme: const DialogThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          barrierColor: Color(0x8A2E1020),
+          elevation: 8,
+          shadowColor: Color(0x54421A2C),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(26)),
+          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          constraints: BoxConstraints(minWidth: 320, maxWidth: 480),
+          clipBehavior: Clip.antiAlias,
+          titleTextStyle: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 19,
+            color: _berry,
+            fontWeight: FontWeight.w800,
+            height: 1.28,
+            letterSpacing: -.4,
+          ),
+          contentTextStyle: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 15,
+            height: 1.45,
+            color: Color(0xFF664454),
+          ),
+          actionsPadding: EdgeInsets.fromLTRB(16, 4, 16, 18),
+        ),
+        popupMenuTheme: const PopupMenuThemeData(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 6,
+          shadowColor: Color(0x4840202D),
+          position: PopupMenuPosition.under,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+            side: BorderSide(color: Color(0xFFF1DCE2)),
+          ),
+          textStyle: TextStyle(
+            color: _berry,
+            fontFamily: 'Manrope',
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: Colors.white,
+          modalBarrierColor: Color(0x8A2E1020),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+        ),
+        datePickerTheme: const DatePickerThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          headerBackgroundColor: Color(0xFFFFE7EF),
+          headerForegroundColor: _berry,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 46),
+            side: const BorderSide(color: Color(0xFFD8ACBB)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        tooltipTheme: TooltipThemeData(
+          decoration: BoxDecoration(
+            color: _berry,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: Colors.white,
+          selectedColor: const Color(0xFFFFE4EC),
+          checkmarkColor: _strawberry,
+          side: const BorderSide(color: Color(0xFFEDD3DC)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          labelStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            color: _berry,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
         colorScheme: colorScheme,
-        scaffoldBackgroundColor: const Color(0xFFF0E6FF),
+        scaffoldBackgroundColor: const Color(0xFFFFF8F5),
         dividerColor: const Color(0xFFF2D5DE),
         textTheme: ThemeData.light().textTheme.apply(
+          fontFamily: 'Manrope',
           bodyColor: _berry,
           displayColor: _berry,
         ),
@@ -117,6 +249,42 @@ class TatliKrizimApp extends StatelessWidget {
           foregroundColor: _berry,
           elevation: 0,
           centerTitle: false,
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(
+            fontFamily: 'Manrope',
+            color: _berry,
+            fontWeight: FontWeight.w800,
+            fontSize: 21,
+            letterSpacing: -.4,
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(64, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            textStyle: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: _berry,
+          actionTextColor: Color(0xFFFFCCDA),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+          contentTextStyle: TextStyle(
+            fontFamily: 'Manrope',
+            color: Colors.white,
+            height: 1.4,
+            fontSize: 14,
+          ),
+          insetPadding: EdgeInsets.fromLTRB(14, 6, 14, 12),
         ),
         navigationBarTheme: NavigationBarThemeData(
           backgroundColor: const Color(0xFFFFFFFF),
@@ -129,14 +297,14 @@ class TatliKrizimApp extends StatelessWidget {
                   : FontWeight.w500,
               color: states.contains(WidgetState.selected)
                   ? _strawberry
-                  : const Color(0xFF8D6875),
+                  : const Color(0xFF765160),
             ),
           ),
           iconTheme: WidgetStateProperty.resolveWith(
             (states) => IconThemeData(
               color: states.contains(WidgetState.selected)
                   ? _strawberry
-                  : const Color(0xFF8D6875),
+                  : const Color(0xFF765160),
             ),
           ),
         ),
@@ -152,8 +320,10 @@ class TatliKrizimApp extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: const Color(0xFFFFFFFF),
-          labelStyle: const TextStyle(color: Color(0xFF8D6875)),
-          hintStyle: const TextStyle(color: Color(0xFFB48D99)),
+          errorMaxLines: 3,
+          prefixIconColor: const Color(0xFF90596E),
+          labelStyle: const TextStyle(color: Color(0xFF765160)),
+          hintStyle: const TextStyle(color: Color(0xFF805B68)),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xFFF2D5DE)),
@@ -173,6 +343,20 @@ class TatliKrizimApp extends StatelessWidget {
   }
 }
 
+class _CartIcon extends StatelessWidget {
+  const _CartIcon(this.icon);
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<List<CartLine>>(
+    valueListenable: CartController.items,
+    builder: (context, lines, _) => Badge.count(
+      count: lines.fold<int>(0, (sum, line) => sum + line.quantity),
+      isLabelVisible: lines.isNotEmpty,
+      child: Icon(icon),
+    ),
+  );
+}
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -186,13 +370,15 @@ class _MainNavigationState extends State<MainNavigation> {
   StreamSubscription<AuthState>? _authSubscription;
 
   List<Widget> get _pages => [
-    const DiscoverPage(),
+    DiscoverPage(onSearch: () => setState(() => _selectedIndex = 1)),
     const SearchPage(),
-    const CartPage(),
+    CartPage(onExplore: () => setState(() => _selectedIndex = 0)),
     const OrdersPage(),
-    ProfilePage(onOrdersTap: () {
-      setState(() => _selectedIndex = 3);
-    }),
+    ProfilePage(
+      onOrdersTap: () {
+        setState(() => _selectedIndex = 3);
+      },
+    ),
   ];
 
   @override
@@ -203,16 +389,19 @@ class _MainNavigationState extends State<MainNavigation> {
         : Future.value(const UserAccess.customer());
 
     if (Backend.isInitialized) {
-      _authSubscription = Backend.client.auth.onAuthStateChange.listen((state) {
-        if (state.event == AuthChangeEvent.signedOut) {
-          CartController.clear();
-          _refreshAccess();
-        } else if (state.event == AuthChangeEvent.initialSession ||
-            state.event == AuthChangeEvent.signedIn ||
-            state.event == AuthChangeEvent.userUpdated) {
-          _refreshAccess();
-        }
-      });
+      _authSubscription = Backend.client.auth.onAuthStateChange.listen(
+        (state) {
+          if (state.event == AuthChangeEvent.signedOut) {
+            CartController.clear();
+            _refreshAccess();
+          } else if (state.event == AuthChangeEvent.signedIn) {
+            _refreshAccess(resetTab: false);
+          }
+        },
+        onError: (Object error) {
+          if (mounted) _refreshAccess(resetTab: false);
+        },
+      );
     }
   }
 
@@ -222,10 +411,10 @@ class _MainNavigationState extends State<MainNavigation> {
     super.dispose();
   }
 
-  void _refreshAccess() {
+  void _refreshAccess({bool resetTab = true}) {
     if (!mounted) return;
     setState(() {
-      _selectedIndex = 0;
+      if (resetTab) _selectedIndex = 0;
       _accessFuture = UserAccess.resolve();
     });
   }
@@ -250,8 +439,8 @@ class _MainNavigationState extends State<MainNavigation> {
             label: 'Ara',
           ),
           NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            selectedIcon: Icon(Icons.shopping_bag_rounded),
+            icon: _CartIcon(Icons.shopping_bag_outlined),
+            selectedIcon: _CartIcon(Icons.shopping_bag_rounded),
             label: 'Sepetim',
           ),
           NavigationDestination(
@@ -295,7 +484,9 @@ class _MainNavigationState extends State<MainNavigation> {
       case AppRole.pendingBusiness:
         return _AccountAccessPage(
           onRefresh: _refreshAccess,
-          onApply: access.needsBusinessApplication ? _openBusinessApplication : null,
+          onApply: access.needsBusinessApplication
+              ? _openBusinessApplication
+              : null,
           title: access.needsBusinessApplication
               ? 'İşletme kaydını tamamla'
               : 'İşletme başvurun inceleniyor',
@@ -307,7 +498,8 @@ class _MainNavigationState extends State<MainNavigation> {
         return _AccountAccessPage(
           onRefresh: _refreshAccess,
           title: 'İşletme hesabına erişilemiyor',
-          message: '${access.businessName ?? 'İşletmen'} şu anda askıya alınmış. Ayrıntı için platform yönetimiyle iletişime geç.',
+          message:
+              '${access.businessName ?? 'İşletmen'} şu anda askıya alınmış. Ayrıntı için platform yönetimiyle iletişime geç.',
         );
       case AppRole.customer:
         return _customerNavigation();
@@ -329,30 +521,19 @@ class _MainNavigationState extends State<MainNavigation> {
         if (snapshot.hasError) {
           return Scaffold(
             appBar: AppBar(title: const Text('Hesap bilgileri')),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Hesap rolün doğrulanamadı. Güvenliğin için yanlış panele yönlendirilmedin.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _refreshAccess,
-                      child: const Text('Yeniden dene'),
-                    ),
-                  ],
-                ),
+            body: PageNotice(
+              icon: Icons.manage_accounts_outlined,
+              title: 'Hesabına erişilemiyor',
+              body: 'Hesap bilgilerini doğrulayamadık. Bağlantını kontrol edip tekrar dene.',
+              action: FilledButton.icon(
+                onPressed: _refreshAccess,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Yeniden dene'),
               ),
             ),
           );
         }
-        return _accessDestination(
-          snapshot.data ?? const UserAccess.customer(),
-        );
+        return _accessDestination(snapshot.data ?? const UserAccess.customer());
       },
     );
   }
@@ -390,7 +571,7 @@ class _BusinessSelectionPage extends StatelessWidget {
         children: [
           const Text(
             'Yönetmek istediğin işletmeyi seç.',
-            style: TextStyle(color: Color(0xFF8D6875)),
+            style: TextStyle(color: Color(0xFF765160)),
           ),
           const SizedBox(height: 12),
           ...businesses.map(
@@ -399,7 +580,7 @@ class _BusinessSelectionPage extends StatelessWidget {
               child: ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFFFE4EB),
-                  child: Icon(Icons.storefront, color: Color(0xFFE94B70)),
+                  child: Icon(Icons.storefront, color: Color(0xFFB62651)),
                 ),
                 title: Text(
                   business.name,
@@ -456,7 +637,7 @@ class _AccountAccessPage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -464,7 +645,7 @@ class _AccountAccessPage extends StatelessWidget {
               const Icon(
                 Icons.storefront_outlined,
                 size: 58,
-                color: Color(0xFFE94B70),
+                color: Color(0xFFB62651),
               ),
               const SizedBox(height: 16),
               Text(
@@ -480,10 +661,7 @@ class _AccountAccessPage extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF8D6875),
-                  height: 1.45,
-                ),
+                style: const TextStyle(color: Color(0xFF765160), height: 1.45),
               ),
               const SizedBox(height: 20),
               if (onApply != null) ...[
@@ -503,6 +681,10 @@ class _AccountAccessPage extends StatelessWidget {
                 label: const Text('Durumu yenile'),
               ),
               const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => openPrivacyPage(context),
+                child: const Text('Gizlilik ve hesap silme'),
+              ),
               OutlinedButton.icon(
                 onPressed: _signOut,
                 icon: const Icon(Icons.logout),
@@ -517,168 +699,285 @@ class _AccountAccessPage extends StatelessWidget {
 }
 
 class DiscoverPage extends StatefulWidget {
-  const DiscoverPage({super.key});
+  const DiscoverPage({super.key, this.onSearch});
+  final VoidCallback? onSearch;
 
   @override
   State<DiscoverPage> createState() => _DiscoverPageState();
 }
 
 class _DiscoverPageState extends State<DiscoverPage> {
-  final GlobalKey _featuredProductsKey = GlobalKey();
-  String? _selectedCategory;
+  final _productsKey = GlobalKey();
+  String? _category;
 
-  void _selectCategory(String category) {
-    setState(() => _selectedCategory = category);
+  void _select(String title) {
+    setState(() => _category = _category == title ? null : title);
+    if (_category == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _featuredProductsKey.currentContext;
+      final target = _productsKey.currentContext;
       if (target != null) {
-        Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 450),
-          curve: Curves.easeInOut, alignment: 0.04);
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          alignment: .05,
+        );
       }
     });
   }
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    physics: const BouncingScrollPhysics(),
-    slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-        sliver: SliverToBoxAdapter(
-          child: Row(children: [
-            Container(
-              width: 48, height: 48,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFFF7898), Color(0xFF64263F)],
-                  begin: Alignment.topLeft, end: Alignment.bottomRight),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [BoxShadow(color: const Color(0xFFE94B70).withValues(alpha: .22),
-                  blurRadius: 18, offset: const Offset(0, 6))],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: SvgPicture.asset(
+  Widget build(BuildContext context) {
+    final signedIn =
+        Backend.isInitialized && Backend.client.auth.currentUser != null;
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 16, 12),
+            child: Row(
+              children: [
+                SvgPicture.asset(
                   'assets/brand/tatli_krizim.svg',
-                  fit: BoxFit.contain,
+                  width: 50,
+                  height: 50,
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tatlı Krizim',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -.8,
+                        ),
+                      ),
+                      Text(
+                        'Bugün kendini tatlıyla şımart.',
+                        style: TextStyle(
+                          color: Color(0xFF765160),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (signedIn)
+                  IconButton.filledTonal(
+                    tooltip: 'Favorilerim',
+                    icon: const Icon(Icons.favorite_border_rounded),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const FavoritesPage()),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const DeliveryAddressBanner(),
+          const ActiveOrderHomeSection(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+            child: Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(color: Color(0xFFE9CDD5)),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap:
+                    widget.onSearch ??
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const SearchPage()),
+                    ),
+                child: const Padding(
+                  padding: EdgeInsets.all(15),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search_rounded, color: Color(0xFFB62651)),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Tatlı veya işletme ara',
+                          style: TextStyle(
+                            color: Color(0xFF765160),
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: Color(0xFF765160),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tatlı Krizim', style: TextStyle(color: Color(0xFF40202D), fontSize: 23,
-                fontWeight: FontWeight.w900, letterSpacing: -.7)),
-              SizedBox(height: 2),
-              Text('Bugün kendini tatlıyla şımart.',
-                style: TextStyle(color: Color(0xFF8D6875), fontSize: 11)),
-            ])),
-          ]),
-        ),
-      ),
-      const SliverToBoxAdapter(child: DeliveryAddressBanner()),
-      const SliverToBoxAdapter(child: ActiveOrderHomeSection()),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-        sliver: SliverToBoxAdapter(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Canın ne çekti?', style: TextStyle(color: Color(0xFF40202D),
-              fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.45)),
-            const SizedBox(height: 4),
-            const Text('Favori tatlı kategorini seç, sana hazırlayan işletmeleri keşfet.',
-              style: TextStyle(color: Color(0xFF8D6875), fontSize: 11)),
-            const SizedBox(height: 13),
-            GridView.count(
-              crossAxisCount: 2, shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 9, crossAxisSpacing: 9, childAspectRatio: 2.65,
+          ),
+          const ActivePromotionsSection(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _DessertCategoryCard(title: 'Waffle', icon: Icons.breakfast_dining_rounded,
-                  color: const Color(0xFFE94B70), onTap: () => _selectCategory('Waffle')),
-                _DessertCategoryCard(title: 'Dondurma', icon: Icons.icecream_rounded,
-                  color: const Color(0xFFE94B70), onTap: () => _selectCategory('Dondurma')),
-                _DessertCategoryCard(title: 'Ekler', icon: Icons.bakery_dining_rounded,
-                  color: const Color(0xFFFF7898), onTap: () => _selectCategory('Ekler')),
-                _DessertCategoryCard(title: 'Pancake', icon: Icons.circle_rounded,
-                  color: const Color(0xFFE94B70), onTap: () => _selectCategory('Pancake')),
-                _DessertCategoryCard(title: 'Brownie', icon: Icons.cake_rounded,
-                  color: const Color(0xFF64263F), onTap: () => _selectCategory('Brownie')),
-                _DessertCategoryCard(title: 'Milkshake', icon: Icons.local_cafe_rounded,
-                  color: const Color(0xFFE94B70), onTap: () => _selectCategory('Milkshake')),
+                const Text(
+                  'Canın ne çekti?',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -.5,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _CategoryGrid(selected: _category, onSelect: _select),
               ],
             ),
-          ],
-        )),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-        sliver: SliverToBoxAdapter(child: Material(
-          color: const Color(0xFFFFEAF0), borderRadius: BorderRadius.circular(17),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(17),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SearchPage())),
-            child: Container(
-              height: 56, padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: const Color(0xFFF2D5DE))),
-              child: const Row(children: [
-                Icon(Icons.search_rounded, color: Color(0xFFFF7898), size: 23),
-                SizedBox(width: 11),
-                Expanded(child: Text('Waffle, çikolata veya işletme ara',
-                  style: TextStyle(color: Color(0xFF8D6875), fontSize: 13))),
-                Icon(Icons.tune_rounded, color: Color(0xFF8D6875), size: 19),
-              ]),
-            ),
           ),
-        )),
+          if (!signedIn && _category == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              child: Material(
+                color: const Color(0xFF58213A),
+                borderRadius: BorderRadius.circular(22),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const AuthPage())),
+                  child: const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Giriş yap veya üye ol',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 18,
+                                ),
+                              ),
+                              SizedBox(height: 6),
+                              Text(
+                                'Favorilerini kaydet, siparişlerini anlık takip et.',
+                                style: TextStyle(
+                                  color: Color(0xFFFFE8EF),
+                                  fontSize: 14,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 14),
+                        CircleAvatar(
+                          backgroundColor: Color(0xFFFFE1EA),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Color(0xFF58213A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (_category == null) const NearbyBusinessesSection(),
+          FeaturedProductsSection(
+            key: _productsKey,
+            categoryName: _category,
+            onClearCategory: () => setState(() => _category = null),
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
-      const SliverToBoxAdapter(child: ActivePromotionsSection()),
-      const SliverToBoxAdapter(child: NearbyBusinessesSection()),
-      SliverToBoxAdapter(child: FeaturedProductsSection(
-        key: _featuredProductsKey,
-        categoryName: _selectedCategory,
-        onClearCategory: () => setState(() => _selectedCategory = null),
-      )),
-      const SliverToBoxAdapter(child: SizedBox(height: 18)),
-    ],
-  );
+    );
+  }
 }
 
-class _DessertCategoryCard extends StatelessWidget {
-  const _DessertCategoryCard({required this.title, required this.icon,
-    required this.color, required this.onTap});
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({required this.selected, required this.onSelect});
+  final String? selected;
+  final ValueChanged<String> onSelect;
 
-  final String title;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
+  static const _categories = [
+    ('Waffle', Color(0xFFFFECCD)),
+    ('Dondurma', Color(0xFFFFE1EA)),
+    ('Ekler', Color(0xFFF4E4D8)),
+    ('Pancake', Color(0xFFFFE1D2)),
+    ('Brownie', Color(0xFFF1E5FC)),
+    ('Milkshake', Color(0xFFDDF3EA)),
+  ];
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(16),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(16), onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFF2D5DE)),
-          boxShadow: const [BoxShadow(color: Color(0x1464263F), blurRadius: 9,
-            offset: Offset(0, 3))],
-        ),
-        child: Row(children: [
-          Container(width: 36, height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 21)),
-          const SizedBox(width: 8),
-          Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFF40202D), fontSize: 12,
-              fontWeight: FontWeight.w800))),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFFB48D99), size: 18),
-        ]),
-      ),
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final minWidth = MediaQuery.textScalerOf(context).scale(76);
+      final columns = constraints.maxWidth >= 6 * (minWidth + 12)
+          ? 6
+          : constraints.maxWidth >= 3 * (minWidth + 8)
+          ? 3
+          : 2;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final (title, tint) in _categories)
+            SizedBox(
+              width: (constraints.maxWidth - (columns - 1) * 10) / columns,
+              child: Semantics(
+                button: true,
+                selected: title == selected,
+                child: Material(
+                  color: tint,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(19),
+                    side: title == selected
+                        ? const BorderSide(color: Color(0xFFB62651), width: 2)
+                        : BorderSide.none,
+                  ),
+                  child: InkWell(
+                    onTap: () => onSelect(title),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(3, 7, 3, 11),
+                      child: Column(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/desserts/${title.toLowerCase()}.svg',
+                            height: 58,
+                            width: 72,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 
@@ -697,50 +996,4 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ProfileHomePage(onOrdersTap: onOrdersTap);
-}
-
-class EmptyFeaturePage extends StatelessWidget {
-  const EmptyFeaturePage({
-    required this.icon,
-    required this.title,
-    required this.description,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 54, color: const Color(0xFFE94B70)),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(
-                color: Color(0xFF40202D),
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF8D6875),
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

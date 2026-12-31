@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
+import '../auth/contact_validation.dart';
 
 class BusinessApplicationPage extends StatefulWidget {
   const BusinessApplicationPage({super.key});
 
   @override
-  State<BusinessApplicationPage> createState() => _BusinessApplicationPageState();
+  State<BusinessApplicationPage> createState() =>
+      _BusinessApplicationPageState();
 }
 
 class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
@@ -32,7 +34,7 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_busy || !_formKey.currentState!.validate()) return;
     final user = Backend.client.auth.currentUser;
     if (user == null) return;
 
@@ -45,18 +47,30 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
         'city': _city.text.trim(),
         'district': _district.text.trim(),
         'address': _address.text.trim(),
-        'application_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+        'application_note': _note.text.trim().isEmpty
+            ? null
+            : _note.text.trim(),
       });
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Başvurun alındı. İnceleme sonrası bilgilendirileceksin.')),
+        const SnackBar(
+          content: Text(
+            'Başvurun alındı. İnceleme sonrası bilgilendirileceksin.',
+          ),
+        ),
       );
       Navigator.of(context).pop();
     } on PostgrestException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
+          SnackBar(
+            content: Text(
+              error.code == '23505'
+                  ? 'Zaten bir başvurun var.'
+                  : 'Başvuru gönderilemedi. Bilgilerini kontrol et.',
+            ),
+          ),
         );
       }
     } catch (_) {
@@ -80,9 +94,9 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
-              'Wafflecım’da yerini al',
+              'Tatlı Krizim’e katıl',
               style: TextStyle(
-                color: Color(0xFF17131C),
+                color: Color(0xFF40202D),
                 fontSize: 23,
                 fontWeight: FontWeight.w900,
               ),
@@ -94,13 +108,27 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
             ),
             const SizedBox(height: 20),
             _field(_name, 'İşletme adı', Icons.storefront_outlined),
-            _field(_phone, 'İşletme telefonu', Icons.phone_outlined,
-                keyboard: TextInputType.phone),
+            _field(
+              _phone,
+              'İşletme telefonu',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+            ),
             _field(_city, 'İl', Icons.location_city_outlined),
             _field(_district, 'İlçe', Icons.map_outlined),
-            _field(_address, 'Açık adres', Icons.location_on_outlined, maxLines: 2),
-            _field(_note, 'Ek bilgi (isteğe bağlı)', Icons.notes_outlined,
-                maxLines: 3, required: false),
+            _field(
+              _address,
+              'Açık adres',
+              Icons.location_on_outlined,
+              maxLines: 2,
+            ),
+            _field(
+              _note,
+              'Ek bilgi (isteğe bağlı)',
+              Icons.notes_outlined,
+              maxLines: 3,
+              required: false,
+            ),
             const SizedBox(height: 10),
             FilledButton(
               onPressed: _busy ? null : _submit,
@@ -134,8 +162,11 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
           prefixIcon: Icon(icon),
           border: const OutlineInputBorder(),
         ),
-        validator: (value) => required && (value == null || value.trim().isEmpty)
+        validator: (value) =>
+            required && (value == null || value.trim().isEmpty)
             ? '$label gerekli'
+            : keyboard == TextInputType.phone && !validContactPhone(value)
+            ? 'Geçerli bir telefon numarası gir.'
             : null,
       ),
     );

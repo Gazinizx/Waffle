@@ -31,26 +31,21 @@ A Flutter-based, multi-business dessert ordering marketplace for Android and iOS
 - Firebase Messaging token registration and a secured `send-order-notification` Edge Function for new orders and order-status updates.
 - Database-side order validation, delivery-only enforcement, neighbourhood/radius coverage checks, status transitions, loyalty handling, and row-level security.
 
-## Still required before release verification
+## Release verification
 
-These items are configuration or end-to-end verification tasks, not claims of completed production testing:
-
-- Add Firebase Android and iOS app configuration files. The Android Google Services Gradle plugin and native Firebase setup are intentionally held until the real Firebase files are available.
-- Add the `FIREBASE_SERVICE_ACCOUNT` secret to Supabase Edge Function secrets so the notification function can send FCM messages.
-- Add `com.gazinizx.wafflecim://auth-callback` to Supabase Auth's redirect URL allowlist.
-- Register the intended platform-admin account, then provision its user ID in `platform_admins`.
-- Test sign-up/sign-in, password recovery, image upload, ordering, status transitions, loyalty/coupons, and push notifications on a physical Android device.
-- Review production Android signing before store distribution. The current Android Gradle template uses the debug signing configuration and is not a Play Store signing setup.
-
-The CI workflow has passed Flutter analysis and widget tests for the current release-candidate commit. This is not a substitute for physical-device or production acceptance testing. No Android release APK has been built from this candidate yet.
+- Android and iOS Firebase client configuration files are in the native project directories. Check FCM delivery on Android and confirm that the Supabase notification function has its server-side service account secret.
+- Confirm that the Supabase Auth redirect allowlist includes `com.gazinizx.wafflecim://auth-callback` and test password recovery from an email link.
+- On a physical Android device, check registration, image upload, delivery coverage, coupon and loyalty totals, order status changes, push notifications and account deletion requests with test accounts.
+- The Play Store workflow requires the existing upload key in GitHub Actions secrets. The test APK is signed separately. Check the next version code in Play Console before upload. See [Android release instructions](docs/STORE_RELEASE.md).
+- Run `node web/verify.mjs` for both web panels. The standalone business panel is in `web/index.html`.
 
 ## Local development
 
-Install Flutter (3.27+), then run:
+Use Flutter 3.47+ with Dart 3.13+ and run the following commands.
 
 ```sh
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter run
 ```

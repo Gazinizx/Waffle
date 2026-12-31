@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/backend.dart';
 import 'orders_home_page.dart';
 
-/// Shows the customer's most recent accepted, in-progress delivery order
+/// Shows the customer's most recent active delivery order
 /// directly on the home screen. Completed/cancelled orders are intentionally
 /// excluded and remain available in order history.
 class ActiveOrderHomeSection extends StatefulWidget {
@@ -16,6 +16,7 @@ class ActiveOrderHomeSection extends StatefulWidget {
 
 class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
   static const _activeStatuses = <String>[
+    'pending',
     'accepted',
     'preparing',
     'out_for_delivery',
@@ -46,7 +47,11 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
             value: user.id,
           ),
           callback: (_) {
-            if (mounted) setState(() => _orderFuture = _loadActiveOrder());
+            if (mounted) {
+              setState(() {
+                _orderFuture = _loadActiveOrder();
+              });
+            }
           },
         )
         .subscribe();
@@ -94,21 +99,22 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
         final order = snapshot.data!;
         final business = order['businesses'];
         final businessName = business is Map
-            ? business['name'] as String? ?? 'Waffle işletmesi'
-            : 'Waffle işletmesi';
+            ? business['name'] as String? ?? 'Tatlıcı'
+            : 'Tatlıcı';
         final status = order['status'] as String? ?? 'accepted';
         final orderNumber = order['order_number'].toString();
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
           child: Material(
-            color: const Color(0xFF59345F),
+            color: const Color(0xFF64263F),
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => OrderDetailPage(orderId: order['id'] as String),
+                  builder: (_) =>
+                      OrderDetailPage(orderId: order['id'] as String),
                 ),
               ),
               child: Padding(
@@ -118,21 +124,26 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.delivery_dining_rounded,
-                            color: Color(0xFFD9AD65), size: 25),
+                        const Icon(
+                          Icons.delivery_dining_rounded,
+                          color: Color(0xFFD9AD65),
+                          size: 25,
+                        ),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(
                             _headline(status),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded,
-                            color: Colors.white70),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white70,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 5),
@@ -149,9 +160,16 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
                     Row(
                       children: [
                         const _StatusDot(active: true),
-                        const _StatusLine(active: true),
-                        _StatusDot(active: status == 'preparing' ||
-                            status == 'out_for_delivery'),
+                        _StatusLine(
+                          active:
+                              status == 'preparing' ||
+                              status == 'out_for_delivery',
+                        ),
+                        _StatusDot(
+                          active:
+                              status == 'preparing' ||
+                              status == 'out_for_delivery',
+                        ),
                         _StatusLine(active: status == 'out_for_delivery'),
                         _StatusDot(active: status == 'out_for_delivery'),
                       ],
@@ -159,10 +177,14 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
                     const SizedBox(height: 7),
                     Row(
                       children: [
-                        const _StageLabel(label: 'Onaylandı', active: true),
+                        _StageLabel(
+                          label: status == 'pending' ? 'Alındı' : 'Onaylandı',
+                          active: true,
+                        ),
                         _StageLabel(
                           label: 'Hazırlanıyor',
-                          active: status == 'preparing' ||
+                          active:
+                              status == 'preparing' ||
                               status == 'out_for_delivery',
                         ),
                         _StageLabel(
@@ -192,6 +214,8 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
 
   String _headline(String status) {
     switch (status) {
+      case 'pending':
+        return 'Onay bekliyor';
       case 'accepted':
         return 'Siparişin onaylandı!';
       case 'preparing':
@@ -205,6 +229,8 @@ class _ActiveOrderHomeSectionState extends State<ActiveOrderHomeSection> {
 
   String _statusText(String status) {
     switch (status) {
+      case 'pending':
+        return 'Siparişin işletmeye iletildi.';
       case 'accepted':
         return 'İşletme siparişini onayladı.';
       case 'preparing':
@@ -223,13 +249,13 @@ class _StatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 11,
-        height: 11,
-        decoration: BoxDecoration(
-          color: active ? const Color(0xFFD9AD65) : Colors.white24,
-          shape: BoxShape.circle,
-        ),
-      );
+    width: 11,
+    height: 11,
+    decoration: BoxDecoration(
+      color: active ? const Color(0xFFD9AD65) : Colors.white24,
+      shape: BoxShape.circle,
+    ),
+  );
 }
 
 class _StatusLine extends StatelessWidget {
@@ -238,11 +264,11 @@ class _StatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Container(
-          height: 2,
-          color: active ? const Color(0xFFD9AD65) : Colors.white24,
-        ),
-      );
+    child: Container(
+      height: 2,
+      color: active ? const Color(0xFFD9AD65) : Colors.white24,
+    ),
+  );
 }
 
 class _StageLabel extends StatelessWidget {
@@ -252,14 +278,14 @@ class _StageLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: active ? Colors.white : Colors.white54,
-            fontSize: 9,
-            fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-          ),
-        ),
-      );
+    child: Text(
+      label,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: active ? Colors.white : Colors.white54,
+        fontSize: 9,
+        fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+      ),
+    ),
+  );
 }

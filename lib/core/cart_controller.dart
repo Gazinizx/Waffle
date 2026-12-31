@@ -29,50 +29,60 @@ class CartLine {
   final List<String> selectedOptions;
   final List<String> selectedOptionIds;
 
-  double get total => unitPrice * quantity;
+  int get _totalKurus => (unitPrice * 100).round() * quantity;
+  double get total => _totalKurus / 100;
+
+  bool get _isValid =>
+      id.isNotEmpty &&
+      businessId.isNotEmpty &&
+      productId.isNotEmpty &&
+      unitPrice.isFinite &&
+      unitPrice >= 0 &&
+      quantity > 0 &&
+      quantity <= 50;
 
   CartLine copyWith({int? quantity}) => CartLine(
-        id: id,
-        businessId: businessId,
-        businessName: businessName,
-        productId: productId,
-        productName: productName,
-        imageUrl: imageUrl,
-        unitPrice: unitPrice,
-        quantity: quantity ?? this.quantity,
-        selectedOptions: selectedOptions,
-        selectedOptionIds: selectedOptionIds,
-      );
+    id: id,
+    businessId: businessId,
+    businessName: businessName,
+    productId: productId,
+    productName: productName,
+    imageUrl: imageUrl,
+    unitPrice: unitPrice,
+    quantity: quantity ?? this.quantity,
+    selectedOptions: selectedOptions,
+    selectedOptionIds: selectedOptionIds,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'business_id': businessId,
-        'business_name': businessName,
-        'product_id': productId,
-        'product_name': productName,
-        'image_url': imageUrl,
-        'unit_price': unitPrice,
-        'quantity': quantity,
-        'selected_options': selectedOptions,
-        'selected_option_ids': selectedOptionIds,
-      };
+    'id': id,
+    'business_id': businessId,
+    'business_name': businessName,
+    'product_id': productId,
+    'product_name': productName,
+    'image_url': imageUrl,
+    'unit_price': unitPrice,
+    'quantity': quantity,
+    'selected_options': selectedOptions,
+    'selected_option_ids': selectedOptionIds,
+  };
 
   factory CartLine.fromJson(Map<String, dynamic> json) => CartLine(
-        id: json['id'] as String,
-        businessId: json['business_id'] as String,
-        businessName: json['business_name'] as String,
-        productId: json['product_id'] as String,
-        productName: json['product_name'] as String,
-        imageUrl: json['image_url'] as String?,
-        unitPrice: (json['unit_price'] as num).toDouble(),
-        quantity: (json['quantity'] as num).toInt(),
-        selectedOptions: (json['selected_options'] as List<dynamic>)
-            .map((value) => value as String)
-            .toList(),
-        selectedOptionIds: (json['selected_option_ids'] as List<dynamic>)
-            .map((value) => value as String)
-            .toList(),
-      );
+    id: json['id'] as String,
+    businessId: json['business_id'] as String,
+    businessName: json['business_name'] as String,
+    productId: json['product_id'] as String,
+    productName: json['product_name'] as String,
+    imageUrl: json['image_url'] as String?,
+    unitPrice: (json['unit_price'] as num).toDouble(),
+    quantity: json['quantity'] as int,
+    selectedOptions: (json['selected_options'] as List<dynamic>)
+        .map((value) => value as String)
+        .toList(),
+    selectedOptionIds: (json['selected_option_ids'] as List<dynamic>)
+        .map((value) => value as String)
+        .toList(),
+  );
 }
 
 abstract final class CartController {
@@ -85,53 +95,60 @@ abstract final class CartController {
 
   /// Restores the customer's cart before the app displays its first screen.
   static Future<void> initialize() async {
-    _preferences ??= await SharedPreferences.getInstance();
-    final stored = _preferences!.getString(_storageKey);
-    if (stored == null || stored.isEmpty) return;
-
+    await _writeQueue;
+    items.value = [];
     try {
-      final decoded = jsonDecode(stored) as List<dynamic>;
+      _preferences = await SharedPreferences.getInstance();
+      final stored = _preferences!.get(_storageKey);
+      if (stored == null) return;
+      final decoded = jsonDecode(stored as String) as List<dynamic>;
       final restored = decoded
-          .map((entry) =>
-              CartLine.fromJson(Map<String, dynamic>.from(entry as Map)))
-          .where((item) => item.quantity > 0 && item.quantity <= 50)
+          .map((entry) => CartLine.fromJson(entry as Map<String, dynamic>))
           .toList();
-
-      // A cart must always belong to one business.
+      final ids = <String>{};
       if (restored.isNotEmpty &&
-          restored.every((item) =>
-              item.businessId == restored.first.businessId)) {
+          restored.every(
+            (item) =>
+                item._isValid &&
+                ids.add(item.id) &&
+                item.businessId == restored.first.businessId,
+          )) {
         items.value = restored;
-      } else if (restored.isNotEmpty) {
-        items.value = [];
-        await _preferences!.remove(_storageKey);
+        return;
       }
     } catch (_) {
-      items.value = [];
-      await _preferences!.remove(_storageKey);
+      // An unreadable local cache must not prevent launching the app.
     }
+    clear();
+    await flushPendingWrites();
   }
 
   static void _persist() {
-    final snapshot = jsonEncode(items.value.map((item) => item.toJson()).toList());
-    _writeQueue = _writeQueue.then((_) async {
-      final preferences =
-          _preferences ??= await SharedPreferences.getInstance();
-      if (items.value.isEmpty) {
-        await preferences.remove(_storageKey);
-      } else {
-        await preferences.setString(_storageKey, snapshot);
-      }
-    }).catchError((Object error, StackTrace stackTrace) {
-      debugPrint('Wafflecim cart could not be saved: $error');
-    });
+    final snapshot = items.value.isEmpty
+        ? null
+        : jsonEncode(items.value.map((item) => item.toJson()).toList());
+    _writeQueue = _writeQueue
+        .then((_) async {
+          final preferences = _preferences ??=
+              await SharedPreferences.getInstance();
+          if (snapshot == null) {
+            await preferences.remove(_storageKey);
+          } else {
+            await preferences.setString(_storageKey, snapshot);
+          }
+        })
+        .catchError((Object error, StackTrace stackTrace) {
+          debugPrint('Wafflecim cart could not be saved: $error');
+        });
   }
 
   static Future<void> flushPendingWrites() => _writeQueue;
 
   static bool add(CartLine item) {
-    if (items.value.isNotEmpty &&
-        items.value.first.businessId != item.businessId) {
+    if (!item._isValid ||
+        items.value.any(
+          (line) => line.id == item.id || line.businessId != item.businessId,
+        )) {
       return false;
     }
     items.value = [...items.value, item];
@@ -162,7 +179,7 @@ abstract final class CartController {
   }
 
   static double get subtotal =>
-      items.value.fold(0, (total, item) => total + item.total);
+      items.value.fold<int>(0, (total, item) => total + item._totalKurus) / 100;
   static String? get businessId =>
       items.value.isEmpty ? null : items.value.first.businessId;
 }

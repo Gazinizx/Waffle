@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
+import '../more/privacy_page.dart';
+import 'contact_validation.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -12,7 +14,7 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
-  final _formKey = GlobalKey<FormState>();
+  var _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
@@ -34,7 +36,22 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      final first = invalid.first;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (first.mounted) {
+          Scrollable.ensureVisible(
+            first.context,
+            alignment: .2,
+            duration: const Duration(milliseconds: 220),
+          );
+        }
+      });
+      return;
+    }
     setState(() => _busy = true);
 
     try {
@@ -55,13 +72,16 @@ class _AuthPageState extends State<AuthPage> {
         if (response.session == null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_accountType == 'business'
-                  ? 'E-postanı doğrula. Giriş yaptığında işletme başvurunu tamamlayabileceksin.'
-                  : 'Hesabını doğrulamak için e-postanı kontrol et.'),
+              content: Text(
+                _accountType == 'business'
+                    ? 'E-postanı doğrula. Giriş yaptığında işletme başvurunu tamamlayabileceksin.'
+                    : 'Hesabını doğrulamak için e-postanı kontrol et.',
+              ),
             ),
           );
           setState(() {
             _isRegister = false;
+            _obscurePassword = true;
             _confirmationPending = true;
           });
         } else {
@@ -83,9 +103,8 @@ class _AuthPageState extends State<AuthPage> {
             error.message.toLowerCase().contains('email not confirmed')) {
           setState(() => _confirmationPending = true);
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_localizedAuthError(error))),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_localizedAuthError(error))));
       }
     } catch (_) {
       if (mounted) {
@@ -100,7 +119,8 @@ class _AuthPageState extends State<AuthPage> {
 
   Future<void> _sendPasswordReset() async {
     final email = _emailController.text.trim();
-    if (email.isEmpty || !email.contains('@')) {
+    if (_busy) return;
+    if (!validEmailAddress(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Önce kayıtlı e-posta adresini gir.')),
       );
@@ -116,14 +136,15 @@ class _AuthPageState extends State<AuthPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Şifre yenileme bağlantısı e-posta adresine gönderildi.'),
+          content: Text(
+            'Şifre yenileme bağlantısı e-posta adresine gönderildi.',
+          ),
         ),
       );
     } on AuthException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_localizedAuthError(error))),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_localizedAuthError(error))));
       }
     } catch (_) {
       if (mounted) {
@@ -138,7 +159,8 @@ class _AuthPageState extends State<AuthPage> {
 
   Future<void> _resendConfirmation() async {
     final email = _emailController.text.trim();
-    if (email.isEmpty || !email.contains('@')) {
+    if (_busy) return;
+    if (!validEmailAddress(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Geçerli e-posta adresini gir.')),
       );
@@ -154,18 +176,25 @@ class _AuthPageState extends State<AuthPage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Doğrulama bağlantısını yeniden gönderdik. Gelen kutunu ve spam klasörünü kontrol et.')),
+        const SnackBar(
+          content: Text(
+            'Doğrulama bağlantısını yeniden gönderdik. Gelen kutunu ve spam klasörünü kontrol et.',
+          ),
+        ),
       );
     } on AuthException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_localizedAuthError(error))),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_localizedAuthError(error))));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Doğrulama e-postası gönderilemedi. Biraz sonra tekrar dene.')),
+          const SnackBar(
+            content: Text(
+              'Doğrulama e-postası gönderilemedi. Biraz sonra tekrar dene.',
+            ),
+          ),
         );
       }
     } finally {
@@ -179,166 +208,269 @@ class _AuthPageState extends State<AuthPage> {
       appBar: AppBar(title: Text(_isRegister ? 'Hesap oluştur' : 'Giriş yap')),
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 132,
-                    child: SvgPicture.asset(
-                      'assets/brand/tatli_krizim.svg',
-                      fit: BoxFit.contain,
-                    ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 22,
+                    horizontal: 16,
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _isRegister ? 'Tatlı Krizim’e katıl' : 'Tekrar hoş geldin',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Color(0xFF40202D),
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  if (_isRegister) ...[
-                    const Text(
-                      'Nasıl kayıt olmak istiyorsun?',
-                      style: TextStyle(
-                        color: Color(0xFF40202D),
-                        fontWeight: FontWeight.w800,
+                  child: AutofillGroup(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            height: MediaQuery.viewInsetsOf(context).bottom > 0
+                                ? 64
+                                : 114,
+                            child: SvgPicture.asset(
+                              'assets/brand/tatli_krizim.svg',
+                              semanticsLabel: 'Tatlı Krizim',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _isRegister
+                                ? 'Tatlı Krizim’e katıl'
+                                : 'Tekrar hoş geldin',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF40202D),
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          if (_confirmationPending && !_isRegister) ...[
+                            const SizedBox(height: 14),
+                            Semantics(
+                              liveRegion: true,
+                              child: Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFE8EF),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: const Text(
+                                  'E-postana gönderdiğimiz bağlantıyla hesabını doğrula. Ardından giriş yapabilirsin.',
+                                  style: TextStyle(fontSize: 14, height: 1.4),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          if (_isRegister) ...[
+                            const Text(
+                              'Nasıl kayıt olmak istiyorsun?',
+                              style: TextStyle(
+                                color: Color(0xFF40202D),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 10,
+                              children: [
+                                ChoiceChip(
+                                  avatar: const Icon(
+                                    Icons.shopping_bag_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Müşteri'),
+                                  selected: _accountType == 'customer',
+                                  onSelected: (selected) {
+                                    if (!_busy && selected) {
+                                      setState(() => _accountType = 'customer');
+                                    }
+                                  },
+                                ),
+                                ChoiceChip(
+                                  avatar: const Icon(
+                                    Icons.storefront_outlined,
+                                    size: 18,
+                                  ),
+                                  label: const Text('İşletme'),
+                                  selected: _accountType == 'business',
+                                  onSelected: (selected) {
+                                    if (!_busy && selected) {
+                                      setState(() => _accountType = 'business');
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _accountType == 'business'
+                                  ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
+                                  : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
+                              style: const TextStyle(
+                                color: Color(0xFF74505E),
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _nameController,
+                              enabled: !_busy,
+                              autofillHints: const [AutofillHints.name],
+                              textInputAction: TextInputAction.next,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: const InputDecoration(
+                                labelText: 'Ad soyad',
+                                prefixIcon: Icon(Icons.person_outline),
+                              ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Ad soyad gerekli'
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _phoneController,
+                              enabled: !_busy,
+                              autofillHints: const [
+                                AutofillHints.telephoneNumber,
+                              ],
+                              textInputAction: TextInputAction.next,
+                              keyboardType: TextInputType.phone,
+                              decoration: const InputDecoration(
+                                labelText: 'Telefon',
+                                prefixIcon: Icon(Icons.phone_outlined),
+                              ),
+                              validator: (value) => !validContactPhone(value)
+                                  ? 'Geçerli bir telefon gir'
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            controller: _emailController,
+                            enabled: !_busy,
+                            autofillHints: const [AutofillHints.email],
+                            textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            onChanged: (_) {
+                              if (_confirmationPending) {
+                                setState(() => _confirmationPending = false);
+                              }
+                            },
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              labelText: 'E-posta',
+                              prefixIcon: Icon(Icons.email_outlined),
+                            ),
+                            validator: (value) => !validEmailAddress(value)
+                                ? 'Geçerli bir e-posta gir'
+                                : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _passwordController,
+                            enabled: !_busy,
+                            autofillHints: [
+                              _isRegister
+                                  ? AutofillHints.newPassword
+                                  : AutofillHints.password,
+                            ],
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            onFieldSubmitted: (_) => _submit(),
+                            obscureText: _obscurePassword,
+                            decoration: InputDecoration(
+                              labelText: 'Şifre',
+                              helperText: _isRegister
+                                  ? 'En az 8 karakter'
+                                  : null,
+                              errorMaxLines: 2,
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                tooltip: _obscurePassword
+                                    ? 'Şifreyi göster'
+                                    : 'Şifreyi gizle',
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                            validator: (value) {
+                              if (_isRegister && (value?.length ?? 0) < 8) {
+                                return 'Şifre en az 8 karakter olmalı';
+                              }
+                              return value == null || value.isEmpty
+                                  ? 'Şifreni gir'
+                                  : null;
+                            },
+                          ),
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _busy ? null : _submit,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              child: Text(
+                                _busy
+                                    ? 'Lütfen bekle…'
+                                    : _isRegister
+                                    ? 'Hesap oluştur'
+                                    : 'Giriş yap',
+                              ),
+                            ),
+                          ),
+                          if (!_isRegister)
+                            TextButton(
+                              onPressed: _busy ? null : _sendPasswordReset,
+                              child: const Text('Şifremi unuttum'),
+                            ),
+                          if (!_isRegister && _confirmationPending)
+                            TextButton.icon(
+                              onPressed: _busy ? null : _resendConfirmation,
+                              icon: const Icon(
+                                Icons.mark_email_unread_outlined,
+                              ),
+                              label: const Text(
+                                'Doğrulama e-postasını tekrar gönder',
+                              ),
+                            ),
+                          const Divider(height: 22),
+                          TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => setState(() {
+                                    _isRegister = !_isRegister;
+                                    _confirmationPending = false;
+                                    _formKey = GlobalKey<FormState>();
+                                    _passwordController.clear();
+                                    _obscurePassword = true;
+                                  }),
+                            child: Text(
+                              _isRegister
+                                  ? 'Zaten hesabın var mı? Giriş yap'
+                                  : 'Hesabın yok mu? Kayıt ol',
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => openPrivacyPage(context),
+                            child: const Text('Gizlilik ve hesap silme'),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 10,
-                      children: [
-                        ChoiceChip(
-                          avatar: const Icon(Icons.shopping_bag_outlined, size: 18),
-                          label: const Text('Müşteri'),
-                          selected: _accountType == 'customer',
-                          onSelected: (selected) {
-                            if (selected) setState(() => _accountType = 'customer');
-                          },
-                        ),
-                        ChoiceChip(
-                          avatar: const Icon(Icons.storefront_outlined, size: 18),
-                          label: const Text('İşletme'),
-                          selected: _accountType == 'business',
-                          onSelected: (selected) {
-                            if (selected) setState(() => _accountType = 'business');
-                          },
-                        ),
-                      ],
-                    ),
-                    Text(
-                      _accountType == 'business'
-                          ? 'İşletme bilgilerini girişten sonra tamamlayacaksın. Mağazan ana yönetici onayından sonra açılır.'
-                          : 'Ürünleri keşfet, sipariş ver ve siparişlerini takip et.',
-                      style: const TextStyle(color: Color(0xFF8D6875), fontSize: 12, height: 1.4),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _nameController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Ad soyad',
-                        prefixIcon: Icon(Icons.person_outline),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) => value == null || value.trim().isEmpty
-                          ? 'Ad soyad gerekli'
-                          : null,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Telefon',
-                        prefixIcon: Icon(Icons.phone_outlined),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) => value == null || value.trim().length < 10
-                          ? 'Geçerli bir telefon gir'
-                          : null,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'E-posta',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) => value == null || !value.contains('@')
-                        ? 'Geçerli bir e-posta gir'
-                        : null,
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: 'Şifre',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
-                      ),
-                    ),
-                    validator: (value) => value == null || value.length < 8
-                        ? 'Şifre en az 8 karakter olmalı'
-                        : null,
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      child: Text(
-                        _busy
-                            ? 'Lütfen bekle...'
-                            : _isRegister
-                                ? 'Hesap oluştur'
-                                : 'Giriş yap',
-                      ),
-                    ),
-                  ),
-                  if (!_isRegister)
-                    TextButton(
-                      onPressed: _busy ? null : _sendPasswordReset,
-                      child: const Text('Şifremi unuttum'),
-                    ),
-                  if (!_isRegister && _confirmationPending)
-                    TextButton.icon(
-                      onPressed: _busy ? null : _resendConfirmation,
-                      icon: const Icon(Icons.mark_email_unread_outlined),
-                      label: const Text('Doğrulama e-postasını tekrar gönder'),
-                    ),
-                  TextButton(
-                    onPressed: _busy
-                        ? null
-                        : () => setState(() => _isRegister = !_isRegister),
-                    child: Text(
-                      _isRegister
-                          ? 'Zaten hesabın var mı? Giriş yap'
-                          : 'Hesabın yok mu? Kayıt ol',
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

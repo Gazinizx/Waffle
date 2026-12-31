@@ -1,0 +1,13 @@
+.dart_tool/
+.flutter-plugins*
+.pub-cache/
+.pub/
+build/
+coverage/
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+!*.example

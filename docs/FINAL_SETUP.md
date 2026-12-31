@@ -4,13 +4,9 @@ Uygulama kodu Supabase'e bağlanacak şekilde hazırlanmıştır. Aşağıdaki a
 
 ## Firebase Cloud Messaging
 
-1. Firebase Console'da Tatlı Krizim için Android uygulaması oluştur:
-   - Android package ID: `com.gazinizx.wafflecim`
-   - `google-services.json` dosyasını indir ve `android/app/google-services.json` konumuna koy.
-2. Aynı Firebase projesine iOS uygulaması ekle:
-   - Bundle ID: `com.gazinizx.wafflecim`
-   - `GoogleService-Info.plist` dosyasını indir ve Xcode'da `ios/Runner` hedefinin içine ekle.
-3. Android Google Services Gradle plugin'i ve iOS Firebase yapılandırması, bu dosyalar geldikten sonra projeye eklenmelidir. Dosyalar olmadan bu yapılandırmayı açmak Android derlemesini bozabilir.
+1. Mevcut Firebase projesinde Android paket adının `com.gazinizx.wafflecim` ile eşleştiğini kontrol et.
+2. Android istemci bilgileri `android/app/google-services.json`, iOS istemci bilgileri `ios/Runner/GoogleService-Info.plist` dosyasındadır.
+3. Android Google Services eklentisi Gradle yapılandırmasında etkin. Mevcut uygulama kayıtlarını koru.
 4. Google Cloud Console'da Firebase Cloud Messaging API v1 etkin olmalı.
 5. Firebase projesinde FCM gönderimi için bir servis hesabı oluştur. Servis hesabına yalnızca Firebase Cloud Messaging gönderim yetkisi ver.
 6. Servis hesabı JSON'unun tamamını Supabase Dashboard > Edge Functions > Secrets bölümünde şu adla sakla:
@@ -30,11 +26,11 @@ Bu adres şifre yenileme bağlantısının uygulamaya dönmesi için kullanılı
 
 ## Ana yönetici hesabı
 
-Önce uygulamadan ana yönetici olarak kullanılacak e-posta adresiyle normal kayıt oluşturulmalıdır. Kayıt tamamlandıktan sonra kullanıcı kimliği `platform_admins` tablosuna güvenli şekilde eklenebilir. Hesap oluşturulmadan yönetici yetkisi verilemez.
+Mevcut yönetici hesabıyla giriş yaparak başvuruların, kampanyaların ve destek taleplerinin açıldığını kontrol et.
 
 ## Son doğrulama
 
-Firebase dosyaları ve secret eklendikten, redirect adresi tanımlandıktan ve yönetici hesabı açıldıktan sonra:
-- Android release APK derlenir.
-- Gerçek cihazda kayıt/giriş, şifre yenileme, fotoğraf yükleme, sipariş, puan/kupon ve bildirim testleri yapılır.
-- iOS yalnızca kod tarafında hazır tutulur; ayrıca izin verilmeden iOS derlemesi başlatılmaz.
+- Test APK'sını ve imzalı Play paketini ayrı ayrı kontrol et. Mevcut yükleme anahtarını kullan.
+- Gerçek Android cihazda kayıt, giriş, şifre yenileme, fotoğraf yükleme, sipariş, puan, kupon ve bildirim akışlarını dene.
+- Hesap silme talebinin destek paneline ulaştığını ve kimlik doğrulama sürecinin çalıştığını doğrula.
+- iOS derlemesi için uygulama sahibinin ayrıca onayı gerekir.

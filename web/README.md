@@ -1,4 +1,4 @@
-# Wafflecım İşletme Paneli
+# Tatlı Krizim İşletme Paneli
 
 Bu klasördeki `index.html`, işletmelerin bilgisayarlarından kullanacağı tek dosyalık yönetim panelidir. Ayrı bir web sitesi veya hosting gerekmez.
 

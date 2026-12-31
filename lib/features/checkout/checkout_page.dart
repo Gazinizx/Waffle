@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
-import '../addresses/address_book_page.dart';
 import '../../core/cart_controller.dart';
 import '../../core/delivery_availability.dart';
+import '../../core/money.dart';
+import '../addresses/address_book_page.dart';
+import '../auth/contact_validation.dart';
+import '../orders/orders_home_page.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -14,15 +19,9 @@ class CheckoutPage extends StatefulWidget {
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _phone = TextEditingController();
-  final _address = TextEditingController();
   final _note = TextEditingController();
   final _couponCode = TextEditingController();
-
   late Future<_CheckoutData> _dataFuture;
-  final String _fulfillment = 'delivery';
   bool _saving = false;
   bool _validatingCoupon = false;
   double _couponDiscount = 0;
@@ -30,30 +29,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
   String? _validatedCouponCode;
   String? _selectedAddressId;
 
+  String get _code => _couponCode.text.trim().toUpperCase();
+  bool get _needsValidation =>
+      _code.isNotEmpty && _validatedCouponCode != _code;
+
   @override
   void initState() {
     super.initState();
     _dataFuture = _loadData();
-    _dataFuture.then((data) {
-      if (!mounted) return;
-      _name.text = data.profileName;
-      _phone.text = data.profilePhone;
-      final saved = data.defaultAddress ?? (data.addresses.isEmpty ? null : data.addresses.first);
-      _selectedAddressId = saved?['id'] as String?;
-      if (saved != null) {
-        _name.text = saved['recipient_name'] as String;
-        _phone.text = saved['phone'] as String;
-        _address.text = saved['address_line'] as String;
-      }
-      setState(() {});
-    });
   }
 
   @override
   void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    _address.dispose();
     _note.dispose();
     _couponCode.dispose();
     super.dispose();
@@ -61,86 +48,98 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   Future<_CheckoutData> _loadData() async {
     final user = Backend.client.auth.currentUser;
-    final businessId = CartController.businessId;
-    if (user == null || businessId == null) {
-      throw StateError('Sipariş için giriş yapmalı ve sepetinde ürün bulunmalı.');
+    final lines = CartController.items.value;
+    if (user == null || lines.isEmpty) {
+      throw const _CheckoutIssue(
+        'Sipariş için giriş yapmalı ve sepetinde ürün bulunmalı.',
+      );
     }
-
+    final businessId = lines.first.businessId;
     final results = await Future.wait([
       Backend.client
-          .from('profiles')
-          .select('full_name,phone')
-          .eq('id', user.id)
-          .maybeSingle(),
-      Backend.client
           .from('businesses')
-          .select('name,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order')
+          .select(
+            'name,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order',
+          )
           .eq('id', businessId)
           .single(),
       Backend.client
           .from('delivery_zones')
-          .select('city,district,neighborhoods,radius_km,estimated_delivery_minutes,delivery_fee,minimum_order')
+          .select(
+            'city,district,neighborhoods,radius_km,estimated_delivery_minutes,delivery_fee,minimum_order',
+          )
           .eq('business_id', businessId)
           .eq('is_active', true)
           .order('city'),
       Backend.client
           .from('customer_addresses')
-          .select('id,label,recipient_name,phone,city,district,neighborhood,address_line,latitude,longitude,is_default')
+          .select(
+            'id,label,recipient_name,phone,city,district,neighborhood,address_line,latitude,longitude,is_default',
+          )
           .eq('user_id', user.id)
           .order('is_default', ascending: false)
           .order('created_at', ascending: false),
       Backend.client
           .from('coupons')
-          .select('code,discount_type,discount_value,minimum_order,usage_limit,usage_count,starts_at,ends_at')
+          .select(
+            'code,discount_type,discount_value,minimum_order,usage_limit,usage_count,starts_at,ends_at',
+          )
           .eq('business_id', businessId)
           .eq('is_active', true),
     ]);
 
-    final profile = results[0] as Map<String, dynamic>?;
-    final business = Map<String, dynamic>.from(results[1] as Map);
-    final zones = (results[2] as List)
-        .map((row) => _DeliveryZone.fromJson(
-            Map<String, dynamic>.from(row as Map)))
+    final business = Map<String, dynamic>.from(results[0] as Map);
+    final zones = (results[1] as List)
+        .map(
+          (row) =>
+              _DeliveryZone.fromJson(Map<String, dynamic>.from(row as Map)),
+        )
         .toList();
-    final addresses = (results[3] as List)
+    final addresses = (results[2] as List)
         .map((row) => Map<String, dynamic>.from(row as Map))
         .toList();
-    final defaultRows = addresses.where((row) => row['is_default'] == true);
-    final defaultAddress = defaultRows.isEmpty ? null : defaultRows.first;
-
     final deliveryEnabled = business['delivery_enabled'] as bool? ?? false;
-    final deliveryLatitude = (business['delivery_latitude'] as num?)?.toDouble();
-    final deliveryLongitude = (business['delivery_longitude'] as num?)?.toDouble();
+    final deliveryLatitude = (business['delivery_latitude'] as num?)
+        ?.toDouble();
+    final deliveryLongitude = (business['delivery_longitude'] as num?)
+        ?.toDouble();
     if (!deliveryEnabled) {
-      throw StateError('Bu işletme şu anda adrese teslim sipariş kabul etmiyor.');
+      throw const _CheckoutIssue(
+        'Bu işletme şu anda adrese teslim sipariş kabul etmiyor.',
+      );
     }
     if (deliveryLatitude == null || deliveryLongitude == null) {
-      throw StateError('İşletme teslimat merkezini haritada henüz belirlememiş.');
+      throw const _CheckoutIssue(
+        'İşletme teslimat merkezini haritada henüz belirlememiş.',
+      );
     }
 
     return _CheckoutData(
       businessName: business['name'] as String,
-      deliveryEnabled: deliveryEnabled,
+      userId: user.id,
+      lines: lines,
       deliveryLatitude: deliveryLatitude,
       deliveryLongitude: deliveryLongitude,
       minimumOrder: (business['minimum_order'] as num).toDouble(),
-      profileName: profile?['full_name'] as String? ?? '',
-      profilePhone: profile?['phone'] as String? ?? '',
       zones: zones,
       addresses: addresses,
-      defaultAddress: defaultAddress,
-      availableCoupons: (results[4] as List)
+      availableCoupons: (results[3] as List)
           .map((row) => Map<String, dynamic>.from(row as Map))
           .where((coupon) {
             final now = DateTime.now();
-            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '')?.toLocal();
-            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '')?.toLocal();
+            final startsAt = DateTime.tryParse(
+              coupon['starts_at']?.toString() ?? '',
+            )?.toLocal();
+            final endsAt = DateTime.tryParse(
+              coupon['ends_at']?.toString() ?? '',
+            )?.toLocal();
             final limit = (coupon['usage_limit'] as num?)?.toInt();
             final used = (coupon['usage_count'] as num?)?.toInt() ?? 0;
             return (startsAt == null || !startsAt.isAfter(now)) &&
                 (endsAt == null || endsAt.isAfter(now)) &&
                 (limit == null || used < limit);
-          }).toList(),
+          })
+          .toList(),
     );
   }
 
@@ -148,7 +147,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     for (final address in data.addresses) {
       if (address['id'] == _selectedAddressId) return address;
     }
-    return null;
+    // Results are sorted by default first, then newest. Apply this fallback
+    // on every successful load, including retry and deleted-address recovery.
+    return data.addresses.firstOrNull;
   }
 
   _DeliveryZone? _selectedZone(_CheckoutData data) {
@@ -176,658 +177,583 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<void> _openAddressBook() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressBookPage()));
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AddressBookPage()));
     if (!mounted) return;
-    final fresh = await _loadData();
-    final selected = fresh.addresses.firstWhere(
-      (address) => address['id'] == _selectedAddressId,
-      orElse: () => fresh.addresses.firstWhere(
-        (address) => address['is_default'] == true,
-        orElse: () => fresh.addresses.isEmpty ? <String, dynamic>{} : fresh.addresses.first,
-      ),
-    );
     setState(() {
-      _dataFuture = Future.value(fresh);
-      _selectedAddressId = selected.isEmpty ? null : selected['id'] as String?;
-      if (selected.isNotEmpty) {
-        _name.text = selected['recipient_name'] as String? ?? '';
-        _phone.text = selected['phone'] as String? ?? '';
-        _address.text = selected['address_line'] as String? ?? '';
-      }
+      _dataFuture = _loadData();
     });
   }
 
-  double _minimumOrder(_CheckoutData data) {
-    final zoneMinimum = _selectedZone(data)?.minimumOrder ?? 0.0;
-    return data.minimumOrder > zoneMinimum ? data.minimumOrder : zoneMinimum;
+  void _clearCoupon() {
+    _couponDiscount = 0;
+    _couponValidationMessage = null;
+    _validatedCouponCode = null;
   }
 
-  Future<bool> _validateCoupon(_CheckoutData data) async {
-    final code = _couponCode.text.trim().toUpperCase();
-    if (code.isEmpty) {
-      setState(() {
-        _couponDiscount = 0;
-        _couponValidationMessage = null;
-        _validatedCouponCode = null;
-      });
-      return true;
-    }
-
-    setState(() => _validatingCoupon = true);
+  Future<void> _validateCoupon(_CheckoutData data) async {
+    if (_saving || _validatingCoupon || _code.isEmpty) return;
+    final code = _code;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _clearCoupon();
+      _validatingCoupon = true;
+    });
     try {
-      final result = await Backend.client.rpc('validate_customer_coupon', params: {
-        'p_business_id': CartController.businessId,
-        'p_coupon_code': code,
-        'p_subtotal': CartController.subtotal,
-        'p_loyalty_discount': 0,
-      });
+      final result = await Backend.client
+          .rpc(
+            'validate_customer_coupon',
+            params: {
+              'p_business_id': data.lines.first.businessId,
+              'p_coupon_code': code,
+              'p_subtotal': CartController.subtotal,
+              'p_loyalty_discount': 0,
+            },
+          )
+          .timeout(const Duration(seconds: 15));
+      if (!mounted || _code != code) return;
       final validation = Map<String, dynamic>.from(result as Map);
-      final valid = validation['valid'] as bool? ?? false;
-      if (!mounted) return false;
+      final valid = validation['valid'] == true;
       setState(() {
-        _couponDiscount = valid
-            ? (validation['discount'] as num? ?? 0).toDouble()
-            : 0;
+        if (valid) {
+          _couponDiscount = (validation['discount'] as num).toDouble();
+          _validatedCouponCode = code;
+        }
         _couponValidationMessage =
-            validation['message'] as String? ?? 'Kupon doğrulanamadı.';
-        _validatedCouponCode = valid ? code : null;
+            validation['message'] as String? ??
+            (valid ? 'Kupon uygulandı.' : 'Kupon doğrulanamadı.');
       });
-      return valid;
     } catch (_) {
-      if (mounted) {
+      if (mounted && _code == code) {
         setState(() {
-          _couponDiscount = 0;
-          _validatedCouponCode = null;
           _couponValidationMessage =
-              'Kupon şu anda doğrulanamıyor. Bağlantını kontrol edip tekrar dene.';
+              'Kupon doğrulanamadı. Bağlantını kontrol edip tekrar dene.';
         });
       }
-      return false;
     } finally {
       if (mounted) setState(() => _validatingCoupon = false);
     }
   }
 
-  Future<void> _submit(_CheckoutData data) async {
-    if (!_formKey.currentState!.validate()) return;
-    final user = Backend.client.auth.currentUser;
-    if (user == null) return;
+  Future<void> _notifyBusiness(String orderId) async {
+    try {
+      await Backend.client.functions.invoke(
+        'send-order-notification',
+        body: {'order_id': orderId, 'event': 'created'},
+      );
+    } catch (_) {
+      // Notification delivery is independent of the completed transaction.
+      debugPrint('Tatlı Krizim: sipariş bildirimi gönderilemedi.');
+    }
+  }
 
-    final selectedAddress = _fulfillment == 'delivery' ? _selectedAddress(data) : null;
-    final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
-    if (_fulfillment == 'delivery' && (selectedAddress == null || selectedAddress['latitude'] == null || selectedAddress['longitude'] == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sipariş vermeden önce harita konumlu kayıtlı bir adres seçmelisin.')),
-      );
-      return;
+  /// A restored cart can outlive the store's menu. Never knowingly submit an
+  /// amount that differs from the one the customer has just confirmed.
+  Future<void> _checkMenu(List<CartLine> lines) async {
+    final quantities = <String, int>{};
+    final options = <String>{};
+    for (final line in lines) {
+      quantities[line.productId] =
+          (quantities[line.productId] ?? 0) + line.quantity;
+      options.addAll(line.selectedOptionIds);
     }
-    if (_fulfillment == 'delivery' && zone == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bu adres işletmenin mahalle ve kilometre sınırları içinde teslimata uygun değil. Başka bir adres seçebilirsin.')),
-      );
-      return;
+    final results = await Future.wait([
+      Backend.client
+          .from('products')
+          .select('id,price,stock_quantity')
+          .eq('business_id', lines.first.businessId)
+          .eq('is_available', true)
+          .inFilter('id', quantities.keys.toList()),
+      if (options.isNotEmpty)
+        Backend.client
+            .from('product_option_choices')
+            .select('id,extra_price')
+            .eq('is_available', true)
+            .inFilter('id', options.toList()),
+    ]).timeout(const Duration(seconds: 15));
+    final products = {
+      for (final row in results.first) row['id'] as String: row,
+    };
+    final extras = <String, num>{
+      if (options.isNotEmpty)
+        for (final row in results.last)
+          row['id'] as String: row['extra_price'] as num,
+    };
+    for (final line in lines) {
+      final product = products[line.productId];
+      final stock = product?['stock_quantity'] as int?;
+      if (product == null ||
+          (stock != null && stock < quantities[line.productId]!)) {
+        throw _CheckoutIssue(
+          '${line.productName} için yeterli stok yok. Sepetini güncelle.',
+        );
+      }
+      num price = product['price'] as num;
+      for (final id in line.selectedOptionIds) {
+        final extra = extras[id];
+        if (extra == null) {
+          throw _CheckoutIssue(
+            '${line.productName} seçenekleri değişti. Ürünü sepetine yeniden ekle.',
+          );
+        }
+        price += extra;
+      }
+      if ((price * 100).round() != (line.unitPrice * 100).round()) {
+        throw _CheckoutIssue(
+          '${line.productName} fiyatı değişti. Ürünü sepetine yeniden ekle.',
+        );
+      }
     }
-    if (_fulfillment == 'delivery' && _address.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Açık adresini yazmalısın.')),
-      );
-      return;
-    }
-    final couponCode = _couponCode.text.trim().toUpperCase();
-    if (couponCode.isNotEmpty && _validatedCouponCode != couponCode) {
-      final valid = await _validateCoupon(data);
-      if (!valid || !mounted) return;
-    }
-    if (CartController.subtotal < _minimumOrder(data)) {
+  }
+
+  Future<void> _submit(_CheckoutData data) async {
+    if (_saving || _validatingCoupon || _needsValidation) return;
+    final address = _selectedAddress(data);
+    final zone = _selectedZone(data);
+    if (address == null || zone == null) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    try {
+      await _checkMenu(data.lines);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Minimum sipariş tutarı ${_minimumOrder(data).toStringAsFixed(2)} ₺.'),
+            error is _CheckoutIssue ? error.message : 'Fiyatlar kontrol edilemedi. Sipariş gönderilmedi. Lütfen tekrar dene.',
+          ),
         ),
       );
+      if (error is _CheckoutIssue && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (Backend.client.auth.currentUser?.id != data.userId ||
+        !identical(CartController.items.value, data.lines)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Hesabın veya sepetin değişti. Sepetini tekrar kontrol et.',
+          ),
+        ),
+      );
+      Navigator.of(context).pop();
       return;
     }
 
-    setState(() => _saving = true);
+    final String orderId;
     try {
-      final result = await Backend.client.rpc('create_order_with_discounts', params: {
-        'p_business_id': CartController.businessId,
-        'p_fulfillment_type': _fulfillment,
-        'p_customer_name': _name.text.trim(),
-        'p_customer_phone': _phone.text.trim(),
-        'p_delivery_city': zone?.city,
-        'p_delivery_district': zone?.district,
-        'p_delivery_address':
-            _fulfillment == 'delivery' ? _address.text.trim() : null,
-        'p_address_id': _fulfillment == 'delivery' ? _selectedAddressId : null,
-        'p_customer_note': _note.text.trim().isEmpty ? null : _note.text.trim(),
-        'p_redeem_points': 0,
-        'p_coupon_code': _couponCode.text.trim().isEmpty ? null : _couponCode.text.trim(),
-        'p_items': CartController.items.value
-            .map((item) => {
-                  'product_id': item.productId,
-                  'quantity': item.quantity,
-                  'option_ids': item.selectedOptionIds,
-                })
-            .toList(),
-      });
-
-      final orderId = result.toString();
-      try {
-        final push = await Backend.client.functions.invoke('send-order-notification', body: {
-          'order_id': orderId,
-          'event': 'created',
-        });
-        if (push.status >= 400 || push.data is! Map || (push.data as Map)['sent'] == 0) {
-          debugPrint('Wafflecim order created; business push was not delivered: ${push.data}');
-        }
-      } catch (error) {
-        // Order creation remains successful; record push failure for diagnostics.
-        debugPrint('Wafflecim order created; business push invocation failed: $error');
-      }
-      var orderNumber = '';
-      var couponCode = '';
-      var couponDiscount = 0.0;
-      try {
-        final order = await Backend.client
-            .from('orders')
-            .select('order_number,coupon_code_snapshot,coupon_discount')
-            .eq('id', orderId)
-            .single();
-        orderNumber = order['order_number'].toString();
-        couponCode = order['coupon_code_snapshot'] as String? ?? '';
-        couponDiscount = (order['coupon_discount'] as num? ?? 0).toDouble();
-      } catch (_) {
-        orderNumber = '';
-      }
-
-      CartController.clear();
+      // The server uses the saved address for contact details as well.
+      final result = await Backend.client
+          .rpc(
+            'create_order_with_discounts',
+            params: {
+              'p_business_id': data.lines.first.businessId,
+              'p_fulfillment_type': 'delivery',
+              'p_customer_name': address['recipient_name'],
+              'p_customer_phone': address['phone'],
+              'p_delivery_city': zone.city,
+              'p_delivery_district': zone.district,
+              'p_delivery_address': address['address_line'],
+              'p_address_id': address['id'],
+              'p_customer_note': _note.text.trim().isEmpty
+                  ? null
+                  : _note.text.trim(),
+              'p_redeem_points': 0,
+              'p_coupon_code': _validatedCouponCode,
+              'p_items': data.lines
+                  .map(
+                    (item) => {
+                      'product_id': item.productId,
+                      'quantity': item.quantity,
+                      'option_ids': item.selectedOptionIds,
+                    },
+                  )
+                  .toList(),
+            },
+          )
+          .timeout(const Duration(seconds: 30));
+      if (result is! String || result.isEmpty) throw const FormatException();
+      orderId = result;
+    } catch (error) {
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-            builder: (_) => OrderSuccessPage(
-              orderNumber: orderNumber,
-              couponCode: couponCode,
-              couponDiscount: couponDiscount,
-            )),
-      );
-    } on PostgrestException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
+      if (error is PostgrestException && error.code == '22023') {
+        setState(() {
+          _saving = false;
+          _clearCoupon();
+        });
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      } else {
+        // A timeout after commit is indistinguishable from a failed write.
+        // Do not offer an immediate repeat of a potentially successful order.
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const _OrderCheckPage()),
         );
       }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Sipariş oluşturulamadı. Lütfen tekrar dene.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      return;
     }
+
+    if (identical(CartController.items.value, data.lines)) {
+      CartController.clear();
+    }
+    unawaited(_notifyBusiness(orderId));
+    Map<String, dynamic>? receipt;
+    try {
+      receipt = await Backend.client
+          .from('orders')
+          .select('order_number,coupon_code_snapshot,coupon_discount,total')
+          .eq('id', orderId)
+          .single()
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {
+      // Never show an error or enable resubmission after a confirmed write.
+    }
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => OrderSuccessPage(
+          orderId: orderId,
+          orderNumber: receipt?['order_number']?.toString() ?? '',
+          couponCode: receipt?['coupon_code_snapshot'] as String? ?? '',
+          couponDiscount:
+              (receipt?['coupon_discount'] as num?)?.toDouble() ?? 0,
+          total: (receipt?['total'] as num?)?.toDouble(),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F1F8),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF7F1F8),
-        foregroundColor: const Color(0xFF281A30),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('Siparişi tamamla', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.3)),
-      ),
-      body: FutureBuilder<_CheckoutData>(
+    return PopScope(
+      canPop: !_saving,
+      child: FutureBuilder<_CheckoutData>(
         future: _dataFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+          final bar = AppBar(
+            automaticallyImplyLeading: !_saving,
+            title: const Text('Siparişi tamamla'),
+          );
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Scaffold(
+              appBar: bar,
+              body: const Center(child: CircularProgressIndicator()),
+            );
           }
           if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Sipariş bilgileri yüklenemedi.'),
-                    TextButton(
-                      onPressed: () => setState(() => _dataFuture = _loadData()),
-                      child: const Text('Yeniden dene'),
-                    ),
-                  ],
+            final error = snapshot.error;
+            return Scaffold(
+              appBar: bar,
+              body: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline_rounded, size: 40),
+                      const SizedBox(height: 12),
+                      Text(
+                        error is _CheckoutIssue
+                            ? error.message
+                            : 'Sipariş bilgileri yüklenemedi.',
+                        textAlign: TextAlign.center,
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _dataFuture = _loadData();
+                        }),
+                        child: const Text('Yeniden dene'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           }
+          final data = snapshot.requireData;
+          final address = _selectedAddress(data);
+          final zone = _selectedZone(data);
+          final minimum = (zone?.minimumOrder ?? 0) > data.minimumOrder
+              ? zone!.minimumOrder
+              : data.minimumOrder;
+          final subtotal = CartController.subtotal;
+          final total = subtotal + (zone?.deliveryFee ?? 0) - _couponDiscount;
+          final itemCount = data.lines.fold<int>(
+            0,
+            (sum, line) => sum + line.quantity,
+          );
+          final theme = Theme.of(context);
+          final colors = theme.colorScheme;
+          final heading = theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          );
+          final contactValid =
+              address != null &&
+              (address['recipient_name'] as String? ?? '').trim().isNotEmpty &&
+              (address['address_line'] as String? ?? '').trim().isNotEmpty &&
+              validContactPhone(address['phone'] as String?);
 
-          final data = snapshot.data!;
-          final zone = _fulfillment == 'delivery' ? _selectedZone(data) : null;
-          final deliveryFee = zone?.deliveryFee ?? 0;
-          final appliedCouponDiscount =
-              _validatedCouponCode == _couponCode.text.trim().toUpperCase()
-                  ? _couponDiscount
-                  : 0.0;
-          final total = CartController.subtotal + deliveryFee - appliedCouponDiscount;
-          final minimum = _minimumOrder(data);
+          String action;
+          VoidCallback? onPressed;
+          if (_saving || _validatingCoupon) {
+            action = _saving ? 'Gönderiliyor…' : 'Kontrol ediliyor…';
+          } else if (zone == null || !contactValid) {
+            action = address == null ? 'Adres ekle' : 'Adresleri düzenle';
+            onPressed = _openAddressBook;
+          } else if (subtotal < minimum) {
+            action = 'Sepete dön';
+            onPressed = () => Navigator.of(context).pop();
+          } else if (_needsValidation) {
+            action = 'Kuponu uygula';
+            onPressed = () => _validateCoupon(data);
+          } else {
+            action = 'Siparişi onayla · ${formatLira(total)}';
+            onPressed = () => _submit(data);
+          }
 
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(19),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF59345F), Color(0xFF8A477D), Color(0xFFB85A91)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [BoxShadow(color: Color(0x268A477D), blurRadius: 20, offset: Offset(0, 9))],
-                  ),
-                  child: Row(children: [
-                    Container(
-                      width: 50, height: 50,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(16)),
-                      child: const Icon(Icons.shopping_bag_rounded, color: Colors.white, size: 26),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Son bir adım kaldı', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 4),
-                      Text('${CartController.items.value.length} ürün · ${CartController.subtotal.toStringAsFixed(2)} ₺', style: const TextStyle(color: Color(0xFFF7EAF4), fontSize: 12, fontWeight: FontWeight.w600)),
-                    ])),
-                    const Icon(Icons.verified_rounded, color: Color(0xFFFFDDAA), size: 25),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                Card(
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(color: Color(0xFFE6D9EB)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                    child: Row(
+          return Scaffold(
+            appBar: bar,
+            body: AbsorbPointer(
+              absorbing: _saving,
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                       children: [
-                        _CheckoutStep(number: '1', label: 'Adres', active: true),
-                        Expanded(child: Container(height: 2, color: const Color(0xFF8A477D))),
-                        _CheckoutStep(number: '2', label: 'Ödeme', active: true),
-                        Expanded(child: Container(height: 2, color: const Color(0xFFE6D9EB))),
-                        _CheckoutStep(number: '3', label: 'Onay', active: false),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.storefront_outlined,
-                        color: Color(0xFF8A477D)),
-                    title: Text(data.businessName,
-                        style: const TextStyle(
-                            color: Color(0xFF281A30),
-                            fontWeight: FontWeight.w800)),
-                    subtitle: const Text('Tek işletmeden sipariş'),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Card(
-                  child: ListTile(
-                    leading: Icon(Icons.delivery_dining, color: Color(0xFF8A477D)),
-                    title: Text('Adrese teslim'),
-                    subtitle: Text('Siparişin seçtiğin kayıtlı adrese gönderilir.'),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Text('İletişim bilgileri',
-                    style: TextStyle(
-                        color: Color(0xFF281A30),
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 9),
-                TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                      labelText: 'Ad soyad',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person_outline)),
-                  validator: (value) =>
-                      value == null || value.trim().isEmpty
-                          ? 'Ad soyad gerekli'
-                          : null,
-                ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                      labelText: 'Telefon',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.phone_outlined)),
-                  validator: (value) =>
-                      value == null || value.trim().length < 10
-                          ? 'Geçerli telefon numarası gerekli'
-                          : null,
-                ),
-                if (_fulfillment == 'delivery') ...[
-                  const SizedBox(height: 18),
-                  const Text('Teslimat adresi',
-                      style: TextStyle(
-                          color: Color(0xFF281A30),
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 9),
-                  if (data.addresses.isNotEmpty) ...[
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedAddressId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Kayıtlı adres seç', border: OutlineInputBorder(), prefixIcon: Icon(Icons.bookmark_outline)),
-                      items: data.addresses.map((item) => DropdownMenuItem<String>(
-                        value: item['id'] as String,
-                        child: Text('${item['label']} · ${item['city']}/${item['district']}/${item['neighborhood']}', overflow: TextOverflow.ellipsis),
-                      )).toList(),
-                      onChanged: (id) {
-                        final selectedRows = data.addresses.where((item) => item['id'] == id);
-                        final selected = selectedRows.isEmpty ? null : selectedRows.first;
-                        setState(() {
-                          _selectedAddressId = id;
-                          if (selected != null) {
-                            _name.text = selected['recipient_name'] as String;
-                            _phone.text = selected['phone'] as String;
-                            _address.text = selected['address_line'] as String;
-                          }
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (data.addresses.isEmpty)
-                    const Text('Henüz kayıtlı adresin yok. Sipariş için önce adres eklemelisin.', style: TextStyle(color: Color(0xFF8A477D)))
-                  else if (_selectedAddress(data) != null) ...[
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _address,
-                      readOnly: true,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Kayıtlı teslimat adresi',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.location_on_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${_selectedAddress(data)!['city']} / ${_selectedAddress(data)!['district']} / ${_selectedAddress(data)!['neighborhood']}',
-                      style: const TextStyle(color: Color(0xFF796D82), fontSize: 12),
-                    ),
-                    if (_selectedAddress(data)!['latitude'] == null)
-                      const Text('Bu adresin harita konumu eksik. Adreslerini düzenleyip konum seç.', style: TextStyle(color: Color(0xFF8A477D), fontSize: 12)),
-                    if (zone == null)
-                      const Text('Bu işletme seçili adrese teslimat yapamıyor. Başka bir adres seç veya konumunu güncelle.', style: TextStyle(color: Color(0xFF8A477D), fontSize: 12)),
-                    if (zone != null)
-                      Text('Bu adrese teslimat yapılabilir · Tahmini ${zone.estimatedDeliveryMinutes} dakika',
-                          style: const TextStyle(color: Color(0xFF5C3768), fontSize: 12, fontWeight: FontWeight.w700)),
-                  ],
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _openAddressBook,
-                    icon: const Icon(Icons.edit_location_alt_outlined),
-                    label: Text(data.addresses.isEmpty ? 'Teslimat adresi ekle' : 'Adreslerimi yönet / değiştir'),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                TextFormField(
-                  controller: _note,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                      labelText: 'Sipariş notu (isteğe bağlı)',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.notes_outlined)),
-                ),
-                const SizedBox(height: 18),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFFF0E7F4), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.local_offer_rounded, color: Color(0xFF8A477D))),
-                          const SizedBox(width: 10),
-                          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Kupon ve kampanya', style: TextStyle(color: Color(0xFF281A30), fontWeight: FontWeight.w900, fontSize: 15)),
-                            SizedBox(height: 3),
-                            Text('Kodunu gir, indirimini sipariş toplamında gör.', style: TextStyle(color: Color(0xFF796D82), fontSize: 11)),
-                          ])),
-                        ]),
+                        Card(
+                          child: ExpansionTile(
+                            shape: const Border(),
+                            collapsedShape: const Border(),
+                            leading: Icon(
+                              Icons.storefront_outlined,
+                              color: colors.primary,
+                            ),
+                            title: Text(data.businessName, style: heading),
+                            subtitle: Text(
+                              '$itemCount ürün · ${formatLira(subtotal)}',
+                            ),
+                            childrenPadding: const EdgeInsets.fromLTRB(
+                              16,
+                              0,
+                              16,
+                              8,
+                            ),
+                            children: [
+                              for (final line in data.lines) ...[
+                                _PriceRow(
+                                  label:
+                                      '${line.quantity} × ${line.productName}',
+                                  value: line.total,
+                                ),
+                                if (line.selectedOptions.isNotEmpty)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      line.selectedOptions.join(' · '),
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                const SizedBox(height: 8),
+                              ],
+                            ],
+                          ),
+                        ),
                         const SizedBox(height: 14),
-                        if (data.availableCoupons.isNotEmpty) ...[
-                          const Text('Bu işletmenin aktif kuponları', style: TextStyle(
-                            color: Color(0xFF281A30), fontSize: 12, fontWeight: FontWeight.w900)),
-                          const SizedBox(height: 8),
-                          ...data.availableCoupons.map((coupon) {
-                            final code = coupon['code']?.toString() ?? '';
-                            final type = coupon['discount_type']?.toString();
-                            final value = (coupon['discount_value'] as num?)?.toDouble() ?? 0;
-                            final minimum = (coupon['minimum_order'] as num?)?.toDouble() ?? 0;
-                            final startsAt = DateTime.tryParse(coupon['starts_at']?.toString() ?? '');
-                            final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '');
-                            String shortDate(DateTime? date) => date == null
-                                ? 'Süresiz'
-                                : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
-                            final discountText = type == 'percentage'
-                                ? '%${value.toStringAsFixed(0)} indirim'
-                                : '${value.toStringAsFixed(0)} ₺ indirim';
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 7),
-                              child: Material(
-                                color: const Color(0xFFF7F1F8),
-                                borderRadius: BorderRadius.circular(13),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(13),
-                                  onTap: () {
-                                    _couponCode.text = code;
-                                    setState(() {
-                                      _couponDiscount = 0;
-                                      _validatedCouponCode = null;
-                                      _couponValidationMessage = null;
-                                    });
-                                    _validateCoupon(data);
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                    child: Row(children: [
-                                      const Icon(Icons.local_offer_rounded, color: Color(0xFF8A477D), size: 19),
-                                      const SizedBox(width: 9),
-                                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Text(code, style: const TextStyle(color: Color(0xFF5C3768), fontWeight: FontWeight.w900)),
-                                        Text('$discountText · Min. sepet ${minimum.toStringAsFixed(0)} ₺',
-                                          style: const TextStyle(color: Color(0xFF796D82), fontSize: 10)),
-                                        Text('Geçerlilik: ${shortDate(startsAt)} – ${shortDate(endsAt)}',
-                                          style: const TextStyle(color: Color(0xFF9A8AA1), fontSize: 9)),
-                                      ])),
-                                      const Text('Kullan', style: TextStyle(color: Color(0xFF8A477D), fontSize: 11, fontWeight: FontWeight.w900)),
-                                    ]),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Teslimat adresi', style: heading),
+                                const SizedBox(height: 12),
+                                if (address == null)
+                                  const Text(
+                                    'Teslimat için haritada konumu belirlenmiş bir adres ekle.',
+                                  )
+                                else ...[
+                                  DropdownButtonFormField<String>(
+                                    initialValue: address['id'] as String,
+                                    isExpanded: true,
+                                    decoration: const InputDecoration(
+                                      prefixIcon: Icon(
+                                        Icons.location_on_outlined,
+                                      ),
+                                      labelText: 'Kayıtlı adres',
+                                    ),
+                                    items: data.addresses
+                                        .map(
+                                          (item) => DropdownMenuItem<String>(
+                                            value: item['id'] as String,
+                                            child: Text(
+                                              '${item['label']} · ${item['district']}',
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (id) =>
+                                        setState(() => _selectedAddressId = id),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    '${address['recipient_name']} · ${address['phone']}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${address['address_line']}, ${address['neighborhood']}, ${address['district']} / ${address['city']}',
+                                  ),
+                                  const SizedBox(height: 10),
+                                  if (!contactValid)
+                                    Text(
+                                      'Alıcı adı, telefon ve açık adresi kontrol et.',
+                                      style: TextStyle(color: colors.error),
+                                    )
+                                  else if (address['latitude'] == null ||
+                                      address['longitude'] == null)
+                                    Text(
+                                      'Adresi düzenleyip haritada konum seç.',
+                                      style: TextStyle(color: colors.error),
+                                    )
+                                  else if (zone == null)
+                                    Text(
+                                      'Bu adres teslimat bölgesi dışında. Başka bir adres seç.',
+                                      style: TextStyle(color: colors.error),
+                                    )
+                                  else
+                                    Text(
+                                      'Tahmini teslimat · ${zone.estimatedDeliveryMinutes} dk',
+                                      style: TextStyle(
+                                        color: colors.primary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                ],
+                                TextButton.icon(
+                                  onPressed: _openAddressBook,
+                                  icon: Icon(
+                                    address == null
+                                        ? Icons.add_location_alt_outlined
+                                        : Icons.edit_outlined,
+                                  ),
+                                  label: Text(
+                                    address == null
+                                        ? 'Yeni adres ekle'
+                                        : 'Adreslerimi yönet',
                                   ),
                                 ),
-                              ),
-                            );
-                          }),
-                          const SizedBox(height: 5),
-                        ],
-                const Text('Kupon kodun var mı?',
-                    style: TextStyle(
-                        color: Color(0xFF281A30),
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _couponCode,
-                        textCapitalization: TextCapitalization.characters,
-                        onChanged: (_) => setState(() {
-                          _couponDiscount = 0;
-                          _validatedCouponCode = null;
-                          _couponValidationMessage = null;
-                        }),
-                        decoration: const InputDecoration(
-                          labelText: 'Kupon kodu (isteğe bağlı)',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.confirmation_number_outlined),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.tonal(
-                      onPressed: _validatingCoupon
-                          ? null
-                          : () => _validateCoupon(data),
-                      child: _validatingCoupon
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Uygula'),
-                    ),
-                  ],
-                ),
-                if (_couponValidationMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 7),
-                    child: Text(
-                      _couponValidationMessage!,
-                      style: TextStyle(
-                        color: _validatedCouponCode ==
-                                _couponCode.text.trim().toUpperCase()
-                            ? const Color(0xFF5C3768)
-                            : const Color(0xFF8A477D),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        _PriceRow(label: 'Ürünler ara toplamı', value: CartController.subtotal),
-                        const SizedBox(height: 8),
-                        _PriceRow(label: 'Teslimat', value: deliveryFee),
-                        if (appliedCouponDiscount > 0)
-                          _PriceRow(label: 'Kupon indirimi', value: -appliedCouponDiscount),
-                        const Divider(height: 20),
-                        _PriceRow(
-                          label: _couponCode.text.trim().isEmpty
-                              ? 'Toplam'
-                              : 'Tahmini toplam',
-                          value: total,
-                          emphasize: true,
-                        ),
-                        if (minimum > 0) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Minimum sipariş: ${minimum.toStringAsFixed(2)} ₺',
-                            style: const TextStyle(
-                                color: Color(0xFF796D82), fontSize: 11),
+                                TextField(
+                                  controller: _note,
+                                  minLines: 1,
+                                  maxLines: 3,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Sipariş notu (isteğe bağlı)',
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Card(
-                  child: ListTile(
-                    leading: Icon(Icons.payments_outlined,
-                        color: Color(0xFF8A477D)),
-                    title: Text('Kapıda / teslim alırken nakit ödeme'),
-                    subtitle: Text('İlk sürümde yalnızca nakit ödeme kabul edilir.'),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-      bottomNavigationBar: FutureBuilder<_CheckoutData>(
-        future: _dataFuture,
-        builder: (context, footerSnapshot) {
-          if (!footerSnapshot.hasData) return const SizedBox.shrink();
-          final footerData = footerSnapshot.data!;
-          final footerZone = _selectedZone(footerData);
-          final discount = _validatedCouponCode ==
-                  _couponCode.text.trim().toUpperCase()
-              ? _couponDiscount
-              : 0.0;
-          final amount = CartController.subtotal +
-              (footerZone?.deliveryFee ?? 0) - discount;
-          return SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE6D9EB))),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x12000000),
-                    blurRadius: 18,
-                    offset: Offset(0, -5),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Genel toplam',
-                            style: TextStyle(color: Color(0xFF796D82), fontSize: 12)),
-                        const SizedBox(height: 2),
-                        Text('${amount.toStringAsFixed(2)} ₺',
-                            style: const TextStyle(
-                              color: Color(0xFF281A30),
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                            )),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      onPressed: _saving ? null : () => _submit(footerData),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF5C3768),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(54),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
                         ),
-                      ),
-                      child: Text(_saving ? 'Sipariş hazırlanıyor...' : 'Siparişi onayla'),
+                        const SizedBox(height: 14),
+                        _couponSection(data),
+                        const SizedBox(height: 14),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Sipariş özeti', style: heading),
+                                const SizedBox(height: 10),
+                                _PriceRow(label: 'Ürünler', value: subtotal),
+                                const SizedBox(height: 8),
+                                if (zone != null)
+                                  _PriceRow(
+                                    label: 'Teslimat',
+                                    value: zone.deliveryFee,
+                                  )
+                                else
+                                  const Text(
+                                    'Teslimat ücreti için uygun bir adres seç.',
+                                  ),
+                                if (_couponDiscount > 0) ...[
+                                  const SizedBox(height: 8),
+                                  _PriceRow(
+                                    label: 'Kupon indirimi',
+                                    value: -_couponDiscount,
+                                  ),
+                                ],
+                                const Divider(height: 24),
+                                _PriceRow(
+                                  label: zone == null ? 'Ara toplam' : 'Toplam',
+                                  value: total,
+                                  emphasize: true,
+                                ),
+                                const SizedBox(height: 10),
+                                const Row(
+                                  children: [
+                                    Icon(Icons.payments_outlined, size: 20),
+                                    SizedBox(width: 8),
+                                    Expanded(child: Text('Kapıda nakit ödeme')),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
+              ),
+            ),
+            bottomNavigationBar: Material(
+              color: colors.surface,
+              elevation: 6,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (zone != null && subtotal < minimum)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            'Minimum sipariş için ${formatLira(minimum - subtotal)} daha ekle.',
+                            style: TextStyle(color: colors.error),
+                          ),
+                        ),
+                      if (_needsValidation && _couponValidationMessage != null)
+                        Text(
+                          _couponValidationMessage!,
+                          style: TextStyle(color: colors.error),
+                        ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(54),
+                        ),
+                        onPressed: onPressed,
+                        child: Text(action, textAlign: TextAlign.center),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           );
@@ -835,70 +761,127 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ),
     );
   }
+
+  Widget _couponSection(_CheckoutData data) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Kuponlar',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _couponCode,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _validateCoupon(data),
+              onChanged: (_) => setState(_clearCoupon),
+              decoration: InputDecoration(
+                labelText: 'Kupon kodu',
+                prefixIcon: const Icon(Icons.local_offer_outlined),
+                suffixIcon: _code.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Kuponu kaldır',
+                        onPressed: () {
+                          _couponCode.clear();
+                          setState(_clearCoupon);
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+            ),
+            if (_validatedCouponCode != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '$_validatedCouponCode uygulandı · ${formatLira(_couponDiscount)} indirim',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            if (data.availableCoupons.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final coupon in data.availableCoupons)
+                _couponTile(coupon, data),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _couponTile(Map<String, dynamic> coupon, _CheckoutData data) {
+    final code = coupon['code'] as String;
+    final value = coupon['discount_value'] as num;
+    final minimum = coupon['minimum_order'] as num? ?? 0;
+    final discount = coupon['discount_type'] == 'percentage'
+        ? '%${value.toString().replaceFirst(RegExp(r'\.0+$'), '').replaceAll('.', ',')}'
+        : formatLira(value);
+    final endsAt = DateTime.tryParse(coupon['ends_at']?.toString() ?? '')
+        ?.toLocal();
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        '$code · $discount indirim',
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        [
+          if (minimum > 0) 'Min. ${formatLira(minimum)}',
+          if (endsAt != null)
+            'Son gün ${endsAt.day}.${endsAt.month}.${endsAt.year}',
+        ].join(' · '),
+      ),
+      trailing: Icon(
+        _validatedCouponCode == code.toUpperCase()
+            ? Icons.check_circle_rounded
+            : Icons.add_circle_outline,
+      ),
+      onTap: _validatingCoupon
+          ? null
+          : () {
+              _couponCode.text = code;
+              _validateCoupon(data);
+            },
+    );
+  }
 }
 
-class _CheckoutStep extends StatelessWidget {
-  const _CheckoutStep({
-    required this.number,
-    required this.label,
-    required this.active,
-  });
-
-  final String number;
-  final String label;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 29,
-            height: 29,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: active ? const Color(0xFF8A477D) : const Color(0xFFE6D9EB),
-              shape: BoxShape.circle,
-            ),
-            child: Text(number, style: TextStyle(
-              color: active ? Colors.white : const Color(0xFF796D82),
-              fontWeight: FontWeight.w800,
-            )),
-          ),
-          const SizedBox(height: 5),
-          Text(label, style: TextStyle(
-            color: active ? const Color(0xFF281A30) : const Color(0xFF9A8AA1),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          )),
-        ],
-      );
+class _CheckoutIssue implements Exception {
+  const _CheckoutIssue(this.message);
+  final String message;
 }
 
 class _CheckoutData {
   const _CheckoutData({
     required this.businessName,
-    required this.deliveryEnabled,
+    required this.userId,
+    required this.lines,
     required this.deliveryLatitude,
     required this.deliveryLongitude,
     required this.minimumOrder,
-    required this.profileName,
-    required this.profilePhone,
     required this.zones,
     required this.addresses,
-    required this.defaultAddress,
     required this.availableCoupons,
   });
   final String businessName;
-  final bool deliveryEnabled;
+  final String userId;
+  final List<CartLine> lines;
   final double deliveryLatitude;
   final double deliveryLongitude;
   final double minimumOrder;
-  final String profileName;
-  final String profilePhone;
   final List<_DeliveryZone> zones;
   final List<Map<String, dynamic>> addresses;
-  final Map<String, dynamic>? defaultAddress;
   final List<Map<String, dynamic>> availableCoupons;
 }
 
@@ -919,7 +902,8 @@ class _DeliveryZone {
   final double minimumOrder;
   final double radiusKm;
   final int estimatedDeliveryMinutes;
-  String get key => '${city.trim().toLowerCase()}|${district.trim().toLowerCase()}';
+  String get key =>
+      '${city.trim().toLowerCase()}|${district.trim().toLowerCase()}';
   bool allowsNeighborhood(String? value) {
     if (value == null || value.trim().isEmpty) return false;
     // An empty neighborhood list means the business allows every
@@ -931,14 +915,16 @@ class _DeliveryZone {
   }
 
   factory _DeliveryZone.fromJson(Map<String, dynamic> json) => _DeliveryZone(
-        city: json['city'] as String,
-        district: json['district'] as String,
-        neighborhoods: (json['neighborhoods'] as List? ?? const []).map((item) => item.toString()).toList(),
-        deliveryFee: (json['delivery_fee'] as num).toDouble(),
-        minimumOrder: (json['minimum_order'] as num).toDouble(),
-        radiusKm: (json['radius_km'] as num).toDouble(),
-        estimatedDeliveryMinutes: json['estimated_delivery_minutes'] as int,
-      );
+    city: json['city'] as String,
+    district: json['district'] as String,
+    neighborhoods: (json['neighborhoods'] as List? ?? const [])
+        .map((item) => item.toString())
+        .toList(),
+    deliveryFee: (json['delivery_fee'] as num).toDouble(),
+    minimumOrder: (json['minimum_order'] as num).toDouble(),
+    radiusKm: (json['radius_km'] as num).toDouble(),
+    estimatedDeliveryMinutes: json['estimated_delivery_minutes'] as int,
+  );
 }
 
 class _PriceRow extends StatelessWidget {
@@ -952,76 +938,193 @@ class _PriceRow extends StatelessWidget {
   final bool emphasize;
 
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Text(label,
-              style: TextStyle(
-                  color: emphasize
-                      ? const Color(0xFF281A30)
-                      : const Color(0xFF796D82),
-                  fontWeight: emphasize ? FontWeight.w900 : FontWeight.w500)),
-          const Spacer(),
-          Text(
-            '${value.toStringAsFixed(2)} ₺',
-            style: TextStyle(
-                color: const Color(0xFF281A30),
-                fontSize: emphasize ? 20 : 14,
-                fontWeight: emphasize ? FontWeight.w900 : FontWeight.w700),
+  Widget build(BuildContext context) {
+    final style = emphasize
+        ? Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w800)
+        : Theme.of(context).textTheme.bodyMedium;
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: style)),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              formatLira(value),
+              textAlign: TextAlign.end,
+              style: style?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
 
-class OrderSuccessPage extends StatelessWidget {
-  const OrderSuccessPage({required this.orderNumber, this.couponCode = '', this.couponDiscount = 0, super.key});
-  final String orderNumber;
-  final String couponCode;
-  final double couponDiscount;
+class _OrderCheckPage extends StatelessWidget {
+  const _OrderCheckPage();
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_circle_rounded,
-                      color: Color(0xFF5C3768), size: 76),
-                  const SizedBox(height: 18),
-                  const Text('Siparişin alındı!',
-                      style: TextStyle(
-                          color: Color(0xFF281A30),
-                          fontSize: 25,
-                          fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 8),
-                  Text(
-                    orderNumber.isEmpty
-                        ? 'İşletme siparişini onayladığında durumunu takip edebilirsin.'
-                        : 'Sipariş numaran: #$orderNumber',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: Color(0xFF796D82), height: 1.5),
-                  ),
-                  if (couponDiscount > 0) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      couponCode + ' kuponu ile ' + couponDiscount.toStringAsFixed(2) + ' ₺ indirim kazandın.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF5C3768), fontWeight: FontWeight.w700),
+    appBar: AppBar(title: const Text('Sipariş durumu')),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.receipt_long_outlined,
+                size: 56,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Sipariş sonucunu doğrulayamadık',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Siparişin işletmeye ulaşmış olabilir. Tekrar sipariş vermeden önce son siparişlerini kontrol et.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('Siparişlerim')),
+                      body: const SafeArea(child: OrdersHomePage()),
                     ),
-                  ],
-                  const SizedBox(height: 22),
-                  FilledButton(
-                    onPressed: () =>
-                        Navigator.of(context).popUntil((route) => route.isFirst),
-                    child: const Text('Ana sayfaya dön'),
                   ),
-                ],
+                ),
+                child: const Text('Siparişlerimi kontrol et'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class OrderSuccessPage extends StatelessWidget {
+  const OrderSuccessPage({
+    required this.orderNumber,
+    this.orderId,
+    this.total,
+    this.couponCode = '',
+    this.couponDiscount = 0,
+    super.key,
+  });
+  final String? orderId;
+  final String orderNumber;
+  final String couponCode;
+  final double couponDiscount;
+  final double? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 28,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFFE5F5EA),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(15),
+                            child: Icon(
+                              Icons.check_circle_rounded,
+                              color: Color(0xFF18754D),
+                              size: 52,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Siparişin alındı!',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (orderNumber.isNotEmpty)
+                        Text(
+                          'Sipariş numaran: #$orderNumber',
+                          textAlign: TextAlign.center,
+                        ),
+                      if (total != null) ...[
+                        const Divider(height: 36),
+                        const Text(
+                          'Kapıda nakit ödeme',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          formatLira(total!),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                      if (couponDiscount > 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          '$couponCode kuponu ile ${formatLira(couponDiscount)} indirim kazandın.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      if (orderId != null)
+                        FilledButton(
+                          onPressed: () => Navigator.of(context)
+                              .pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      OrderDetailPage(orderId: orderId!),
+                                ),
+                              ),
+                          child: const Text('Siparişimi takip et'),
+                        ),
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .popUntil((route) => route.isFirst),
+                        child: const Text('Kapat'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }

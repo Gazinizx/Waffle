@@ -29,89 +29,118 @@ class _DeliveryAddressBannerState extends State<DeliveryAddressBanner> {
   }
 
   void _refresh() {
-    if (mounted) setState(() => _addressFuture = DeliveryAvailability.defaultAddress());
+    if (mounted) {
+      setState(() {
+        _addressFuture = DeliveryAvailability.defaultAddress();
+      });
+    }
   }
 
   Future<void> _openAddressBook() async {
-    if (Backend.client.auth.currentUser == null) {
-      await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => const AuthPage()),
+    if (!Backend.isInitialized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Adresler şu anda yüklenemiyor.')),
       );
-      if (!mounted || Backend.client.auth.currentUser == null) return;
+      return;
     }
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const AddressBookPage()),
-    );
-    if (!mounted) return;
-    DeliveryAvailability.notifyAddressChanged();
-    _refresh();
+    if (Backend.client.auth.currentUser == null) {
+      await Navigator.of(context)
+          .push<bool>(MaterialPageRoute(builder: (_) => const AuthPage()));
+      if (!mounted || Backend.client.auth.currentUser == null) return;
+      DeliveryAvailability.notifyAddressChanged();
+    }
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => const AddressBookPage()));
   }
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
-        child: FutureBuilder<Map<String, dynamic>?>(
-          future: _addressFuture,
-          builder: (context, snapshot) {
-            final address = snapshot.data;
-            final hasAddress = address != null;
-            final title = snapshot.connectionState == ConnectionState.waiting
-                ? 'Teslimat adresi yükleniyor'
-                : hasAddress
-                    ? (address['label'] as String? ?? 'Teslimat adresim')
-                    : 'Teslimat adresini seç';
-            final subtitle = hasAddress
-                ? [
-                    address['neighborhood'],
-                    address['district'],
-                    address['city'],
-                  ].where((value) => value is String && value.trim().isNotEmpty).join(', ')
-                : 'Sana hizmet veren işletmeleri görmek için adresini belirle.';
-            return Material(
-              color: const Color(0xFFFCF1F6),
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                onTap: snapshot.connectionState == ConnectionState.waiting
-                    ? null
-                    : _openAddressBook,
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.location_on_rounded,
-                          color: Color(0xFFB85A91), size: 24),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title,
-                                style: const TextStyle(
-                                  color: Color(0xFF17131C),
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
-                                )),
-                            const SizedBox(height: 3),
-                            Text(subtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF766A78),
-                                  fontSize: 11,
-                                )),
-                          ],
+    padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+    child: FutureBuilder<Map<String, dynamic>?>(
+      future: _addressFuture,
+      builder: (context, snapshot) {
+        final address = snapshot.data;
+        final loading = snapshot.connectionState == ConnectionState.waiting;
+        final String title;
+        final String subtitle;
+        if (loading) {
+          title = 'Adres yükleniyor…';
+          subtitle = '';
+        } else if (snapshot.hasError) {
+          title = 'Teslimat adresi yüklenemedi';
+          subtitle = 'Yeniden dene';
+        } else if (address == null) {
+          title = 'Teslimat adresini seç';
+          subtitle = 'Yakınındaki işletmeleri gör.';
+        } else if (address['latitude'] == null ||
+            address['longitude'] == null ||
+            (address['neighborhood'] as String? ?? '').trim().isEmpty) {
+          title = 'Teslimat adresini tamamla';
+          subtitle = 'Mahalleni ve haritadaki konumunu seç.';
+        } else {
+          title = address['label'] as String? ?? 'Teslimat adresim';
+          subtitle =
+              [address['neighborhood'], address['district'], address['city']]
+                  .whereType<String>()
+                  .where((part) => part.trim().isNotEmpty)
+                  .join(', ');
+        }
+        final primary = Theme.of(context).colorScheme.primary;
+        return Material(
+          color: const Color(0xFFFFE8EF),
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            onTap: loading
+                ? null
+                : snapshot.hasError
+                ? DeliveryAvailability.notifyAddressChanged
+                : _openAddressBook,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(Icons.location_on_rounded, color: primary, size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Color(0xFF40202D),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFFB85A91)),
-                    ],
+                        if (subtitle.isNotEmpty) const SizedBox(height: 3),
+                        if (subtitle.isNotEmpty)
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF704D5F),
+                              fontSize: 13,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    snapshot.hasError
+                        ? Icons.refresh
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: primary,
+                  ),
+                ],
               ),
-            );
-          },
-        ),
-      );
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
