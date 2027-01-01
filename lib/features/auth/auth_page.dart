@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/backend.dart';
 import '../more/privacy_page.dart';
 import 'contact_validation.dart';
+import 'registration_documents.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -22,6 +23,37 @@ class _AuthPageState extends State<AuthPage> {
 
   bool _isRegister = false;
   String _accountType = 'customer';
+  final _confirmed = <RegistrationDoc>{};
+  Iterable<RegistrationDoc> get _docs =>
+      RegistrationDoc.requiredFor(_accountType);
+  bool get _complete => _docs.every(_confirmed.contains);
+  void _choose(String type) {
+    if (_accountType == type) return;
+    setState(() {
+      _accountType = type;
+      _confirmed.clear();
+    });
+  }
+
+  void _resetDocuments(String _) {
+    if (_confirmed.isNotEmpty) setState(_confirmed.clear);
+  }
+
+  Future<void> _review(RegistrationDoc doc) async {
+    FocusScope.of(context).unfocus();
+    if (_confirmed.contains(doc)) {
+      setState(() {
+        _confirmed.remove(doc);
+      });
+    }
+    final accepted = await doc.open(context, review: true);
+    if (mounted && accepted) {
+      setState(() {
+        _confirmed.add(doc);
+      });
+    }
+  }
+
   bool _busy = false;
   bool _obscurePassword = true;
   bool _confirmationPending = false;
@@ -52,6 +84,12 @@ class _AuthPageState extends State<AuthPage> {
       });
       return;
     }
+    if (_isRegister && !_complete) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Önce kayıt belgelerini tamamla.')),
+      );
+      return;
+    }
     setState(() => _busy = true);
 
     try {
@@ -65,6 +103,13 @@ class _AuthPageState extends State<AuthPage> {
             'phone': _phoneController.text.trim(),
             // UI onboarding preference only; authorization always comes from database membership.
             'account_type': _accountType,
+            'registration_documents': {
+              'version': RegistrationDoc.version,
+              'notice_read': true,
+              'transfer_read': true,
+              'terms_accepted': true,
+              if (_accountType == 'business') 'business_accepted': true,
+            },
           },
         );
 
@@ -81,6 +126,7 @@ class _AuthPageState extends State<AuthPage> {
           );
           setState(() {
             _isRegister = false;
+            _confirmed.clear();
             _obscurePassword = true;
             _confirmationPending = true;
           });
@@ -286,7 +332,7 @@ class _AuthPageState extends State<AuthPage> {
                                   selected: _accountType == 'customer',
                                   onSelected: (selected) {
                                     if (!_busy && selected) {
-                                      setState(() => _accountType = 'customer');
+                                      _choose('customer');
                                     }
                                   },
                                 ),
@@ -299,7 +345,7 @@ class _AuthPageState extends State<AuthPage> {
                                   selected: _accountType == 'business',
                                   onSelected: (selected) {
                                     if (!_busy && selected) {
-                                      setState(() => _accountType = 'business');
+                                      _choose('business');
                                     }
                                   },
                                 ),
@@ -319,6 +365,7 @@ class _AuthPageState extends State<AuthPage> {
                             const SizedBox(height: 14),
                             TextFormField(
                               controller: _nameController,
+                              onChanged: _resetDocuments,
                               enabled: !_busy,
                               autofillHints: const [AutofillHints.name],
                               textInputAction: TextInputAction.next,
@@ -335,6 +382,7 @@ class _AuthPageState extends State<AuthPage> {
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _phoneController,
+                              onChanged: _resetDocuments,
                               enabled: !_busy,
                               autofillHints: const [
                                 AutofillHints.telephoneNumber,
@@ -357,7 +405,8 @@ class _AuthPageState extends State<AuthPage> {
                             autofillHints: const [AutofillHints.email],
                             textInputAction: TextInputAction.next,
                             autocorrect: false,
-                            onChanged: (_) {
+                            onChanged: (email) {
+                              _resetDocuments(email);
                               if (_confirmationPending) {
                                 setState(() => _confirmationPending = false);
                               }
@@ -415,8 +464,18 @@ class _AuthPageState extends State<AuthPage> {
                             },
                           ),
                           const SizedBox(height: 20),
+                          if (_isRegister) ...[
+                            RegistrationChecklist(
+                              docs: _docs,
+                              confirmed: _confirmed,
+                              select: _busy ? null : _review,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                           FilledButton(
-                            onPressed: _busy ? null : _submit,
+                            onPressed: _busy || (_isRegister && !_complete)
+                                ? null
+                                : _submit,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               child: Text(
@@ -449,6 +508,7 @@ class _AuthPageState extends State<AuthPage> {
                                 ? null
                                 : () => setState(() {
                                     _isRegister = !_isRegister;
+                                    _confirmed.clear();
                                     _confirmationPending = false;
                                     _formKey = GlobalKey<FormState>();
                                     _passwordController.clear();
@@ -484,6 +544,9 @@ String _localizedAuthError(AuthException error) {
   final code = error.code?.toLowerCase() ?? '';
   final message = error.message.toLowerCase();
 
+  if (message.contains('database error saving new user')) {
+    return 'Kayıt tamamlanamadı. Uygulamayı güncelleyip kayıt belgelerini tekrar incele.';
+  }
   if (code == 'invalid_credentials' ||
       message.contains('invalid login credentials') ||
       message.contains('invalid email or password')) {

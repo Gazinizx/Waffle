@@ -33,7 +33,9 @@ void main() {
       final register = find.widgetWithText(FilledButton, 'Hesap oluştur');
       await tester.ensureVisible(register);
       await tester.pumpAndSettle();
-      await tester.tap(register);
+      expect(tester.widget<FilledButton>(register).onPressed, isNull);
+      await tester.showKeyboard(fields.last);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(find.text('Geçerli bir e-posta gir'), findsOneWidget);
       expect(find.text('Geçerli bir telefon gir'), findsOneWidget);

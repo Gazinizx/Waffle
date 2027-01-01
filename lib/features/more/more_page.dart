@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation.dart';
+import '../auth/registration_documents.dart';
 
 import '../discover/promotions.dart';
 import 'privacy_page.dart';
@@ -331,10 +332,7 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.description_outlined,
               title: 'Kullanım Koşulları',
               subtitle: 'Uygulama kullanım esasları',
-              onTap: () => _showInfo(
-                'Kullanım Koşulları',
-                'Tatlı Krizim, bağımsız işletmelerin ürünlerini müşterilere ulaştırmasına yardımcı olan bir sipariş platformudur. Siparişin hazırlanması ve teslimatı ilgili işletmenin sorumluluğundadır.',
-              ),
+              onTap: () => RegistrationDoc.terms.open(context),
             ),
             _MoreTile(
               icon: Icons.lock_outline_rounded,

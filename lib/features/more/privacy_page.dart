@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation.dart';
+import '../auth/registration_documents.dart';
 
 import '../../core/backend.dart';
 
@@ -190,6 +191,15 @@ class _PrivacyPageState extends State<PrivacyPage> {
                     'Gizlilik politikası',
                     'Veri sorumlusu Gazi Taşdemir’e yukarıdaki e-posta adresinden ulaşabilirsin.',
                   ),
+                  for (final doc in RegistrationDoc.values)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => doc.open(context),
+                        icon: Icon(doc.icon),
+                        label: Text(doc.title),
+                      ),
+                    ),
                   const _Section(
                     'Hesap ve sipariş bilgileri',
                     'Ad, telefon, e-posta, profil bilgileri, sipariş içeriği, tutarı, zamanı, durumu ve adresin hesap yönetimi, siparişin işletmeye iletilmesi, teslimat ve iletişim için işlenir. Kapıda nakit ödeme alınır. Kart bilgisi istenmez.',
@@ -204,7 +214,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
                   ),
                   const _Section(
                     'Hizmet sağlayıcılar',
-                    'Supabase veri tabanı ve barındırma, Firebase ise sipariş bildirimleri için kullanılır. Bildirimler için cihaz belirteci, güvenlik ve hata takibi için teknik kayıtlar işlenebilir. Hizmet sağlayıcıları görevleri için gerekli verilere erişebilir.',
+                    'Ana veritabanı Supabase’in Frankfurt (Almanya) bölgesindedir. Firebase sipariş bildirimlerinde, OpenStreetMap harita gösteriminde kullanılır. Bildirimler için cihaz belirteci, güvenlik ve hata takibi için teknik kayıtlar işlenebilir. Hizmet sağlayıcıları görevleri için gerekli verilere erişebilir.',
                   ),
                   const _Section(
                     'Saklama ve hakların',
