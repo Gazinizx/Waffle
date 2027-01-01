@@ -14,6 +14,7 @@ import 'package:latlong2/latlong.dart';
 import '../../core/backend.dart';
 import '../../core/money.dart';
 import '../more/privacy_page.dart';
+import '../loyalty/merchant_stamps.dart';
 import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import 'product_options_management_page.dart';
@@ -2309,6 +2310,13 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             children: [
               if (_selectedTab == 0) ...[
                 _buildWelcome(data, pending, revenue),
+                if (widget.isOwner) ...[
+                  const SizedBox(height: 14),
+                  StampCashierLink(
+                    businessId: widget.businessId,
+                    businessName: widget.businessName,
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -2480,6 +2488,19 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               ],
               if (_selectedTab == 3 && widget.isOwner) ...[
                 const _SectionTitle(title: 'Ayarlar'),
+                _ManagementTile(
+                  icon: Icons.loyalty_outlined,
+                  title: 'Sadakat kartı',
+                  subtitle: 'Damga hedefi, ödül ve kasa işlemleri',
+                  action: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MerchantStampsPage(
+                        businessId: widget.businessId,
+                        businessName: widget.businessName,
+                      ),
+                    ),
+                  ),
+                ),
                 _ManagementTile(
                   icon: Icons.privacy_tip_outlined,
                   title: 'Gizlilik ve hesap silme',

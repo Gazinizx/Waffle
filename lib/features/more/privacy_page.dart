@@ -195,6 +195,10 @@ class _PrivacyPageState extends State<PrivacyPage> {
                     'Ad, telefon, e-posta, profil bilgileri, sipariş içeriği, tutarı, zamanı, durumu ve adresin hesap yönetimi, siparişin işletmeye iletilmesi, teslimat ve iletişim için işlenir. Kapıda nakit ödeme alınır. Kart bilgisi istenmez.',
                   ),
                   const _Section(
+                    'Sadakat kartları',
+                    'Katılımcı işletmelerde damgaları ve ödülleri takip etmek için hesabınla ilişkili alışveriş tutarı, işlem zamanı, damga ve ödül kayıtları tutulur. Mağazadaki işlem için oluşturduğun kod beş dakika geçerlidir.',
+                  ),
+                  const _Section(
                     'Konum ve görseller',
                     'İzin verirsen adres seçmek için cihaz konumun kullanılabilir. Haritada elle seçim de yapabilirsin. Yüklemek için seçtiğin profil, ürün ve işletme görselleri işlenir. Cihaz izinlerini telefon ayarlarından yönetebilirsin.',
                   ),

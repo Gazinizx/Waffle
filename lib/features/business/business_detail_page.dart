@@ -5,6 +5,7 @@ import '../../core/dessert_art.dart';
 import '../../core/presentation.dart';
 
 import '../../core/backend.dart';
+import '../loyalty/customer_stamps.dart';
 import '../../core/money.dart';
 import '../addresses/address_book_page.dart';
 import '../../core/cart_controller.dart';
@@ -421,6 +422,7 @@ class _BusinessDetailPageState extends State<BusinessDetailPage> {
                             ),
                           ),
                         ),
+                        StampShortcut(businessId: business.id),
                         if (business.description?.isNotEmpty == true) ...[
                           const SizedBox(height: 16),
                           Text(

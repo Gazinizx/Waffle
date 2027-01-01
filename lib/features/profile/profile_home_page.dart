@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/backend.dart';
+import '../loyalty/customer_stamps.dart';
 import '../../core/image_storage.dart';
 import '../../core/notification_service.dart';
 import '../auth/auth_page.dart';
@@ -475,6 +476,14 @@ class _ProfileHomePageState extends State<ProfileHomePage> {
           title: 'Siparişlerim',
           subtitle: 'Aktif siparişler ve geçmişin',
           onTap: widget.onOrdersTap,
+        ),
+        _ProfileMenuTile(
+          icon: Icons.loyalty_rounded,
+          title: 'Sadakat kartlarım',
+          subtitle: 'Damgalarını ve ödüllerini gör',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CustomerStampsPage()),
+          ),
         ),
         _ProfileMenuTile(
           icon: Icons.location_on_rounded,

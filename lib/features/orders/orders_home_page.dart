@@ -5,6 +5,7 @@ import '../../core/presentation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/backend.dart';
+import '../loyalty/customer_stamps.dart';
 import '../../core/money.dart';
 import '../auth/auth_page.dart';
 
@@ -906,6 +907,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ),
               ),
               const SizedBox(height: 10),
+              if (order['status'] == 'completed' && order['business_id'] is String)
+                StampShortcut(businessId: order['business_id'] as String),
               if (order['status'] == 'completed') ...[
                 const SizedBox(height: 12),
                 SizedBox(

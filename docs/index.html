@@ -32,12 +32,40 @@ body:has(.modal-back){overflow:hidden}
 .print-options{padding:24px;width:min(368px,calc(100% - 28px));border:0;border-radius:24px;color:var(--ink);box-shadow:0 20px 56px #30152030}
 .print-options h3{font-size:20px;margin:0}.print-options p{color:var(--muted)}.print-options div{display:flex;gap:10px}.print-options button{flex:1;min-height:44px}
 @media(max-width:550px){.modal-back{padding:10px}.modal{padding:16px;border-radius:19px;max-height:calc(100dvh - 20px)}.login-wrap{padding:15px}.login-card{padding:22px}}
+.sidebar{overflow-y:auto}
+@media(max-width:760px){.nav{overflow-x:auto;justify-content:flex-start}.nav button{flex:0 0 auto;min-width:68px;white-space:nowrap}}
+.stamp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:22px;align-items:start;max-width:1090px}
+.stamp-layout .card{border-radius:22px;padding:clamp(18px,2vw,28px)}
+.stamp-layout h3{margin:0;font-size:19px;letter-spacing:-.3px}
+.stamp-layout p{line-height:1.6;margin:8px 0 12px;font-size:13px}
+.stamp-layout button{min-height:44px}
+.stamp-options{display:flex;gap:10px;flex-wrap:wrap}
+.stamp-options>*{flex:1;min-width:120px}
+.stamp-options .field{margin:4px 0 14px}
+.stamp-state{display:flex;align-items:center;justify-content:space-between;font-weight:700;gap:12px;background:#fff2f3;border-radius:15px;padding:12px 14px;cursor:pointer;margin:16px 0}
+.stamp-state input{appearance:none;position:relative;border-radius:20px;width:45px;height:26px;background:#9f8590;cursor:pointer;flex:none}
+.stamp-state input:before{content:"";position:absolute;border-radius:50%;width:20px;height:20px;top:3px;left:3px;background:white;box-shadow:0 2px 5px #41152826}
+.stamp-state input:checked{background:var(--berry)}
+.stamp-state input:checked:before{left:22px}
+.stamp-ticket{border-radius:23px;padding:clamp(18px,2vw,30px);background:radial-gradient(circle at 95% 12%,#ffceaa26 0 13%,transparent 13.5% 20%,#ffffff0d 20.5% 25%,transparent 25.5%),linear-gradient(125deg,#491c33,#972044 72%,#bd3b61);color:white;box-shadow:0 12px 27px #8c254025;overflow-wrap:anywhere;margin-bottom:20px}
+.stamp-eyebrow{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#ffe0bd;margin-bottom:10px}
+.stamp-ticket h3{font-size:23px;line-height:1.3}
+.stamp-ticket small{display:block;border-top:1px dashed #ffffff60;padding-top:14px;color:#fff0df;font-weight:600}
+.stamp-spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:10px;margin:20px 0}
+.stamp-spots span{display:grid;place-items:center;aspect-ratio:1;max-width:50px;width:100%;border:1px dashed #ffffffad;border-radius:50%;background:#ffffff16;font-weight:650}
+.stamp-spots span:last-child{background:#ffe5c0;color:#682536;font-size:20px}
+.stamp-code{font:700 22px/1.3 ui-monospace,monospace;letter-spacing:.22em;text-align:center}
+.stamp-feedback{color:var(--berry2);overflow-wrap:anywhere;font-weight:600}
+.stamp-feedback:empty{display:none}
+.stamp-result{padding:18px;border-radius:16px;background:#eef9f2;color:#165c3f;margin:12px 0 18px;overflow-wrap:anywhere}
+.stamp-confirm{padding:14px;border-radius:14px;background:#fff3ed;color:#773549;overflow-wrap:anywhere}
+@media(max-width:1000px){.stamp-layout{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div id="login" class="login-wrap"><div class="login-card"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div>Tatlı Krizim <small class="muted" style="display:block;font-size:10px;font-weight:600">İŞLETME YÖNETİMİ</small></div></div><h1>İşletmene hoş geldin</h1><p class="muted">Siparişlerini ve mağazanı tek ekrandan yönet.</p><form id="loginForm"><div class="field"><label for="email">E-posta adresi</label><input id="email" type="email" required autocomplete="username" placeholder="ornek@eposta.com"></div><div class="field"><label for="password">Şifre</label><input id="password" type="password" required autocomplete="current-password" placeholder="Şifren"></div><button class="btn full" id="loginBtn">Giriş yap</button></form><p class="muted" style="font-size:11px;margin-top:18px">Yalnızca onaylı işletme sahipleri erişebilir. Hesabın yoksa mobil uygulamadan işletme başvurusu yap.</p></div></div>
 <div id="app" class="app hidden"><aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div>Tatlı Krizim<small style="display:block;color:#b7aab9;font-size:10px;font-weight:600">İŞLETME YÖNETİMİ</small></div></div><div class="side-label">İŞLETME</div><nav class="nav" id="nav">
-<button class="active" data-page="overview"><span class="ico">▦</span>Genel Bakış</button><button data-page="orders"><span class="ico">▤</span>Siparişler</button><button data-page="products"><span class="ico">◈</span>Ürünler & Menü</button><button data-page="coupons"><span class="ico">％</span>Kuponlar</button><button data-page="customers"><span class="ico">♙</span>Müşteriler</button><button data-page="zones"><span class="ico">⌖</span>Teslimat Bölgeleri</button><button data-page="reviews"><span class="ico">☆</span>Değerlendirmeler</button><button data-page="reports"><span class="ico">▥</span>Satış Raporları</button><button data-page="settings"><span class="ico">⚙</span>İşletme Ayarları</button></nav><div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">T</div><div><strong id="userEmail">İşletme hesabı</strong><small>İşletme sahibi</small></div></div><button class="btn ghost full" style="margin-top:13px;background:#302631;color:#eee;border-color:#4b3c4c" id="logoutBtn">↪ Çıkış yap</button></div></aside>
+<button class="active" data-page="overview"><span class="ico">▦</span>Genel Bakış</button><button data-page="orders"><span class="ico">▤</span>Siparişler</button><button data-page="products"><span class="ico">◈</span>Ürünler & Menü</button><button data-page="stamps"><span class="ico" aria-hidden="true">✦</span>Sadakat Kartı</button><button data-page="coupons"><span class="ico">％</span>Kuponlar</button><button data-page="customers"><span class="ico">♙</span>Müşteriler</button><button data-page="zones"><span class="ico">⌖</span>Teslimat Bölgeleri</button><button data-page="reviews"><span class="ico">☆</span>Değerlendirmeler</button><button data-page="reports"><span class="ico">▥</span>Satış Raporları</button><button data-page="settings"><span class="ico">⚙</span>İşletme Ayarları</button></nav><div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">T</div><div><strong id="userEmail">İşletme hesabı</strong><small>İşletme sahibi</small></div></div><button class="btn ghost full" style="margin-top:13px;background:#302631;color:#eee;border-color:#4b3c4c" id="logoutBtn">↪ Çıkış yap</button></div></aside>
 <main class="main"><header class="topbar"><div><div class="crumb">TATLI KRİZİM / İŞLETME</div><h2 id="topTitle">Genel Bakış</h2></div><div class="top-actions"><select id="businessSelect" class="business-select"></select><button class="btn secondary" id="refreshBtn" title="Yenile">↻ Yenile</button></div></header><div class="content" id="view"><div class="loading">Panel hazırlanıyor…</div></div></main></div>
 <div id="modalRoot"></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
@@ -56,7 +84,7 @@ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userEm
 const {data,error}=await db.from('businesses').select('id,name,status').eq('owner_id',user.id).order('created_at');if(error)throw error;
 businesses=(data||[]).filter(b=>b.status==='active');if(!businesses.length){$('view').innerHTML='<div class="empty"><b>Aktif işletme bulunamadı</b>İşletme başvurunun onaylandığından emin ol. Askıdaki veya bekleyen işletmeler panele erişemez.</div>';return}
 $('businessSelect').innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');await selectBusiness(businesses[0].id)}
-async function selectBusiness(id){business=businesses.find(b=>b.id===id);if(channel){await db.removeChannel(channel);channel=null}await loadAll();subscribe();render()}
+async function selectBusiness(id){if(page==='stamps')$('view').replaceChildren();business=businesses.find(b=>b.id===id);if(channel){await db.removeChannel(channel);channel=null}await loadAll();if(business?.id!==id)return;subscribe();render()}
 async function loadAll(){const id=business.id;const results=await Promise.all([
 db.from('orders').select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,coupon_discount,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(*)').eq('business_id',id).order('created_at',{ascending:false}).limit(200),
 db.from('products').select('id,name,description,image_url,price,is_available,stock_quantity,category_id,created_at').eq('business_id',id).order('created_at',{ascending:false}),
@@ -65,13 +93,170 @@ db.from('coupons').select('id,code,discount_type,discount_value,minimum_order,us
 db.from('business_reviews').select('id,rating,comment,created_at,orders(order_number,customer_name_snapshot)').eq('business_id',id).order('created_at',{ascending:false}),
 db.from('business_categories').select('id,name,is_active,sort_order').eq('business_id',id).order('sort_order'),
 db.from('businesses').select('id,name,description,logo_url,cover_url,phone,address,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes,city,district').eq('id',id).single()
-]);for(const r of results)if(r.error)throw r.error;[orders,products,zones,coupons,reviews,categories]=results.slice(0,6).map(r=>r.data||[]);business={...business,...results[6].data}}
-function subscribe(){channel=db.channel('web-business-'+business.id).on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async()=>{await loadAll();render()}).subscribe()}
-const pages={overview:'Genel Bakış',orders:'Sipariş Yönetimi',products:'Ürün & Menü Yönetimi',coupons:'Kupon Yönetimi',customers:'Müşteri Yönetimi',zones:'Teslimat Bölgeleri',reviews:'Müşteri Değerlendirmeleri',reports:'Satış Raporları',settings:'İşletme Ayarları'};
+]);if(business?.id!==id)return;for(const r of results)if(r.error)throw r.error;[orders,products,zones,coupons,reviews,categories]=results.slice(0,6).map(r=>r.data||[]);business={...business,...results[6].data}}
+function subscribe(){channel=db.channel('web-business-'+business.id).on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async()=>{await loadAll();if(page!=='stamps')render()}).subscribe()}
+// A view owns one business. Ignore late responses after navigation or a shop switch.
+async function stampRequest(shop, name, fields={}){
+  const {data,error}=await db.rpc(name,{...fields,p_business_id:shop});
+  if(error)throw error;
+  if(!data)throw new Error('Missing stamp data');
+  return data;
+}
+function stampError(error,fallback){
+  return error.code==='P0001'&&error.message ? error.message : fallback;
+}
+async function renderStamps(view){
+  const shop=business.id;
+  const panel=document.createElement('section');
+  view.replaceChildren(panel);
+  panel.innerHTML='<div class="loading" role="status">Sadakat kartı yükleniyor…</div>';
+  const current=()=>panel.isConnected&&business?.id===shop&&page==='stamps';
+  let program;
+  try{program=await stampRequest(shop,'stamp_program')}
+  catch(error){
+    if(!current())return;
+    panel.innerHTML='<div class="card"><p role="alert"></p><button type="button" class="btn">Yeniden dene</button></div>';
+    panel.querySelector('p').textContent=stampError(error,'Kart bilgileri alınamadı. Bağlantını kontrol et.');
+    panel.querySelector('button').onclick=()=>renderStamps(view);
+    return;
+  }
+  if(!current())return;
+  panel.innerHTML=`
+    <div class="page-head"><div><h1>Sadakat kartı</h1><p>${esc(business.name)} · Her uygun alışverişte bir damga</p></div></div>
+    <div class="stamp-layout">
+      <div>
+        <div class="stamp-ticket">
+          <span class="stamp-eyebrow">KART ÖNİZLEMESİ</span><h3 id="rewardPreview"></h3>
+          <div class="stamp-spots" aria-hidden="true"></div><small id="stampTerms"></small>
+        </div>
+        <section class="card">
+          <h3>Kasada işlem yap</h3>
+          <p class="muted">Müşterinin bu işletmeye ait kartından aldığı, 5 dakika geçerli tek kullanımlık kodu gir.</p>
+          <div id="stampCashier"></div>
+        </section>
+      </div>
+      <form class="card" id="stampSettings">
+        <h3>Kart ayarları</h3>
+        <label class="stamp-state"><span id="stampState"></span><input id="stampEnabled" type="checkbox" role="switch" aria-label="Damga kazanımı"></label>
+        <div class="field">
+          <label for="stampReward">Kart dolduğunda verilecek ödül</label>
+          <input id="stampReward" required minlength="2" maxlength="80" list="stampSuggestions" placeholder="Örn. 1 adet klasik waffle">
+          <datalist id="stampSuggestions"><option value="1 adet klasik waffle"><option value="1 top dondurma"><option value="1 fincan kahve"></datalist>
+        </div>
+        <div class="stamp-options">
+          <div class="field"><label for="stampGoal">Damga hedefi (2–20)</label><input type="number" id="stampGoal" min="2" max="20" required></div>
+          <div class="field"><label for="stampMinimum">En az alışveriş (₺)</label><input id="stampMinimum" type="number" min="0" max="999999.99" step=".01" required></div>
+        </div>
+        <button class="btn full">Değişiklikleri kaydet</button>
+        <p class="stamp-feedback" id="stampSettingsFeedback" role="status"></p>
+        <p class="muted">Alt sınır istemiyorsan 0 gir. Koşulları sağlayan internet siparişlerinin damgası teslimat tamamlandığında otomatik eklenir.</p>
+        <p class="muted">Yeni koşullar müşterinin bir sonraki kartında geçerli olur. Kartı durdurursan biriken damgalar korunur ve kazanılan ödüller kullanılabilir.</p>
+      </form>
+    </div>`;
+  const settings=$('stampSettings'), feedback=$('stampSettingsFeedback');
+  const enabled=$('stampEnabled'), reward=$('stampReward'), goal=$('stampGoal'), minimum=$('stampMinimum');
+  function preview(){
+    const count=Math.min(20,Math.max(2,Math.trunc(goal.valueAsNumber)||2));
+    $('stampState').textContent=enabled.checked?'Damga kazanımı açık':'Damga kazanımı kapalı';
+    $('rewardPreview').textContent=reward.value.trim()||'Ödülünü seç';
+    panel.querySelector('.stamp-spots').innerHTML=Array.from({length:count},(_,i)=>'<span>'+(i+1===count?'★':i+1)+'</span>').join('');
+    $('stampTerms').textContent=count+' damgada ödül · '+(minimum.valueAsNumber>0?'En az '+money(minimum.valueAsNumber):'Alt sınır yok');
+  }
+  function fill(){
+    enabled.checked=program.enabled;
+    reward.value=program.reward||'';
+    goal.value=program.goal;
+    minimum.value=program.minimum;
+    preview();
+  }
+  fill();
+  settings.oninput=()=>{feedback.textContent='Kaydedilmemiş değişiklikler var.';preview()};
+  settings.onsubmit=async event=>{
+    event.preventDefault();
+    if(!current()||settings.dataset.busy)return;
+    if(reward.value.trim().length<2){feedback.textContent='Ödülü en az iki karakterle açıkla.';reward.focus();return}
+    const values={p_enabled:enabled.checked,p_goal:goal.valueAsNumber,p_minimum:minimum.valueAsNumber,p_reward:reward.value.trim()};
+    settings.dataset.busy='yes';
+    for(const control of settings.elements)control.disabled=true;
+    feedback.textContent='Kaydediliyor…';
+    try{
+      program=await stampRequest(shop,'save_stamp_program',values);
+      if(current()){
+        fill();
+        feedback.textContent='Kart ayarları kaydedildi.';
+      }
+    }catch(error){feedback.textContent=stampError(error,'Ayarlar doğrulanamadı. Yenileyip tekrar kontrol et.')}
+    finally{
+      delete settings.dataset.busy;
+      for(const control of settings.elements)control.disabled=false;
+    }
+  };
+  const cashier=$('stampCashier');
+  function enterCode(){
+    cashier.innerHTML=`<form><div class="field"><label for="stampCode">8 haneli müşteri kodu</label>
+      <input class="stamp-code" id="stampCode" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="00000000" autocomplete="off"></div>
+      <button class="btn full">Kodu kontrol et</button><p class="stamp-feedback" role="status"></p></form>`;
+    const form=cashier.querySelector('form'),code=$('stampCode'),button=form.querySelector('button');
+    code.onpaste=event=>{
+      const digits=event.clipboardData?.getData('text').replace(/\s/g,'');
+      if(/^\d{8}$/.test(digits)){event.preventDefault();code.value=digits}
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!current()||!form.isConnected||button.disabled||!/^\d{8}$/.test(code.value))return;
+      code.disabled=button.disabled=true;
+      button.textContent='Kontrol ediliyor…';
+      try{
+        const info=await stampRequest(shop,'inspect_stamp_code',{p_code:code.value});
+        if(!['stamp','redeem'].includes(info.action))throw new Error('Unknown action');
+        if(current()&&form.isConnected)confirmCode(info,code.value);
+      }catch(error){
+        code.disabled=button.disabled=false;
+        button.textContent='Kodu kontrol et';
+        form.querySelector('p').textContent=stampError(error,'Kod doğrulanamadı. Tekrar dene.');
+        code.select();
+      }
+    };
+  }
+  function confirmCode(info,code){
+    const redeem=info.action==='redeem';
+    cashier.innerHTML=`<form><div class="stamp-confirm"><b>${redeem?'Ödül teslimi':'Damga ekleme'} · •••• ${code.slice(-4)}</b>
+      <p>${esc(info.reward)}</p>${redeem?'Ödülü müşteriye verdikten sonra onayla.':esc(info.progress)+' / '+esc(info.goal)+' damga · En az '+money(info.minimum)}</div>
+      ${redeem?'':`<div class="field"><label for="stampAmount">Ödenen tutar (₺)</label>
+      <input id="stampAmount" type="number" max="999999.99" min="${Math.max(0.01,Number(info.minimum))}" step=".01" required placeholder="0,00"></div>`}
+      <p class="stamp-feedback" role="status"></p><div class="stamp-options" style="margin-top:14px">
+        <button type="button" class="btn ghost">Vazgeç</button><button type="submit" class="btn">${redeem?'Ödülü teslim ettim':'Damga ekle'}</button>
+      </div></form>`;
+    const form=cashier.querySelector('form'),submit=form.querySelector('[type=submit]'),cancel=form.querySelector('[type=button]');
+    cancel.onclick=()=>{enterCode();$('stampCode').focus()};
+    if(!redeem)$('stampAmount').focus();
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!current()||!form.isConnected||submit.disabled)return;
+      const amount=redeem?0:$('stampAmount').valueAsNumber;
+      for(const control of form.elements)control.disabled=true;
+      submit.textContent='Kaydediliyor…';
+      try{
+        const result=await stampRequest(shop,'use_stamp_code',{p_code:code,p_amount:amount});
+        if(!current())return;
+        const message=redeem?'Ödül teslim edildi':result.earned?'Kart doldu, ödül kazanıldı!':'Damga eklendi';
+        cashier.innerHTML=`<div class="stamp-result" role="status"><b>✓ ${message}</b><div>${redeem||result.earned?esc(result.reward):esc(result.progress)+' / '+esc(result.goal)+' damga'}</div></div>
+          <button class="btn full">Yeni işlem</button>`;
+        cashier.querySelector('button').onclick=()=>{enterCode();$('stampCode').focus()};
+      }catch(error){
+        if(!current())return;
+        enterCode();
+        cashier.querySelector('p').textContent=stampError(error,'Sonuç alınamadı. Yeni işlem yapmadan önce müşterinin kartını kontrol et.');
+      }
+    };
+  }
+  enterCode();
+}
+const pages={stamps:'Sadakat Kartı',overview:'Genel Bakış',orders:'Sipariş Yönetimi',products:'Ürün & Menü Yönetimi',coupons:'Kupon Yönetimi',customers:'Müşteri Yönetimi',zones:'Teslimat Bölgeleri',reviews:'Müşteri Değerlendirmeleri',reports:'Satış Raporları',settings:'İşletme Ayarları'};
 function go(p){page=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('topTitle').textContent=pages[p];render()}
 function stat(title,value,note,icon){return '<div class="card"><div class="stat-top">'+title+'<span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></div>'}
 function chart(rows){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}const vals=days.map(d=>orders.filter(o=>new Date(o.created_at).toDateString()===d.toDateString()&&!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0));const max=Math.max(...vals,1),w=700,h=190;let bars=vals.map((v,i)=>{let x=28+i*94,y=145-v/max*112;return '<rect x="'+x+'" y="'+y+'" width="42" height="'+(145-y)+'" rx="7" fill="#b85a91" opacity="'+(i===6?1:.55)+'"/><text x="'+(x+21)+'" y="169" text-anchor="middle" font-size="11" fill="#827783">'+['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][days[i].getDay()]+'</text><text x="'+(x+21)+'" y="'+(y-8)+'" text-anchor="middle" font-size="10" fill="#5d4c5c">'+(v?Math.round(v):'')+'</text>'}).join('');return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="10" y1="145" x2="690" y2="145" stroke="#eee6ed"/>'+bars+'</svg>'}
-function render(){if(!business)return;const v=$('view');if(page==='overview'){const today=orders.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString());const sales=today.filter(o=>!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0);const pending=orders.filter(o=>o.status==='pending').length;const avg=reviews.length?reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length:0;v.innerHTML='<div class="page-head"><div><h1>Merhaba, '+esc(business.name)+'</h1><p>Bugün mağazanda neler olduğunu buradan takip et.</p></div><span class="pill green">● İşletmen aktif</span></div><div class="grid stats">'+stat('Bugünkü satış',money(sales),today.length+' sipariş','₺')+stat('Bekleyen sipariş',pending,'İşlem bekleyen siparişler','◷')+stat('Toplam sipariş',orders.length,'Son 200 sipariş','▤')+stat('Mağaza puanı',avg.toFixed(1)+' / 5',reviews.length+' müşteri değerlendirmesi','★')+'</div><div class="grid cols"><section class="card"><div class="card-head"><h3>Son 7 gün satış grafiği</h3><span>₺ · Günlük</span></div>'+chart()+'</section><section class="card"><div class="card-head"><h3>Hızlı durum</h3><span>Canlı sipariş akışı</span></div>'+[['Onay bekliyor','pending'],['Onaylandı','accepted'],['Hazırlanıyor','preparing'],['Yola çıktı','out_for_delivery'],['Tamamlandı','completed']].map(([t,s])=>'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f2edf1"><span>'+t+'</span><b>'+orders.filter(o=>o.status===s).length+'</b></div>').join('')+'</section></div><section class="card" style="margin-top:16px"><div class="card-head"><h3>Son siparişler</h3><button class="btn secondary" onclick="go(\'orders\')">Tümünü gör →</button></div>'+orderTable(orders.slice(0,6))+'</section>'}
+function render(){if(!business)return;const v=$('view');if(page==='stamps')return renderStamps(v);if(page==='overview'){const today=orders.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString());const sales=today.filter(o=>!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0);const pending=orders.filter(o=>o.status==='pending').length;const avg=reviews.length?reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length:0;v.innerHTML='<div class="page-head"><div><h1>Merhaba, '+esc(business.name)+'</h1><p>Bugün mağazanda neler olduğunu buradan takip et.</p></div><span class="pill green">● İşletmen aktif</span></div><div class="grid stats">'+stat('Bugünkü satış',money(sales),today.length+' sipariş','₺')+stat('Bekleyen sipariş',pending,'İşlem bekleyen siparişler','◷')+stat('Toplam sipariş',orders.length,'Son 200 sipariş','▤')+stat('Mağaza puanı',avg.toFixed(1)+' / 5',reviews.length+' müşteri değerlendirmesi','★')+'</div><div class="grid cols"><section class="card"><div class="card-head"><h3>Son 7 gün satış grafiği</h3><span>₺ · Günlük</span></div>'+chart()+'</section><section class="card"><div class="card-head"><h3>Hızlı durum</h3><span>Canlı sipariş akışı</span></div>'+[['Onay bekliyor','pending'],['Onaylandı','accepted'],['Hazırlanıyor','preparing'],['Yola çıktı','out_for_delivery'],['Tamamlandı','completed']].map(([t,s])=>'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f2edf1"><span>'+t+'</span><b>'+orders.filter(o=>o.status===s).length+'</b></div>').join('')+'</section></div><section class="card" style="margin-top:16px"><div class="card-head"><h3>Son siparişler</h3><button class="btn secondary" onclick="go(\'orders\')">Tümünü gör →</button></div>'+orderTable(orders.slice(0,6))+'</section>'}
 else if(page==='orders'){v.innerHTML='<div class="page-head"><div><h1>Sipariş Yönetimi</h1><p>Siparişleri anlık takip et, durumlarını tek tıkla güncelle.</p></div></div><div class="toolbar"><input id="orderSearch" placeholder="Sipariş no veya müşteri ara…"><select id="orderFilter"><option value="">Tüm durumlar</option>'+Object.keys({pending:1,accepted:1,preparing:1,out_for_delivery:1,completed:1,cancelled:1,rejected:1}).map(s=>'<option value="'+s+'">'+label(s)+'</option>').join('')+'</select></div><div id="ordersList" class="order-list">'+ordersView(orders)+'</div>'; $('orderSearch').oninput=filterOrders;$('orderFilter').onchange=filterOrders}
 else if(page==='products'){v.innerHTML='<div class="page-head"><div><h1>Ürün & Menü Yönetimi</h1><p>Ürünlerini, fiyatlarını ve stok durumunu güncel tut.</p></div><button class="btn" onclick="productModal()">＋ Yeni ürün ekle</button></div><div class="toolbar"><input id="productSearch" placeholder="Ürün ara…"><select id="productFilter"><option value="">Tüm ürünler</option><option value="true">Satışta</option><option value="false">Gizli / stokta yok</option></select><span class="spacer"></span><button class="btn ghost" onclick="categoryModal()">Kategori yönetimi</button></div><div id="productGrid" class="grid product-grid">'+productCards(products)+'</div>'; $('productSearch').oninput=filterProducts;$('productFilter').onchange=filterProducts}
 else if(page==='coupons'){v.innerHTML='<div class="page-head"><div><h1>Kupon Yönetimi</h1><p>Müşterilerine özel indirim kodları oluştur.</p></div><button class="btn" onclick="couponModal()">＋ Kupon oluştur</button></div><section class="card"><div class="table-wrap"><table><thead><tr><th>Kod</th><th>İndirim</th><th>Minimum sepet</th><th>Kullanım</th><th>Durum</th><th></th></tr></thead><tbody>'+coupons.map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+ (c.discount_type==='percentage'?c.discount_value+'%':money(c.discount_value))+'</td><td>'+money(c.minimum_order)+'</td><td>'+(c.usage_count||0)+' / '+(c.usage_limit||'∞')+'</td><td>'+(c.is_active?'<span class="pill green">Aktif</span>':'<span class="pill">Pasif</span>')+'</td><td><button class="btn secondary" onclick="couponModal(\''+c.id+'\')">Düzenle</button> <button class="btn ghost" onclick="toggleCoupon(\''+c.id+'\')">'+(c.is_active?'Kapat':'Aç')+'</button></td></tr>').join('')+'</tbody></table></div>'+(coupons.length?'':'<div class="empty">Henüz kupon oluşturmadın.</div>')+'</section>'}
@@ -144,7 +329,7 @@ async function toggleZone(id){const z=zones.find(x=>x.id===id),r=await db.from('
 async function saveSettings(e){e.preventDefault();const f=new FormData(e.target);const payload={name:f.get('name').trim(),phone:f.get('phone').trim()||null,minimum_order:Number(f.get('minimum_order')),estimated_prep_minutes:Number(f.get('estimated_prep_minutes')),logo_url:f.get('logo_url').trim()||null,cover_url:f.get('cover_url').trim()||null,description:f.get('description').trim()||null,address:f.get('address').trim()||null,delivery_enabled:f.get('delivery_enabled')==='on',pickup_enabled:false};try{const r=await db.from('businesses').update(payload).eq('id',business.id).eq('owner_id',user.id);if(r.error)throw r.error;await loadAll();render();toast('İşletme bilgileri güncellendi.')}catch(e){err(e)}}
 function exportCsv(){const rows=[['Sipariş No','Tarih','Müşteri','Durum','Tutar'],...orders.map(o=>[o.order_number,o.created_at,o.customer_name_snapshot,o.status,o.total])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='wafflecim-siparis-raporu.csv';a.click();URL.revokeObjectURL(a.href)}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;b.textContent='Giriş yapılıyor…';try{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)throw r.error;await boot()}catch(e){err(e)}finally{b.disabled=false;b.textContent='Giriş yap'}};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};$('businessSelect').onchange=e=>selectBusiness(e.target.value).catch(err);$('refreshBtn').onclick=()=>loadAll().then(render).catch(err);$('nav').onclick=e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};$('businessSelect').onchange=e=>selectBusiness(e.target.value).catch(err);$('refreshBtn').onclick=()=>page==='stamps'?render():loadAll().then(render).catch(err);$('nav').onclick=e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)};
 db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){user=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});
 boot().catch(err);
 </script></body></html>
