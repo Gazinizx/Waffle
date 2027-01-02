@@ -60,12 +60,35 @@ body:has(.modal-back){overflow:hidden}
 .stamp-result{padding:18px;border-radius:16px;background:#eef9f2;color:#165c3f;margin:12px 0 18px;overflow-wrap:anywhere}
 .stamp-confirm{padding:14px;border-radius:14px;background:#fff3ed;color:#773549;overflow-wrap:anywhere}
 @media(max-width:1000px){.stamp-layout{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px){.sidebar .nav{overflow-y:auto;min-height:0}}
+@media(max-width:760px){.sidebar .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.sidebar .nav button{flex:0 0 auto;min-width:72px;white-space:nowrap}.room-summary button{width:100%}}
+.room-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:22px 0}
+.room-tile{text-align:left;cursor:pointer;color:#543248;overflow-wrap:anywhere;min-height:160px;border-top:4px solid var(--berry);font:inherit}
+.room-tile[data-stage=free]{border-color:#addccc;background:#f7fffb}
+.room-tile:hover{box-shadow:0 10px 32px #600f2e16;transform:translateY(-2px)}
+.room-tile h3,.room-summary h3{margin:10px 0;font-size:21px}
+.room-summary,.room-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.room-summary button{background:white;color:var(--berry)}.room-summary button:hover{color:white}.room-editor [hidden]{display:none}
+.room-editor{width:min(94vw,480px);border:none;border-radius:24px;padding:24px;color:#321928;box-shadow:0 30px 90px #24101e3a;overflow-wrap:anywhere}
+.room-editor::backdrop{background:#20101e91;backdrop-filter:blur(4px)}
+.room-editor label{display:grid;gap:7px;flex:1;min-width:110px;font-weight:650;margin-bottom:14px}
+.room-editor input,.room-editor select{min-width:0;width:100%;padding:12px;border-radius:12px;border:1px solid #ead7de;background:white}
+.room-row b{flex:1;overflow-wrap:anywhere}.room-editor .room-row{margin:10px 0}
+@media(max-width:760px){.nav button[data-page=profile]{order:-1}}
+.pref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:14px;max-width:1060px}
+.pref-item{display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-height:108px;border-radius:20px;padding:18px}
+.pref-item:hover,.pref-item:focus-visible{background:#fff1f4;border-color:#dd8ca4}
+.pref-item span{display:grid;place-items:center;width:44px;height:44px;background:#ffe4ec;color:var(--berry);border-radius:14px;font-size:22px;flex:none}
+.pref-item small{display:block;margin-top:5px;color:var(--muted);line-height:1.45}
+.pref-item b{margin-left:auto;color:var(--berry);font-size:23px}
+.pref-page{max-width:580px;overflow-wrap:anywhere;padding:clamp(16px,4vw,30px);border-radius:22px;margin-top:18px}
+.pref-page .field{margin:18px 0}.pref-page h2{margin-top:0}.pref-page .btn{min-height:46px}.pref-page .muted{margin:20px 0}
 </style>
 </head>
 <body>
 <div id="login" class="login-wrap"><div class="login-card"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div>Tatlı Krizim <small class="muted" style="display:block;font-size:10px;font-weight:600">İŞLETME YÖNETİMİ</small></div></div><h1>İşletmene hoş geldin</h1><p class="muted">Siparişlerini ve mağazanı tek ekrandan yönet.</p><form id="loginForm"><div class="field"><label for="email">E-posta adresi</label><input id="email" type="email" required autocomplete="username" placeholder="ornek@eposta.com"></div><div class="field"><label for="password">Şifre</label><input id="password" type="password" required autocomplete="current-password" placeholder="Şifren"></div><button class="btn full" id="loginBtn">Giriş yap</button></form><p class="muted" style="font-size:11px;margin-top:18px">Yalnızca onaylı işletme sahipleri erişebilir. Hesabın yoksa mobil uygulamadan işletme başvurusu yap.</p></div></div>
 <div id="app" class="app hidden"><aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div>Tatlı Krizim<small style="display:block;color:#b7aab9;font-size:10px;font-weight:600">İŞLETME YÖNETİMİ</small></div></div><div class="side-label">İŞLETME</div><nav class="nav" id="nav">
-<button class="active" data-page="overview"><span class="ico">▦</span>Genel Bakış</button><button data-page="orders"><span class="ico">▤</span>Siparişler</button><button data-page="products"><span class="ico">◈</span>Ürünler & Menü</button><button data-page="stamps"><span class="ico" aria-hidden="true">✦</span>Sadakat Kartı</button><button data-page="coupons"><span class="ico">％</span>Kuponlar</button><button data-page="customers"><span class="ico">♙</span>Müşteriler</button><button data-page="zones"><span class="ico">⌖</span>Teslimat Bölgeleri</button><button data-page="reviews"><span class="ico">☆</span>Değerlendirmeler</button><button data-page="reports"><span class="ico">▥</span>Satış Raporları</button><button data-page="settings"><span class="ico">⚙</span>İşletme Ayarları</button></nav><div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">T</div><div><strong id="userEmail">İşletme hesabı</strong><small>İşletme sahibi</small></div></div><button class="btn ghost full" style="margin-top:13px;background:#302631;color:#eee;border-color:#4b3c4c" id="logoutBtn">↪ Çıkış yap</button></div></aside>
+<button class="active" data-page="overview"><span class="ico">▦</span>Genel Bakış</button><button data-page="orders"><span class="ico">▤</span>Siparişler</button><button data-page="tables"><span class="ico">▥</span>Masa Takibi</button><button data-page="products"><span class="ico">◈</span>Ürünler & Menü</button><button data-page="stamps"><span class="ico" aria-hidden="true">✦</span>Sadakat Kartı</button><button data-page="coupons"><span class="ico">％</span>Kuponlar</button><button data-page="customers"><span class="ico">♙</span>Müşteriler</button><button data-page="zones"><span class="ico">⌖</span>Teslimat Bölgeleri</button><button data-page="reviews"><span class="ico">☆</span>Değerlendirmeler</button><button data-page="reports"><span class="ico">▥</span>Satış Raporları</button><button data-page="settings"><span class="ico">⚙</span>İşletme Ayarları</button><button data-page="profile"><span class="ico">◉</span>Profilim</button></nav><div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">T</div><div><strong id="userEmail">İşletme hesabı</strong><small>İşletme sahibi</small></div></div></div></aside>
 <main class="main"><header class="topbar"><div><div class="crumb">TATLI KRİZİM / İŞLETME</div><h2 id="topTitle">Genel Bakış</h2></div><div class="top-actions"><select id="businessSelect" class="business-select"></select><button class="btn secondary" id="alertsBtn">🔔 Bildirimleri aç</button><button class="btn secondary" id="refreshBtn" title="Yenile">↻ Yenile</button></div></header><div class="content" id="view"><div class="loading">Panel hazırlanıyor…</div></div></main></div>
 <div id="modalRoot"></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
@@ -88,7 +111,7 @@ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userEm
 const {data,error}=await db.from('businesses').select('id,name,status').eq('owner_id',user.id).order('created_at');if(error)throw error;
 businesses=(data||[]).filter(b=>b.status==='active');if(!businesses.length){$('view').innerHTML='<div class="empty"><b>Aktif işletme bulunamadı</b>İşletme başvurunun onaylandığından emin ol. Askıdaki veya bekleyen işletmeler panele erişemez.</div>';return}
 $('businessSelect').innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');await selectBusiness(businesses[0].id)}
-async function selectBusiness(id){if(page==='stamps')$('view').replaceChildren();business=businesses.find(b=>b.id===id);if(channel){await db.removeChannel(channel);channel=null}await loadAll();if(business?.id!==id)return;subscribe();render()}
+async function selectBusiness(id){if(page==='stamps'||page==='tables'||page==='settings')$('view').replaceChildren();business=businesses.find(b=>b.id===id);if(channel){await db.removeChannel(channel);channel=null}await loadAll();if(business?.id!==id)return;subscribe();render()}
 async function fetchBusinessOrders(id){const all=[];let from=0;const pageSize=500;while(true){const {data,error}=await db.from('orders').select('id,order_number,status,fulfillment_type,total,subtotal,delivery_fee,coupon_discount,payment_method,created_at,customer_name_snapshot,customer_phone_snapshot,delivery_address_snapshot,customer_note,order_items(*)').eq('business_id',id).order('created_at',{ascending:false}).range(from,from+pageSize-1);if(error)throw error;all.push(...(data||[]));if(!data||data.length<pageSize)break;from+=pageSize}return all}
 async function loadAll(){const id=business.id;const results=await Promise.all([
 fetchBusinessOrders(id),
@@ -99,7 +122,7 @@ db.from('business_reviews').select('id,rating,comment,created_at,orders(order_nu
 db.from('business_categories').select('id,name,is_active,sort_order').eq('business_id',id).order('sort_order'),
 db.from('businesses').select('id,name,description,logo_url,cover_url,phone,address,delivery_enabled,delivery_latitude,delivery_longitude,minimum_order,estimated_prep_minutes,city,district').eq('id',id).single()
 ]);if(business?.id!==id)return;for(const r of results.slice(1))if(r.error)throw r.error;orders=results[0];[products,zones,coupons,reviews,categories]=results.slice(1,6).map(r=>r.data||[]);business={...business,...results[6].data}}
-function subscribe(){channel=db.channel('web-business-'+business.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async(payload)=>{alertNewOrder(payload.new);await loadAll();if(page!=='stamps')render()}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async()=>{await loadAll();if(page!=='stamps')render()}).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Sipariş canlı bağlantısı kurulamadı',status,error)})}
+function subscribe(){channel=db.channel('web-business-'+business.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async(payload)=>{alertNewOrder(payload.new);await loadAll();if(!['stamps','tables','settings','profile'].includes(page))render()}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'business_id=eq.'+business.id},async()=>{await loadAll();if(!['stamps','tables','settings','profile'].includes(page))render()}).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Sipariş canlı bağlantısı kurulamadı',status,error)})}
 // A view owns one business. Ignore late responses after navigation or a shop switch.
 async function stampRequest(shop, name, fields={}){
   const {data,error}=await db.rpc(name,{...fields,p_business_id:shop});
@@ -134,6 +157,11 @@ async function renderStamps(view){
           <span class="stamp-eyebrow">KART ÖNİZLEMESİ</span><h3 id="rewardPreview"></h3>
           <div class="stamp-spots" aria-hidden="true"></div><small id="stampTerms"></small>
         </div>
+        <section class="card">
+          <h3>Müşteri kartı</h3>
+          <p class="muted">Uygulama gerekmez. Müşteri kart sayfasında işletmeni seçer. Damga ve ödül için kasada gösterilen tek kullanımlık kodu onayla.</p>
+          <a class="btn secondary" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://gazinizx.github.io/Waffle/kart/">Kart sayfasını aç ↗</a>
+        </section>
         <section class="card">
           <h3>Kasada işlem yap</h3>
           <p class="muted">Müşterinin bu işletmeye ait kartından aldığı, 5 dakika geçerli tek kullanımlık kodu gir.</p>
@@ -257,19 +285,112 @@ async function renderStamps(view){
   }
   enterCode();
 }
-const pages={stamps:'Sadakat Kartı',overview:'Genel Bakış',orders:'Sipariş Yönetimi',products:'Ürün & Menü Yönetimi',coupons:'Kupon Yönetimi',customers:'Müşteri Yönetimi',zones:'Teslimat Bölgeleri',reviews:'Müşteri Değerlendirmeleri',reports:'Satış Raporları',settings:'İşletme Ayarları'};
+const roomStages={free:'Boş',open:'Açık',preparing:'Hazırlanıyor',served:'Servis edildi',bill:'Hesap istendi'};
+function renderTables(view){
+ const shop=business.id, root=document.createElement('section');
+ view.replaceChildren(root);
+ const current=()=>root.isConnected&&page==='tables'&&business?.id===shop;
+ let sequence=0;
+ async function request(action,data={}){
+   const result=await db.rpc('table_service',{p_shop:shop,p_action:action,p_data:data});
+   if(result.error)throw result.error;
+   return result.data;
+ }
+ async function reload(){
+   if(!current()||root.querySelector('dialog'))return;
+   const id=++sequence;
+   try{
+     const data=await request('list');
+     if(current()&&sequence===id&&!root.querySelector('dialog'))draw(data);
+   }catch(e){if(current()&&sequence===id){root.querySelector('p')?.remove();const warning=document.createElement('p');warning.textContent='Masalar güncellenemedi. Yenile ile tekrar dene.';root.prepend(warning)}}
+ }
+ function draw({tables,recent,packages,pending}){
+   const open=tables.filter(t=>t.stage!=='free');
+   root.innerHTML=`<div class="page-head"><div><h1>Masa takibi</h1><p>${esc(business.name)} · ${open.length} dolu · ${tables.length-open.length} boş · ${open.reduce((n,t)=>n+t.guests,0)} kişi</p></div>
+   <button class="btn primary" id="newTable">+ Masa ekle</button></div>
+   <div class="stamp-ticket room-summary"><div><span class="stamp-eyebrow">AÇIK HESAPLAR</span><h3>${money(open.reduce((n,t)=>n+Number(t.total),0))}</h3></div>
+   <button class="btn" id="roomPackages">Paket siparişleri · ${packages} aktif · ${pending} bekliyor</button></div>
+   <div class="room-grid">${tables.map(t=>`<button class="card room-tile" data-stage="${t.stage}"><span class="pill ${t.stage==='free'?'green':t.stage==='bill'?'orange':'blue'}">${roomStages[t.stage]}</span>
+   <h3>${esc(t.name)}</h3>${t.stage==='free'?'Masa aç →':`${t.guests} kişi · ${date(t.opened_at)}<h3>${money(t.total)}</h3>`}</button>`).join('')||'<p>İlk masanı ekleyerek başla.</p>'}</div>
+   ${recent.length?`<section class="card"><h3>Son kapanan hesaplar</h3>${recent.map(r=>`<p class="room-row"><b>${esc(r.name)}</b> ${date(r.closed_at)} <strong>${money(r.total)}</strong></p>`).join('')}</section>`:''}`;
+   root.querySelector('#newTable').onclick=()=>edit();
+   root.querySelector('#roomPackages').onclick=()=>go('orders');
+   root.querySelectorAll('.room-tile').forEach((b,i)=>b.onclick=()=>edit(tables[i]));
+ }
+ function edit(t){
+   const dialog=document.createElement('dialog'),free=t?.stage==='free',items=(t?.items||[]).map(i=>({...i}));
+   dialog.className='room-editor';
+   dialog.innerHTML=`<form><h2>${esc(t?.name||'Masa ekle')}</h2>
+   ${!t?'<label>Masa adı<input name="desk" required maxlength="36" placeholder="Bahçe 1"></label>':`
+   <div class="room-row"><label>Kişi<input name="guests" type="number" required min="1" max="99" value="${t.guests||1}"></label>
+   <label>Durum<select name="stage">${Object.keys(roomStages).slice(1).map(k=>`<option value="${k}" ${k===t.stage?'selected':''}>${roomStages[k]}</option>`).join('')}</select></label></div>
+   <label>Menüden ürün ekle<select name="dish"><option value="">Ürün seç</option>${products.filter(p=>p.is_available).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('')}</select></label>
+   <div id="roomLines"></div><label>Servis notu<input name="memo" maxlength="240" value="${esc(t.note)}"></label>
+   <h3 id="roomSum"></h3><button type="button" id="finishTable" class="btn ghost">${free?'Masayı kaldır':'Hesabı kapat'}</button>`}
+   <p role="alert" class="stamp-feedback"></p><div class="room-row"><button type="button" class="btn ghost" id="deskCancel">Vazgeç</button><button class="btn primary" type="submit">${free?'Masayı aç':'Kaydet'}</button></div></form>`;
+   root.append(dialog);
+   const form=dialog.querySelector('form'),f=form.elements;
+   let action=t?'save':'create',busy=false;
+   const dirty=()=>{if(t)f.finishTable.hidden=true};
+   form.oninput=dirty;
+   function lines(){
+     f.dish.value='';
+     dialog.querySelector('#roomLines').innerHTML=items.map(i=>`<div class="room-row"><b>${esc(i.name)} · ${money(i.qty*i.price)}</b><button type="button" class="btn ghost" aria-label="Azalt">−</button>${i.qty}<button type="button" class="btn ghost" aria-label="Artır">+</button></div>`).join('');
+     dialog.querySelectorAll('#roomLines button').forEach((b,j)=>b.onclick=()=>{
+       const idx=Math.floor(j/2),i=items[idx];
+       i.qty=Math.min(99,i.qty+(j%2?1:-1));if(!i.qty)items.splice(idx,1);dirty();lines();
+     });
+     dialog.querySelector('#roomSum').textContent='Toplam '+money(items.reduce((n,i)=>n+i.qty*i.price,0));
+   }
+   if(t){
+     lines();
+     f.dish.onchange=()=>{
+       const p=products.find(p=>p.id===f.dish.value);if(!p)return;
+       const i=items.find(i=>i.id===p.id);
+       if(i)i.qty=Math.min(99,i.qty+1);else items.push({...p,qty:1});
+       dirty();lines();
+     };
+     f.finishTable.onclick=()=>{
+       action=free?'remove':'close';
+       f.finishTable.hidden=true;
+       form.querySelectorAll('input,select,#roomLines button').forEach(b=>b.disabled=true);
+       form.querySelector('[role=alert]').textContent=free?'Boş masa kaldırılsın mı?':'Hesap kapatılıp masa boşaltılsın mı? Ödeme alınmaz.';
+       form.querySelector('[type=submit]').textContent='Onayla';
+     };
+   }
+   dialog.oncancel=e=>{if(busy)e.preventDefault()};
+   dialog.onclose=()=>{dialog.remove();reload()};
+   f.deskCancel.onclick=()=>dialog.close();
+   form.onsubmit=async e=>{
+     e.preventDefault();if(busy||!current())return;
+     const body=t?{id:t.id,version:t.version,guests:Number(f.guests.value),stage:f.stage.value,note:f.memo.value,items:items.map(({id,qty})=>({id,qty}))}:{name:f.desk.value.trim()};
+     busy=true;sequence++;form.inert=true;
+     try{
+       const result=await request(action,body);
+       if(current()){dialog.onclose=null;dialog.close();draw(result)}
+     }catch(error){
+       form.querySelector('[role=alert]').textContent=error.code==='23505'?'Bu masa zaten var.':error.code==='P0001'?error.message:'İşlem tamamlanamadı. Listeyi yenile.';
+     }finally{busy=false;form.inert=false}
+   };
+   dialog.showModal();
+ }
+ root.innerHTML='<p>Masalar yükleniyor…</p>';
+ reload();
+ const timer=setInterval(()=>{if(!current())clearInterval(timer);else if(!document.hidden)reload()},20000);
+}
+const pages={profile:'Profilim',tables:'Masa Takibi',stamps:'Sadakat Kartı',overview:'Genel Bakış',orders:'Sipariş Yönetimi',products:'Ürün & Menü Yönetimi',coupons:'Kupon Yönetimi',customers:'Müşteri Yönetimi',zones:'Teslimat Bölgeleri',reviews:'Müşteri Değerlendirmeleri',reports:'Satış Raporları',settings:'İşletme Ayarları'};
 function go(p){page=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('topTitle').textContent=pages[p];render()}
 function stat(title,value,note,icon){return '<div class="card"><div class="stat-top">'+title+'<span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></div>'}
 function chart(rows){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}const vals=days.map(d=>orders.filter(o=>new Date(o.created_at).toDateString()===d.toDateString()&&!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0));const max=Math.max(...vals,1),w=700,h=190;let bars=vals.map((v,i)=>{let x=28+i*94,y=145-v/max*112;return '<rect x="'+x+'" y="'+y+'" width="42" height="'+(145-y)+'" rx="7" fill="#b85a91" opacity="'+(i===6?1:.55)+'"/><text x="'+(x+21)+'" y="169" text-anchor="middle" font-size="11" fill="#827783">'+['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][days[i].getDay()]+'</text><text x="'+(x+21)+'" y="'+(y-8)+'" text-anchor="middle" font-size="10" fill="#5d4c5c">'+(v?Math.round(v):'')+'</text>'}).join('');return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="10" y1="145" x2="690" y2="145" stroke="#eee6ed"/>'+bars+'</svg>'}
-function render(){if(!business)return;const v=$('view');if(page==='stamps')return renderStamps(v);if(page==='overview'){const today=orders.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString());const sales=today.filter(o=>!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0);const pending=orders.filter(o=>o.status==='pending').length;const avg=reviews.length?reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length:0;v.innerHTML='<div class="page-head"><div><h1>Merhaba, '+esc(business.name)+'</h1><p>Bugün mağazanda neler olduğunu buradan takip et.</p></div><span class="pill green">● İşletmen aktif</span></div><div class="grid stats">'+stat('Bugünkü satış',money(sales),today.length+' sipariş','₺')+stat('Bekleyen sipariş',pending,'İşlem bekleyen siparişler','◷')+stat('Toplam sipariş',orders.length,'Tüm siparişler','▤')+stat('Mağaza puanı',avg.toFixed(1)+' / 5',reviews.length+' müşteri değerlendirmesi','★')+'</div><div class="grid cols"><section class="card"><div class="card-head"><h3>Son 7 gün satış grafiği</h3><span>₺ · Günlük</span></div>'+chart()+'</section><section class="card"><div class="card-head"><h3>Hızlı durum</h3><span>Canlı sipariş akışı</span></div>'+[['Onay bekliyor','pending'],['Onaylandı','accepted'],['Hazırlanıyor','preparing'],['Yola çıktı','out_for_delivery'],['Tamamlandı','completed']].map(([t,s])=>'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f2edf1"><span>'+t+'</span><b>'+orders.filter(o=>o.status===s).length+'</b></div>').join('')+'</section></div><section class="card" style="margin-top:16px"><div class="card-head"><h3>Son siparişler</h3><button class="btn secondary" onclick="go(\'orders\')">Tümünü gör →</button></div>'+orderTable(orders.slice(0,6))+'</section>'}
-else if(page==='orders'){v.innerHTML='<div class="page-head"><div><h1>Sipariş Yönetimi</h1><p>Siparişleri anlık takip et, durumlarını tek tıkla güncelle.</p></div></div><div class="toolbar"><input id="orderSearch" placeholder="Sipariş no veya müşteri ara…"><select id="orderFilter"><option value="">Tüm durumlar</option>'+Object.keys({pending:1,accepted:1,preparing:1,out_for_delivery:1,completed:1,cancelled:1,rejected:1}).map(s=>'<option value="'+s+'">'+label(s)+'</option>').join('')+'</select></div><div id="ordersList" class="order-list">'+ordersView(orders)+'</div>'; $('orderSearch').oninput=filterOrders;$('orderFilter').onchange=filterOrders}
+function render(){if(page==='profile')return showProfile($('view'));if(!business){$('view').innerHTML='<div class="empty">Aktif işletme bulunamadı.</div>';return}const v=$('view');if(page==='tables')return renderTables(v);if(page==='stamps')return renderStamps(v);if(page==='overview'){const today=orders.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString());const sales=today.filter(o=>!['cancelled','rejected'].includes(o.status)).reduce((a,o)=>a+Number(o.total||0),0);const pending=orders.filter(o=>o.status==='pending').length;const avg=reviews.length?reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length:0;v.innerHTML='<div class="page-head"><div><h1>Merhaba, '+esc(business.name)+'</h1><p>Bugün mağazanda neler olduğunu buradan takip et.</p></div><span class="pill green">● İşletmen aktif</span></div><div class="grid stats">'+stat('Bugünkü satış',money(sales),today.length+' sipariş','₺')+stat('Bekleyen sipariş',pending,'İşlem bekleyen siparişler','◷')+stat('Toplam sipariş',orders.length,'Tüm siparişler','▤')+stat('Mağaza puanı',avg.toFixed(1)+' / 5',reviews.length+' müşteri değerlendirmesi','★')+'</div><div class="grid cols"><section class="card"><div class="card-head"><h3>Son 7 gün satış grafiği</h3><span>₺ · Günlük</span></div>'+chart()+'</section><section class="card"><div class="card-head"><h3>Hızlı durum</h3><span>Canlı sipariş akışı</span></div>'+[['Onay bekliyor','pending'],['Onaylandı','accepted'],['Hazırlanıyor','preparing'],['Yola çıktı','out_for_delivery'],['Tamamlandı','completed']].map(([t,s])=>'<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f2edf1"><span>'+t+'</span><b>'+orders.filter(o=>o.status===s).length+'</b></div>').join('')+'</section></div><section class="card" style="margin-top:16px"><div class="card-head"><h3>Son siparişler</h3><button class="btn secondary" onclick="go(\'orders\')">Tümünü gör →</button></div>'+orderTable(orders.slice(0,6))+'</section>'}
+else if(page==='orders'){v.innerHTML='<div class="page-head"><div><h1>Sipariş Yönetimi</h1><p>Siparişleri anlık takip et, durumlarını tek tıkla güncelle.</p></div></div><div class="toolbar"><button class="btn ghost" onclick="go(&quot;tables&quot;)">Masa takibi</button><input id="orderSearch" placeholder="Sipariş no veya müşteri ara…"><select id="orderFilter"><option value="">Tüm durumlar</option>'+Object.keys({pending:1,accepted:1,preparing:1,out_for_delivery:1,completed:1,cancelled:1,rejected:1}).map(s=>'<option value="'+s+'">'+label(s)+'</option>').join('')+'</select></div><div id="ordersList" class="order-list">'+ordersView(orders)+'</div>'; $('orderSearch').oninput=filterOrders;$('orderFilter').onchange=filterOrders}
 else if(page==='products'){v.innerHTML='<div class="page-head"><div><h1>Ürün & Menü Yönetimi</h1><p>Ürünlerini, fiyatlarını ve stok durumunu güncel tut.</p></div><button class="btn" onclick="productModal()">＋ Yeni ürün ekle</button></div><div class="toolbar"><input id="productSearch" placeholder="Ürün ara…"><select id="productFilter"><option value="">Tüm ürünler</option><option value="true">Satışta</option><option value="false">Gizli / stokta yok</option></select><span class="spacer"></span><button class="btn ghost" onclick="categoryModal()">Kategori yönetimi</button></div><div id="productGrid" class="grid product-grid">'+productCards(products)+'</div>'; $('productSearch').oninput=filterProducts;$('productFilter').onchange=filterProducts}
 else if(page==='coupons'){v.innerHTML='<div class="page-head"><div><h1>Kupon Yönetimi</h1><p>Müşterilerine özel indirim kodları oluştur.</p></div><button class="btn" onclick="couponModal()">＋ Kupon oluştur</button></div><section class="card"><div class="table-wrap"><table><thead><tr><th>Kod</th><th>İndirim</th><th>Minimum sepet</th><th>Kullanım</th><th>Durum</th><th></th></tr></thead><tbody>'+coupons.map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+ (c.discount_type==='percentage'?c.discount_value+'%':money(c.discount_value))+'</td><td>'+money(c.minimum_order)+'</td><td>'+(c.usage_count||0)+' / '+(c.usage_limit||'∞')+'</td><td>'+(c.is_active?'<span class="pill green">Aktif</span>':'<span class="pill">Pasif</span>')+'</td><td><button class="btn secondary" onclick="couponModal(\''+c.id+'\')">Düzenle</button> <button class="btn ghost" onclick="toggleCoupon(\''+c.id+'\')">'+(c.is_active?'Kapat':'Aç')+'</button></td></tr>').join('')+'</tbody></table></div>'+(coupons.length?'':'<div class="empty">Henüz kupon oluşturmadın.</div>')+'</section>'}
 else if(page==='customers'){const map=new Map();orders.forEach(o=>{const key=o.customer_phone_snapshot||o.customer_name_snapshot||o.id;const row=map.get(key)||{name:o.customer_name_snapshot||'Müşteri',phone:o.customer_phone_snapshot||'—',count:0,total:0,last:o.created_at};row.count++;if(!['cancelled','rejected'].includes(o.status))row.total+=Number(o.total||0);if(new Date(o.created_at)>new Date(row.last))row.last=o.created_at;map.set(key,row)});const rows=[...map.values()].sort((a,b)=>b.count-a.count);v.innerHTML='<div class="page-head"><div><h1>Müşteriler</h1><p>Bu işletmeden sipariş veren müşterilerin ve sipariş geçmişlerinin özeti.</p></div></div><section class="card"><div class="table-wrap"><table><thead><tr><th>Müşteri</th><th>Telefon</th><th>Sipariş adedi</th><th>Toplam harcama</th><th>Son sipariş</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.phone)+'</td><td>'+c.count+'</td><td><b>'+money(c.total)+'</b></td><td>'+date(c.last)+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<div class="empty">Henüz müşteri sipariş vermedi.</div>')+'</section>'}
 else if(page==='zones'){v.innerHTML='<div class="page-head"><div><h1>Teslimat Bölgeleri</h1><p>Hangi mahallelere, hangi ücret ve tahmini sürede teslimat yaptığını yönet.</p></div><button class="btn" onclick="zoneModal()">＋ Bölge ekle</button></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">'+zones.map(z=>'<div class="card"><div class="card-head"><h3>'+esc(z.district)+' / '+esc(z.city)+'</h3>'+(z.is_active?'<span class="pill green">Aktif</span>':'<span class="pill red">Kapalı</span>')+'</div><p class="muted">'+esc((z.neighborhoods||[]).join(', '))+'</p><div style="display:flex;justify-content:space-between;margin:14px 0"><b>'+money(z.delivery_fee)+'</b><span class="muted">'+(z.estimated_delivery_minutes||'—')+' dk</span></div><small class="muted">Minimum sepet '+money(z.minimum_order)+' · '+(z.radius_km||'—')+' km</small><div style="margin-top:14px"><button class="btn secondary" onclick="zoneModal(\''+z.id+'\')">Düzenle</button> <button class="btn ghost" onclick="toggleZone(\''+z.id+'\')">'+(z.is_active?'Devre dışı bırak':'Etkinleştir')+'</button></div></div>').join('')+'</div>'+(zones.length?'':'<div class="empty">Henüz teslimat bölgesi eklenmedi.</div>')}
 else if(page==='reviews'){const avg=reviews.length?reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length:0;v.innerHTML='<div class="page-head"><div><h1>Müşteri Değerlendirmeleri</h1><p>Müşterilerinin mağazan hakkındaki görüşlerini takip et.</p></div></div><div class="card" style="display:flex;align-items:center;gap:18px;margin-bottom:16px"><div style="font-size:38px;font-weight:900">'+avg.toFixed(1)+'</div><div><div class="stars">★★★★★</div><b>'+reviews.length+' değerlendirme</b><div class="muted">Ortalama mağaza puanı</div></div></div><section class="card">'+reviews.map(r=>'<div class="review"><div style="display:flex;justify-content:space-between"><b>'+esc(r.orders?.customer_name_snapshot||'Müşteri')+'</b><span class="muted">'+date(r.created_at)+'</span></div><div class="stars">'+('★'.repeat(Number(r.rating)||0))+'<span style="color:#e8e0e7">'+('★'.repeat(5-(Number(r.rating)||0)))+'</span></div><p style="margin:5px 0">'+esc(r.comment||'Yorum yazılmamış.')+'</p></div>').join('')+(reviews.length?'':'<div class="empty">Henüz değerlendirme yok.</div>')+'</section>'}
 else if(page==='reports'){const complete=orders.filter(o=>o.status==='completed');const total=complete.reduce((a,o)=>a+Number(o.total||0),0);const avg=complete.length?total/complete.length:0;v.innerHTML='<div class="page-head"><div><h1>Satış Raporları</h1><p>Tüm siparişlerin üzerinden işletme performansı.</p></div><button class="btn ghost" onclick="exportCsv()">↓ CSV indir</button></div><div class="grid stats">'+stat('Tamamlanan satış',money(total),complete.length+' tamamlanan sipariş','₺')+stat('Ortalama sepet',money(avg),'Tamamlanan siparişler','◫')+stat('İptal edilen',orders.filter(o=>o.status==='cancelled'||o.status==='rejected').length,'İptal / reddedilen','×')+stat('Aktif ürün',products.filter(p=>p.is_available).length,'Satışa açık ürün','◈')+'</div><section class="card"><div class="card-head"><h3>Sipariş dökümü</h3><span>'+orders.length+' kayıt</span></div>'+orderTable(orders)+'</section>'}
-else if(page==='settings'){v.innerHTML='<div class="page-head"><div><h1>İşletme Ayarları</h1><p>Mağaza profilini ve sipariş hazırlık bilgilerini düzenle.</p></div></div><section class="card"><form id="settingsForm"><div class="modal-grid"><div class="field"><label>İşletme adı</label><input name="name" required value="'+esc(business.name)+'"></div><div class="field"><label>Telefon</label><input name="phone" value="'+esc(business.phone||'')+'"></div><div class="field"><label>Minimum sipariş (₺)</label><input name="minimum_order" type="number" min="0" step=".01" value="'+(business.minimum_order||0)+'"></div><div class="field"><label>Hazırlık süresi (dakika)</label><input name="estimated_prep_minutes" type="number" min="0" max="360" value="'+(business.estimated_prep_minutes||20)+'"></div><div class="field"><label>Logo URL</label><input name="logo_url" value="'+esc(business.logo_url||'')+'"><small class="muted">veya dosya yükle</small><input name="logo_file" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>Kapak görseli URL</label><input name="cover_url" value="'+esc(business.cover_url||'')+'"><small class="muted">veya dosya yükle</small><input name="cover_file" type="file" accept="image/png,image/jpeg,image/webp"></div></div><div class="field"><label>Açıklama</label><textarea name="description" rows="3">'+esc(business.description||'')+'</textarea></div><div class="field"><label>İşletme adresi</label><textarea name="address" rows="2">'+esc(business.address||'')+'</textarea></div><div class="field"><label><input type="checkbox" name="delivery_enabled" '+(business.delivery_enabled?'checked':'')+' style="width:auto"> Paket servis açık</label></div><button class="btn">Değişiklikleri kaydet</button></form></section>';$('settingsForm').onsubmit=saveSettings}
+else if(page==='settings')showPreferences(v);
 }
 function orderTable(list){return '<div class="table-wrap"><table><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Tarih</th><th>Durum</th><th>Tutar</th></tr></thead><tbody>'+list.map(o=>'<tr><td><b>#'+esc(o.order_number)+'</b></td><td>'+esc(o.customer_name_snapshot)+'</td><td>'+date(o.created_at)+'</td><td>'+badge(o.status)+'</td><td><b>'+money(o.total)+'</b></td></tr>').join('')+'</tbody></table></div>'}
 function ordersView(list){return list.map(o=>'<article class="order"><div><h4>#'+esc(o.order_number)+' · '+esc(o.customer_name_snapshot||'Müşteri')+'</h4><p>'+date(o.created_at)+' · '+esc(o.customer_phone_snapshot||'Telefon yok')+'</p><p>'+esc(o.delivery_address_snapshot||'Adres bilgisi yok')+'</p><p>'+((o.order_items||[]).map(i=>esc(i.product_name_snapshot||i.product_name||i.name||'Ürün')+' × '+(i.quantity||1)).join(', '))+'</p></div><div><div class="order-total">'+money(o.total)+'</div><p>Ödeme: '+esc(o.payment_method||'Kapıda nakit')+'</p><p>'+badge(o.status)+'</p></div><div class="order-actions">'+statusButtons(o)+'<button class="btn ghost" onclick="printOrder(\''+o.id+'\',\'separate\')">Ayrı fişler</button><button class="btn ghost" onclick="printOrder(\''+o.id+'\',\'single\')">Tek fiş</button></div></article>').join('')||( '<div class="empty"><b>Henüz sipariş yok</b>Yeni sipariş geldiğinde burada görünecek.</div>')}
@@ -332,10 +453,97 @@ async function toggleCoupon(id){try{const c=coupons.find(x=>x.id===id);if(!c)thr
 function zoneModal(id){const z=zones.find(x=>x.id===id)||{};showModal('<div class="modal-head"><h3>'+(id?'Teslimat bölgesini düzenle':'Teslimat bölgesi ekle')+'</h3><button class="btn ghost" onclick="closeModal()">✕</button></div><form id="zoneForm"><div class="modal-grid"><div class="field"><label>İl</label><input name="city" required value="'+esc(z.city||'Kayseri')+'"></div><div class="field"><label>İlçe</label><input name="district" required value="'+esc(z.district||'')+'"></div><div class="field"><label>Mahalleler (virgülle ayır)</label><input name="neighborhoods" required value="'+esc((z.neighborhoods||[]).join(', '))+'"></div><div class="field"><label>Yarıçap (km)</label><input name="radius_km" type="number" min=".5" max="200" step=".5" required value="'+(z.radius_km||5)+'"></div><div class="field"><label>Teslimat ücreti (₺)</label><input name="delivery_fee" type="number" min="0" step=".01" required value="'+(z.delivery_fee||0)+'"></div><div class="field"><label>Minimum sepet (₺)</label><input name="minimum_order" type="number" min="0" step=".01" value="'+(z.minimum_order||0)+'"></div><div class="field"><label>Tahmini teslimat (dk)</label><input name="estimated_delivery_minutes" type="number" min="1" required value="'+(z.estimated_delivery_minutes||45)+'"></div></div><button class="btn full">Kaydet</button></form>');$('zoneForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),payload={business_id:business.id,city:f.get('city').trim(),district:f.get('district').trim(),neighborhoods:f.get('neighborhoods').split(',').map(x=>x.trim()).filter(Boolean),radius_km:Number(f.get('radius_km')),delivery_fee:Number(f.get('delivery_fee')),minimum_order:Number(f.get('minimum_order')||0),estimated_delivery_minutes:Number(f.get('estimated_delivery_minutes')),is_active:true};try{const r=id?await db.from('delivery_zones').update(payload).eq('id',id).eq('business_id',business.id):await db.from('delivery_zones').insert(payload);if(r.error)throw r.error;closeModal();await loadAll();render();toast('Teslimat bölgesi kaydedildi.')}catch(e){err(e)}}}
 async function toggleZone(id){try{const z=zones.find(x=>x.id===id);if(!z)throw new Error('Teslimat bölgesi bulunamadı.');const r=await db.from('delivery_zones').update({is_active:!z.is_active}).eq('id',id).eq('business_id',business.id);if(r.error)throw r.error;await loadAll();render()}catch(e){err(e)}}
 async function uploadBusinessImage(file,kind){if(!file||!file.size)return null;if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Yalnızca JPG, PNG veya WebP görsel yükleyebilirsin.');if(file.size>5*1024*1024)throw new Error('Görsel en fazla 5 MB olabilir.');const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type],path='businesses/'+business.id+'/profile/'+kind+'-'+Date.now()+'.'+ext;const up=await db.storage.from('wafflecim-images').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;return db.storage.from('wafflecim-images').getPublicUrl(path).data.publicUrl}
-async function saveSettings(e){e.preventDefault();const f=new FormData(e.target);try{const logo=await uploadBusinessImage(f.get('logo_file'),'logo'),cover=await uploadBusinessImage(f.get('cover_file'),'cover');const payload={name:f.get('name').trim(),phone:f.get('phone').trim()||null,minimum_order:Number(f.get('minimum_order')),estimated_prep_minutes:Number(f.get('estimated_prep_minutes')),logo_url:logo||(f.get('logo_url').trim()||null),cover_url:cover||(f.get('cover_url').trim()||null),description:f.get('description').trim()||null,address:f.get('address').trim()||null,delivery_enabled:f.get('delivery_enabled')==='on',pickup_enabled:false};const r=await db.from('businesses').update(payload).eq('id',business.id).eq('owner_id',user.id);if(r.error)throw r.error;await loadAll();render();toast('İşletme bilgileri güncellendi.')}catch(e){err(e)}}
+function showProfile(view){
+  view.innerHTML=`<section class="card pref-page"><div class="stamp-ticket"><span class="stamp-eyebrow">PROFİLİM</span>
+  <h3>${esc(user?.user_metadata?.full_name||user?.email||'İşletme hesabı')}</h3>
+  <p>${esc(user?.email)}</p></div>
+  <p class="muted">${esc(business?.name||'Aktif işletme yok')}</p>
+  <button id="logoutBtn" class="btn ghost full">Çıkış yap</button></section>`;
+  const button=$('logoutBtn');
+  button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const result=await db.auth.signOut();
+      if(result?.error)throw result.error;
+      if(typeof stopOrderAlarm==='function')stopOrderAlarm();
+      location.reload();
+    }catch(error){button.disabled=false;toast('Çıkış yapılamadı. Tekrar dene.')}
+  }
+}
+function showPreferences(view){
+  const shop=business.id;
+  const groups=[
+    ['Mağaza kimliği','İşletme adı ve açıklama','identity','▤'],
+    ['Mağaza vitrini','Logo ve kapak fotoğrafı','images','◈'],
+    ['İletişim ve adres','Telefon ve açık adres','contact','☎'],
+    ['Sipariş ve teslimat','Paket servis, alt limit ve hazırlık süresi','delivery','◷'],
+    ['Teslimat bölgeleri','Mahalleler ve teslimat ücretleri','zones','◎'],
+    ['Müşteri ilişkileri','Sadakat kartı, kampanyalar ve yorumlar','growth','♡']
+  ];
+  function menu(list,title){
+    view.innerHTML=`<div class="page-head"><h1>${title}</h1></div><div class="pref-grid">${list.map(([name,detail,id,icon])=>`<button class="card pref-item" data-pref="${id}"><span aria-hidden="true">${icon}</span><div><strong>${name}</strong><small>${detail}</small></div><b aria-hidden="true">›</b></button>`).join('')}</div>`;
+    view.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.pref;
+      if(id==='growth'){
+        menu([['Sadakat kartı','Ödül ve damga ayarları','stamps','✦'],['Kampanyalar','Kuponları düzenle','coupons','％'],['Değerlendirmeler','Müşteri yorumları','reviews','☆']],'Müşteri ilişkileri');
+        back();
+      }else if(['zones','stamps','coupons','reviews'].includes(id))go(id);
+      else editor(id);
+    });
+  }
+  function back(){
+    const button=document.createElement('button');
+    button.className='btn ghost';button.textContent='← Ayarlara dön';
+    button.onclick=()=>showPreferences(view);view.prepend(button);
+  }
+  function editor(id){
+    const val=k=>esc(business[k]??'');
+    const image=(key,title)=>`<div class="field"><label for="${key}">${title} bağlantısı</label><input id="${key}" name="${key}_url" value="${val(key+'_url')}">
+    <small>veya JPG, PNG, WebP yükle · En fazla 5 MB</small><input aria-label="${title} yükle" name="${key}_file" type="file" accept="image/png,image/jpeg,image/webp"></div>`;
+    const fields={
+      identity:`<div class="field"><label for="shopName">İşletme adı</label><input id="shopName" name="name" required value="${val('name')}"></div><div class="field"><label for="shopBio">Açıklama</label><textarea id="shopBio" name="description" rows="4">${val('description')}</textarea></div>`,
+      images:image('logo','Logo')+image('cover','Kapak görseli'),
+      contact:`<div class="field"><label for="shopPhone">Telefon</label><input id="shopPhone" type="tel" name="phone" value="${val('phone')}"></div><div class="field"><label for="shopAddress">İşletme adresi</label><textarea id="shopAddress" name="address" rows="3">${val('address')}</textarea></div>`,
+      delivery:`<label class="stamp-state">Paket servis<input type="checkbox" name="delivery_enabled" ${business.delivery_enabled?'checked':''}></label><div class="field"><label for="shopMin">Minimum sipariş (₺)</label><input id="shopMin" name="minimum_order" type="number" min="0" step=".01" required value="${business.minimum_order??0}"></div><div class="field"><label for="shopPrep">Hazırlık süresi (dakika)</label><input id="shopPrep" name="estimated_prep_minutes" type="number" min="0" max="360" required value="${business.estimated_prep_minutes??20}"></div>`
+    };
+    view.innerHTML=`<form class="card pref-page" id="settingsForm"><h2>${groups.find(g=>g[2]===id)[0]}</h2>${fields[id]}<button class="btn" type="submit">Kaydet</button></form>`;
+    back();
+    const form=$('settingsForm');
+    const current=()=>form.isConnected&&business?.id===shop&&page==='settings';
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!current()||form.inert)return;
+      const f=new FormData(form),value=k=>f.get(k).trim()||null;
+      form.inert=true;
+      try{
+        let payload;
+        if(id==='identity'){
+          if(!value('name'))return toast('İşletme adını gir.');
+          payload={name:value('name'),description:value('description')};
+        }else if(id==='contact')payload={phone:value('phone'),address:value('address')};
+        else if(id==='delivery')payload={minimum_order:Number(f.get('minimum_order')),estimated_prep_minutes:Number(f.get('estimated_prep_minutes')),delivery_enabled:f.has('delivery_enabled')};
+        else{
+          const [logo,cover]=await Promise.all(['logo','cover'].map(k=>uploadBusinessImage(f.get(k+'_file'),k)));
+          payload={logo_url:logo||value('logo_url'),cover_url:cover||value('cover_url')};
+        }
+        if(!current())return;
+        const result=await db.from('businesses').update(payload).eq('id',shop).eq('owner_id',user.id).select('id').single();
+        if(result.error)throw result.error;
+        if(!current())return;
+        Object.assign(business,payload);
+        const option=Array.from($('businessSelect').options).find(o=>o.value===shop);
+        if(option)option.textContent=business.name;
+        showPreferences(view);toast('Değişiklikler kaydedildi.');
+      }catch(error){if(current())err(error)}
+      finally{form.inert=false}
+    };
+  }
+  menu(groups,'İşletme ayarları');
+}
+
 function exportCsv(){const rows=[['Sipariş No','Tarih','Müşteri','Durum','Tutar'],...orders.map(o=>[o.order_number,o.created_at,o.customer_name_snapshot,o.status,o.total])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='wafflecim-siparis-raporu.csv';a.click();URL.revokeObjectURL(a.href)}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;b.textContent='Giriş yapılıyor…';try{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)throw r.error;await boot()}catch(e){err(e?.message?.toLowerCase?.().includes('failed to fetch')?new Error('Supabase bağlantısı kurulamadı. İnternet bağlantını ve Supabase erişimini kontrol et.'):e)}finally{b.disabled=false;b.textContent='Giriş yap'}};
-$('alertsBtn').onclick=enableOrderAlerts;$('logoutBtn').onclick=async()=>{stopOrderAlarm();await db.auth.signOut();location.reload()};$('businessSelect').onchange=e=>selectBusiness(e.target.value).catch(err);$('refreshBtn').onclick=()=>page==='stamps'?render():loadAll().then(render).catch(err);$('nav').onclick=e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)};
-db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){user=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});
+$('alertsBtn').onclick=enableOrderAlerts;$('businessSelect').onchange=e=>selectBusiness(e.target.value).catch(err);$('refreshBtn').onclick=()=>!business||page==='stamps'||page==='profile'?render():loadAll().then(render).catch(err);$('nav').onclick=e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)};
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){user=null;business=null;page='overview';$('view').replaceChildren();$('app').classList.add('hidden');$('login').classList.remove('hidden')}});
 boot().catch(err);
 </script></body></html>
